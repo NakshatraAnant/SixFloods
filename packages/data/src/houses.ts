@@ -4,6 +4,10 @@ import { capital, number, plural } from './words.ts';
 export const HOUSE_IDS = ['varrun', 'ishel', 'ombrel', 'tiska', 'kesh', 'maroun', 'suvan', 'yalde'] as const;
 export type HouseId = (typeof HOUSE_IDS)[number];
 
+/** House marks are drawn in a square box of this size, with this stroke width and round caps. */
+export const MARK_BOX = 40;
+export const MARK_STROKE = 2.2;
+
 export interface House {
   id: HouseId;
   name: string;
