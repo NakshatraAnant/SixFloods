@@ -27,6 +27,30 @@ export function stepOf(shown: Shown): number | null {
   return STEP_OF[phase] ?? null;
 }
 
+/** The part of the rulebook that covers what is on screen. */
+const RULE_OF: Record<Phase, string> = {
+  setup: 'setup',
+  omen: 'omen',
+  works: 'works',
+  slide: 'after-works',
+  freeLevee: 'after-works',
+  parley: 'parley',
+  commit: 'commit',
+  river: 'river',
+  turnCard: 'houses',
+  beside: 'harvest',
+  under: 'beside',
+  silt: 'under',
+  discard: 'hand-limit',
+  scoring: 'end',
+  finished: 'end',
+};
+
+export function ruleFor({ view, moment, resting }: Shown): string {
+  if (resting) return 'harvest';
+  return moment?.events.some((event) => event.type === 'floodBegan') ? 'omen' : RULE_OF[view.phase];
+}
+
 const ORDINALS = ['First', 'Second', 'Third', 'Fourth'];
 
 export interface Headline {

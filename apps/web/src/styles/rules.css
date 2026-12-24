@@ -1,0 +1,214 @@
+/* Links from words in the game to their rules, and the rulebook itself. */
+.term {
+  display: inline;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  text-decoration: underline dotted 1.5px;
+  text-underline-offset: 0.22em;
+}
+.term:hover {
+  text-decoration-style: solid;
+}
+
+.rules {
+  font-family: var(--reading);
+  font-size: 1.0625rem;
+  line-height: 1.55;
+}
+.rules ol {
+  list-style: decimal;
+}
+.rules ul {
+  list-style: disc;
+}
+.rules:focus {
+  outline: none;
+}
+.dialog .rules {
+  margin-top: 0.4rem;
+}
+.dialog .rules .term {
+  color: var(--river-text);
+}
+.rule-parts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 1.2rem;
+  font-family: var(--rules);
+}
+.rules .rule-parts {
+  list-style: none;
+  padding: 0.7rem 0 0;
+  border-top: 1px solid var(--line);
+}
+
+/* ------------------------------------------------------------ The rulebook page */
+
+.rules-page {
+  --tools: 4rem;
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 0 1rem 4rem;
+}
+.rules-head {
+  padding: 1.4rem 0 0.9rem;
+}
+.rules-tools {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  margin-inline: -1rem;
+  padding: 0.55rem 1rem;
+  background: var(--paper);
+  border-bottom: 1.5px solid var(--ink);
+}
+.rules-tools search {
+  display: block;
+}
+.rules-tools form {
+  display: flex;
+  gap: 0.5rem;
+}
+.rules-tools input {
+  flex: 1;
+  min-width: 0;
+}
+.rules-contents {
+  max-height: min(65dvh, 32rem);
+  margin-top: 0.55rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.rules-contents ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rules-contents a {
+  display: block;
+  padding: 0.42rem 0;
+  color: var(--ink);
+  text-decoration: none;
+}
+.rules-contents a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.rules-contents > ol > li > a {
+  font-weight: 600;
+}
+.rules-contents ol ol {
+  padding-left: 1rem;
+}
+.rules-contents ol ol ol {
+  padding-left: 1rem;
+  color: var(--soft-ink);
+}
+
+.passage {
+  scroll-margin-top: calc(var(--tools) + 0.5rem);
+}
+.passage.depth-0 {
+  margin-top: 2.4rem;
+  padding-top: 1.3rem;
+  border-top: 1.5px solid var(--ink);
+}
+.passage.depth-0:first-child {
+  margin-top: 0;
+  border-top: 0;
+}
+.rules-page .rules h2 {
+  margin: 0 0 0.7rem;
+  font-size: 1.75rem;
+  line-height: 1.2;
+}
+.rules-page .rules h3 {
+  margin: 1.9rem 0 0.5rem;
+  font-size: 1.3rem;
+}
+.rules-page .rules h4 {
+  margin: 1.4rem 0 0.35rem;
+  font-size: 1.08rem;
+}
+.rules-page .rules .rule-house h4 {
+  margin: 0 0 0.2em;
+}
+.passage:target > :is(h2, h3, h4) {
+  background: var(--water-wash);
+  box-shadow: 0 0 0 0.35rem var(--water-wash);
+}
+.rule-figure {
+  margin-block: 1.2rem 1.5rem;
+}
+
+.rules-results {
+  padding-top: 1rem;
+  scroll-margin-top: var(--tools);
+}
+.rules-results ol {
+  margin: 0.6rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.rules-results li {
+  padding: 0.85rem 0;
+  border-top: 1px solid var(--line);
+}
+.rules-results a {
+  font-size: 1.12rem;
+  font-weight: 600;
+}
+.rules-results .within {
+  color: var(--soft-ink);
+}
+.rules-results li p {
+  margin-top: 0.2rem;
+  font-family: var(--reading);
+}
+.rules-results mark {
+  background: var(--water-wash);
+  color: inherit;
+  font-weight: 600;
+}
+
+@media (min-width: 1000px) {
+  .rules-page {
+    --tools: 1.2rem;
+    display: grid;
+    grid-template-columns: 16.5rem minmax(0, 43rem);
+    grid-template-rows: auto 1fr;
+    column-gap: 3.5rem;
+    max-width: 66rem;
+  }
+  .rules-head {
+    grid-column: 2;
+    padding-top: 1.8rem;
+  }
+  .rules-tools {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    align-self: start;
+    display: flex;
+    flex-direction: column;
+    max-height: 100dvh;
+    margin: 0;
+    padding: 1.8rem 0 0;
+    border: 0;
+  }
+  .rules-contents {
+    max-height: none;
+    margin-top: 0.9rem;
+    padding-bottom: 2rem;
+  }
+  .rules-contents a {
+    padding: 0.22rem 0;
+  }
+  .rules-page > .rules,
+  .rules-results {
+    grid-column: 2;
+  }
+}

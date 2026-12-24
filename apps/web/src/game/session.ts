@@ -96,9 +96,14 @@ export abstract class GameSession {
 
   // ------------------------------------------------------------ The show
 
+  /** How long each beat of a moment lasts at normal speed. */
+  protected beats(events: GameEvent[], byPerson: boolean): number[] {
+    return beatsFor(events, byPerson);
+  }
+
   /** Puts what happened on screen, one beat at a time, then calls `next`. */
   protected present(after: PlayerView, events: GameEvent[], byPerson: boolean, next: () => void): void {
-    const beats = beatsFor(events, byPerson);
+    const beats = this.beats(events, byPerson);
     const jump = this.hurrying || this.stepping || pace() === 0;
     this.stepping = false;
     this.ahead = { log: this.addToLog(events, after), harvest: harvestAfter(this.ahead.harvest, events) };

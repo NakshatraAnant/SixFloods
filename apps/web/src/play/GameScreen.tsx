@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { type GameSession, useShown } from '../game/session.ts';
 import { Button } from '../parts/Button.tsx';
 import { useMedia, useTitle } from '../parts/hooks.ts';
+import { Term } from '../rules/Term.tsx';
 import { CommitPanel } from './CommitPanel.tsx';
 import { ConfirmBar } from './ConfirmBar.tsx';
 import { CoverScreen } from './CoverScreen.tsx';
@@ -20,8 +21,9 @@ import { Players } from './Players.tsx';
 import { DiscardPanel, TurnCardPanel } from './PrivatePanels.tsx';
 import { RiverPanel, ShowControls } from './RiverPanel.tsx';
 import { Stage } from './Stage.tsx';
-import { headline } from './status.ts';
+import { headline, ruleFor } from './status.ts';
 import { TopBand } from './TopBand.tsx';
+import { usePauseToRead } from './usePauseToRead.ts';
 import { WhyDialog } from './WhyDialog.tsx';
 import { PowerPanel, SetupPanel, WorksPanel } from './WorksPanel.tsx';
 
@@ -43,6 +45,7 @@ const PRIVATE_PHASES = ['commit', 'discard', 'turnCard'];
 export function GameScreen({ session, you, onAgain, onLeave, sharing, extras = NOTHING }: GameScreenProps) {
   const shown = useShown(session);
   const choice = useChoice(session, shown);
+  usePauseToRead(session);
   const [asked, setAsked] = useState<number | null>(null);
   const wide = useMedia('(min-width: 1100px)');
   const [dock, setDock] = useState<HTMLElement | null>(null);
@@ -134,7 +137,13 @@ function Status() {
   return (
     <div className={seat !== null ? 'status yours' : 'status'}>
       <h1 aria-live="polite">{title}</h1>
-      {detail && <p>{detail}</p>}
+      <p>
+        {detail}{' '}
+        <Term rule={ruleFor(shown)}>
+          {view.phase === 'finished' ? 'How the end is scored' : 'Read the rule'}
+          <span className="unseen">: {title}</span>
+        </Term>
+      </p>
       {extras.status}
       {omen && (
         <p className="omen-line">
@@ -144,7 +153,7 @@ function Status() {
           />
           <span>
             <strong>{omen.name}.</strong> {omen.text(view.rules)}
-            {omen.kind === 'wind' ? '' : ` Ties go ${omen.wind === 'W' ? 'west' : 'east'}.`}
+            {omen.kind === 'wind' ? '' : ` Ties go ${omen.wind === 'W' ? 'west' : 'east'}.`} <Term rule="ties">About ties</Term>
           </span>
         </p>
       )}

@@ -74,12 +74,12 @@ function deckSentence(rules: Rules): string {
   );
 }
 
-/** The six steps of a flood, each in one line. Also used on reference cards, mats and the public site. */
-export function floodSteps(rules: Rules): { id: string; name: string; line: string }[] {
+/** The six steps of a flood, each in one line. Also used on reference cards and mats. First Flood has nothing to buy and no pledges. */
+export function floodSteps(rules: Rules, full = true): { id: string; name: string; line: string }[] {
   return [
     { id: 'omen', name: 'Omen', line: `Turn over the next omen. Take ${rules.incomeGrain} grain and draw ${rules.drawPerFlood} cards.` },
-    { id: 'works', name: 'Works', line: 'Take turns to build, buy or gather.' },
-    { id: 'parley', name: 'Parley', line: 'Talk, trade grain and make pledges.' },
+    { id: 'works', name: 'Works', line: full ? 'Take turns to build, buy or gather.' : 'Take turns to build or gather.' },
+    { id: 'parley', name: 'Parley', line: full ? 'Talk, trade grain and make pledges.' : 'Talk and trade grain.' },
     { id: 'commit', name: 'Commit', line: 'In secret, place cards that push west or east.' },
     { id: 'river', name: 'The river runs', line: 'Reveal one tier at a time. The stronger side turns the river.' },
     { id: 'harvest', name: 'Harvest', line: 'Land beside the river pays. Land under it is flooded.' },
@@ -626,26 +626,37 @@ export function plainText(marked: string): string {
   return marked.replace(/\*\*(.+?)\*\*/g, '$1').replace(/\[(.+?)\]\([\w-]+\)/g, '$1');
 }
 
-function wordsIn(block: RuleBlock, rules: Rules): string[] {
+/** What is written in a block: its passages, and the words or cells each is made of. */
+function writtenIn(block: RuleBlock, rules: Rules): string[][] {
   switch (block.kind) {
     case 'text':
     case 'note':
-      return [block.text];
+      return [[block.text]];
     case 'list':
     case 'steps':
-      return block.items;
+      return block.items.map((item) => [item]);
     case 'table':
-      return [...block.head, ...block.rows.flat()];
+      return [block.head, ...block.rows];
     case 'question':
-      return [block.ask, block.answer];
+      return [[block.ask, block.answer]];
     case 'figure':
-      return [block.caption];
+      return [[block.caption]];
     case 'houses':
-      return HOUSE_LIST.flatMap((h) => [h.name, h.title, h.power(rules), h.advice]);
+      return HOUSE_LIST.map((h) => [h.name, h.title, h.power(rules), h.advice]);
   }
 }
 
 /** Everything written in a section itself, not in its parts, as plain text. */
 export function sectionText(s: RuleSection, rules: Rules): string {
-  return plainText([s.title, ...s.blocks.flatMap((block) => wordsIn(block, rules))].join(' '));
+  return plainText([s.title, ...s.blocks.flatMap((block) => writtenIn(block, rules).flat())].join(' '));
+}
+
+/** The same, one passage at a time and each readable by itself. Table headings are left out. */
+export function sectionPassages(s: RuleSection, rules: Rules): string[] {
+  return s.blocks.flatMap((block) => {
+    const written = writtenIn(block, rules);
+    if (block.kind === 'table') return written.slice(1).map((cells) => plainText(cells.filter(Boolean).join(', ')));
+    if (block.kind === 'houses') return written.map(([name, title, ...rest]) => plainText(`${name}, ${title}. ${rest.join(' ')}`));
+    return written.map((words) => plainText(words.join(' ')));
+  });
 }

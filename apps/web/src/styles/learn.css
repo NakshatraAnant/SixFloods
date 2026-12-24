@@ -1,0 +1,145 @@
+/* The lessons: the game's own table, with a teacher where the headline is. */
+
+.teacher {
+  display: grid;
+  gap: 0.6rem;
+  font-family: var(--reading);
+  font-size: 1.06rem;
+  line-height: 1.42;
+}
+.teacher .button {
+  font-family: var(--rules);
+  font-size: 1.0625rem;
+}
+.teacher:focus {
+  outline: none;
+}
+.teacher .happening {
+  font-family: var(--rules);
+  font-size: 1.12rem;
+  font-weight: 600;
+}
+.teacher .missed {
+  padding-left: 0.7rem;
+  border-left: 4px solid var(--clay);
+}
+.answers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.answers .button {
+  flex: 1 1 10rem;
+}
+.lesson[data-waiting] .show-controls {
+  display: none;
+}
+.steps.lesson-steps {
+  grid-template-columns: repeat(9, 1fr);
+}
+.band-button {
+  min-height: 2.75rem;
+  padding: 0 0.6rem;
+  border: 0;
+  background: none;
+  color: var(--on-deep);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+.band-button:focus-visible {
+  outline-color: #fff;
+}
+
+/* On a phone the words sit in the dock, right under the board. */
+.dock .tier-show {
+  order: -1;
+}
+@media (max-width: 1099.9px) {
+  .lesson {
+    --band: 3.4rem;
+  }
+  /* The words say what the outcome line would, and the board needs the room. */
+  .lesson[data-waiting] .tier-show .outcome,
+  .lesson .dock:has(.district-sheet) .teacher {
+    display: none;
+  }
+}
+.lesson .dock {
+  background: var(--gold-wash);
+  box-shadow: inset 6px 0 0 var(--gold);
+  padding-left: 1.05rem;
+}
+.lesson:not([data-waiting]) .dock {
+  background: var(--paper);
+  box-shadow: none;
+}
+
+.lesson-list li {
+  border-bottom: 1px solid var(--line);
+}
+.lesson-list button {
+  display: grid;
+  grid-template-columns: 1.6rem 1fr auto;
+  align-items: baseline;
+  gap: 0.5rem;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.55rem 0.3rem;
+  border: 0;
+  background: none;
+  text-align: left;
+}
+.lesson-list button:hover {
+  background: var(--land);
+}
+.lesson-list [aria-current] {
+  font-weight: 600;
+}
+.lesson-list .lesson-number {
+  font-family: var(--title);
+  font-variant-numeric: lining-nums;
+}
+
+.lessons-done {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 1.6rem 1rem 3rem;
+  display: grid;
+  gap: 1.1rem;
+}
+.lessons-done h2 {
+  margin-top: 0.8rem;
+  padding-top: 1.2rem;
+  border-top: 1.5px solid var(--ink);
+}
+.not-met {
+  display: grid;
+  gap: 0.2rem 1.4rem;
+  font-family: var(--reading);
+  font-size: 1.06rem;
+  line-height: 1.5;
+}
+.not-met dt {
+  font-family: var(--rules);
+  font-weight: 600;
+}
+.not-met dd {
+  margin-bottom: 0.8rem;
+}
+
+@media (min-width: 640px) {
+  .not-met {
+    grid-template-columns: 11rem 1fr;
+  }
+}
+@media (min-width: 1100px) {
+  .teacher {
+    padding: 0.4rem 1.3rem 1rem;
+    font-size: 1.16rem;
+    line-height: 1.5;
+  }
+  .teacher.yours {
+    background: var(--gold-wash);
+    box-shadow: inset 6px 0 0 var(--gold);
+  }
+}

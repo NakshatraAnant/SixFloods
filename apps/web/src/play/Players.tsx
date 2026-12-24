@@ -3,6 +3,7 @@ import { piecesOnBoard, type Seat, scoreInView } from '@game/engine';
 import { CardsIcon, CheckIcon, GrainIcon, SealIcon } from '@game/ui';
 import { useState } from 'react';
 import { Dialog } from '../parts/Dialog.tsx';
+import { Term } from '../rules/Term.tsx';
 import { usePlay } from './context.tsx';
 import { SeatChip } from './SeatChip.tsx';
 
@@ -98,7 +99,9 @@ function PlayerSheet({ seat, onClose }: { seat: Seat; onClose: () => void }) {
         </dd>
         {view.config.pledges && (
           <>
-            <dt>Seals</dt>
+            <dt>
+              <Term rule="pledges">Seals</Term>
+            </dt>
             <dd>
               {player.seals} of their own
               {player.heldSeals.map((from, i) => (
@@ -109,7 +112,9 @@ function PlayerSheet({ seat, onClose }: { seat: Seat; onClose: () => void }) {
         )}
         {view.config.guildCards && (
           <>
-            <dt>Guild cards</dt>
+            <dt>
+              <Term rule="guild">Guild cards</Term>
+            </dt>
             <dd>{player.guild.length > 0 ? player.guild.map((id) => GUILD[id].name).join(', ') : 'None'}</dd>
           </>
         )}

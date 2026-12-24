@@ -552,7 +552,7 @@ function Mat({ house, rules, number: n, of }: { house: House; rules: Rules; numb
       <div className="mat-side">
         <h2>Each flood</h2>
         <ol>
-          {floodSteps(rules).map((s) => (
+          {floodSteps(rules, false).map((s) => (
             <li key={s.id}>
               <b>{s.name}.</b> {s.line}
             </li>

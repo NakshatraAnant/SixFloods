@@ -1,6 +1,7 @@
 import { capital, districtName, listOf, SIDE_NAMES, tierName } from '@game/data';
 import { describeReason, partStrength, type PushPart, type PushSide, type TierReveal } from '@game/engine';
 import { Dialog } from '../parts/Dialog.tsx';
+import { Term } from '../rules/Term.tsx';
 import { useNaming, usePlay } from './context.tsx';
 import { SeatChip } from './SeatChip.tsx';
 
@@ -19,8 +20,17 @@ export function WhyDialog({ reveal, onClose }: { reveal: TierReveal; onClose: ()
           {part.sluice > 0 ? ` with the Sluice marker, ${part.sluice} more` : ''}
         </>
       );
-    if (part.kind === 'oldBed') return <>The old bed: the river stood here last flood and went this way</>;
-    return <>The levee in {districtName(part.district)} pushes the river away</>;
+    if (part.kind === 'oldBed')
+      return (
+        <>
+          The <Term rule="old-bed">old bed</Term>: the river stood here last flood and went this way
+        </>
+      );
+    return (
+      <>
+        The <Term rule="levees">levee</Term> in {districtName(part.district)} pushes the river away
+      </>
+    );
   };
 
   const column = (name: string, push: PushSide) => (
@@ -53,19 +63,29 @@ export function WhyDialog({ reveal, onClose }: { reveal: TierReveal; onClose: ()
 
   return (
     <Dialog title={`Why the river turned ${SIDE_NAMES[reveal.side]} at ${tierName(reveal.tier)}`} onClose={onClose}>
-      <p className="reading">{describeReason(reveal)}</p>
+      <p className="reading">
+        {describeReason(reveal)}
+        {reveal.west.total === reveal.east.total && (
+          <>
+            {' '}
+            <Term rule="ties">About ties</Term>
+          </>
+        )}
+      </p>
       <div className="reckonings">
         {column('West', reveal.west)}
         {column('East', reveal.east)}
       </div>
       {reveal.spent.length > 0 && (
         <p className="note">
-          Winners pay: {names(reveal.spent)} spent {reveal.spent.length === 1 ? 'that card' : 'those cards'}.
+          <Term rule="winners-pay">Winners pay</Term>: {names(reveal.spent)} spent {reveal.spent.length === 1 ? 'that card' : 'those cards'}
+          .
         </p>
       )}
       {reveal.kept.length > 0 && (
         <p className="note">
-          Losers keep: {capital(names(reveal.kept))} took {reveal.kept.length === 1 ? 'that card' : 'those cards'} back.
+          <Term rule="winners-pay">Losers keep</Term>: {capital(names(reveal.kept))} took{' '}
+          {reveal.kept.length === 1 ? 'that card' : 'those cards'} back.
         </p>
       )}
     </Dialog>

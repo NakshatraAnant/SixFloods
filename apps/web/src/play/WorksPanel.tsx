@@ -17,10 +17,11 @@ const NONE_LEFT: Record<Exclude<Mode, 'gather'>, string> = {
 
 /** Choosing one of the six actions. */
 export function WorksPanel() {
-  const { session, shown, choice } = usePlay();
+  const { session, shown, choice, extras } = usePlay();
   const compact = useCompact();
   const { view, seat } = shown;
   if (seat === null) return null;
+  const offered = (id: WorksActionId) => !extras.actions || extras.actions.includes(id);
 
   /** Null if some district or card allows it. Otherwise the reason most worth reading. */
   const whyNone = (mode: Exclude<Mode, 'gather'>): string | null => {
@@ -59,17 +60,21 @@ export function WorksPanel() {
       {actions && (
         // biome-ignore lint/a11y/useSemanticElements: these are buttons that act, not fields to fill in
         <div className="actions" role="group" aria-label="Actions">
-          {modeButton('settle')}
-          {modeButton('raise')}
-          {modeButton('embank')}
-          {view.config.guildCards && modeButton('commission')}
-          <ActionButton id="tithe" why={session.why(tithe)} on={same(draft, tithe)} onClick={() => choice.propose(tithe)} />
-          <ActionButton
-            id="gather"
-            why={null}
-            on={mode === 'gather'}
-            onClick={() => choice.chooseMode(mode === 'gather' ? null : 'gather')}
-          />
+          {offered('settle') && modeButton('settle')}
+          {offered('raise') && modeButton('raise')}
+          {offered('embank') && modeButton('embank')}
+          {offered('commission') && view.config.guildCards && modeButton('commission')}
+          {offered('tithe') && (
+            <ActionButton id="tithe" why={session.why(tithe)} on={same(draft, tithe)} onClick={() => choice.propose(tithe)} />
+          )}
+          {offered('gather') && (
+            <ActionButton
+              id="gather"
+              why={null}
+              on={mode === 'gather'}
+              onClick={() => choice.chooseMode(mode === 'gather' ? null : 'gather')}
+            />
+          )}
         </div>
       )}
       {mode === 'gather' && (

@@ -3,6 +3,7 @@ import { courseValue, hasPower, projectCourse, tierPulls, type Action, type Proj
 import { CurrentFace, SluiceIcon } from '@game/ui';
 import { useMemo, useRef, useState } from 'react';
 import { Button } from '../parts/Button.tsx';
+import { Term } from '../rules/Term.tsx';
 import { stacks } from './cards.tsx';
 import { usePlay } from './context.tsx';
 import { Foot } from './Foot.tsx';
@@ -14,7 +15,7 @@ type Aim = { card: number } | { tier: number; side: Side } | null;
 
 /** The heart of the game: up to one card on each tier, west or east, changed freely until locked. */
 export function CommitPanel() {
-  const { session, shown, you } = usePlay();
+  const { session, shown, you, extras } = usePlay();
   const { view, seat } = shown;
   const own = view.own;
   const [aim, setAim] = useState<Aim>(null);
@@ -72,7 +73,7 @@ export function CommitPanel() {
         <span>Push west</span>
         <span>Your card</span>
         <span>Push east</span>
-        <span>Pull so far</span>
+        <span>{extras.simple ? '' : 'Pull so far'}</span>
       </div>
       <ol className="commit-rows" ref={rows}>
         {Array.from({ length: TIER_COUNT }, (_, i) => (
@@ -113,18 +114,22 @@ export function CommitPanel() {
           </div>
         </fieldset>
       )}
-      <p className="projection-text">
-        If nobody else pushed, the river would reach the sea at {districtName(districtAt(TIER_COUNT, course[TIER_COUNT - 1] ?? 0))} and
-        bring {seat === you ? 'you' : view.players[seat]!.name} {brings.length > 0 ? listOf(brings) : 'nothing'}
-        {worth.lost > 0 ? `, taking ${count(worth.lost, 'steading')}` : ''}. The dotted line shows it.
-      </p>
-      <details className="more-help">
-        <summary>What is the pull so far?</summary>
-        <p>
-          The old bed and the levees push too. The small arrows show how hard, at each place the river could arrive from, west to east. The
-          box marks where it would arrive if nobody else pushed.
-        </p>
-      </details>
+      {!extras.simple && (
+        <>
+          <p className="projection-text">
+            If nobody else pushed, the river would reach the sea at {districtName(districtAt(TIER_COUNT, course[TIER_COUNT - 1] ?? 0))} and
+            bring {seat === you ? 'you' : view.players[seat]!.name} {brings.length > 0 ? listOf(brings) : 'nothing'}
+            {worth.lost > 0 ? `, taking ${count(worth.lost, 'steading')}` : ''}. The dotted line shows it.
+          </p>
+          <details className="more-help">
+            <summary>What is the pull so far?</summary>
+            <p>
+              The <Term rule="old-bed">old bed</Term> and the <Term rule="levees">levees</Term> push too. The small arrows show how hard, at
+              each place the river could arrive from, west to east. The box marks where it would arrive if nobody else pushed.
+            </p>
+          </details>
+        </>
+      )}
       <Foot>
         <div className="hand-bar">
           <p className="prompt" role="status">
@@ -151,7 +156,7 @@ export function CommitPanel() {
               })}
               {own.hand.length === 0 && <li className="note">Your hand is empty.</li>}
             </ul>
-            <Button tone="main" onClick={() => session.act({ type: 'lock', seat })}>
+            <Button tone="main" onClick={() => act({ type: 'lock', seat })}>
               {placed === 0 ? 'Lock no cards' : `Lock ${count(placed, 'card')}`}
             </Button>
           </div>

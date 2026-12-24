@@ -77,7 +77,7 @@ table{border-collapse:collapse;font-family:var(--rules);font-variant-numeric:lin
 
 /* ---------------------------------------------------------------- Black and white */
 .mono{color:#000;--ink:#000;--river:#000;--pale-river:#ddd;--soft-ink:#222}
-.mono .turning-card,.mono [fill="#dcebf5"]{fill:#eee}
+.mono .rule-card,.mono [fill="#dcebf5"]{fill:#eee}
 .mono .figure-drawing [stroke="#1F6AA5"]{stroke:#000}
 .mono .figure-drawing [fill="#0F2A3D"]{fill:#000}
 .mono .figure-drawing [fill="#fbf8f1"]{fill:#fff}

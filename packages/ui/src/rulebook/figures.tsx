@@ -183,7 +183,7 @@ export function HowToTurn() {
       </svg>
       {arrow(cards[0]! + w / 2)}
       <path
-        className="turning-card"
+        className="rule-card"
         d={`M${cards[1]! + 3},${top + h - 4}L${cards[1]! - 4},${top + h - 34}H${cards[1]! + w + 4}L${cards[1]! + w - 3},${top + h - 4}Z`}
       />
       <path className="turning-edge" d={`M${cards[1]! + 3},${top + h - 4}H${cards[1]! + w - 3}`} />
@@ -229,13 +229,13 @@ const leveesOf = (s: PublicState): BoardProps['leveeStrengths'] =>
 /** Both sides of one turn: what pushed, how hard, and the totals. */
 function Totals({ west, east, won, lines }: { west: number; east: number; won: 'W' | 'E'; lines: { west: string[]; east: string[] } }) {
   const side = (name: string, total: number, parts: string[], wins: boolean) => (
-    <div className={wins ? 'push wins' : 'push'}>
-      <span className="push-name">{name}</span> <b>{total}</b>
-      <span className="push-parts">{parts.length > 0 ? parts.join(', ') : 'nothing'}</span>
+    <div className={wins ? 'rule-push wins' : 'rule-push'}>
+      <span className="rule-push-name">{name}</span> <b>{total}</b>
+      <span className="rule-push-parts">{parts.length > 0 ? parts.join(', ') : 'nothing'}</span>
     </div>
   );
   return (
-    <div className="totals">
+    <div className="rule-totals">
       {side('West', west, lines.west, won === 'W')}
       {side('East', east, lines.east, won === 'E')}
     </div>
@@ -327,7 +327,7 @@ function HarvestFigure({ rules }: { rules: Rules }) {
         harvest
         label="Four districts of tier III after the river has run through Marl Cross."
       />
-      <dl className="harvest-lines">
+      <dl className="rule-harvest">
         {lines.map(([name, words]) => (
           <div key={name}>
             <dt>{name}</dt>

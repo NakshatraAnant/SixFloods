@@ -1,6 +1,7 @@
 import { count, districtAt, districtName, listOf, prophecy, SCORE_SOURCE_NAMES, SCORE_SOURCES } from '@game/data';
 import { describeEvent, type GameEvent, type Seat } from '@game/engine';
 import { Button } from '../parts/Button.tsx';
+import { Term } from '../rules/Term.tsx';
 import { ProphecyCard } from './cards.tsx';
 import { useCompact, useNaming, usePlay } from './context.tsx';
 import { Foot } from './Foot.tsx';
@@ -151,7 +152,9 @@ export function FinalPanel({ onAgain, onLeave }: { onAgain: () => void; onLeave:
       </table>
       {view.config.prophecies && (
         <>
-          <h3>Prophecies</h3>
+          <h3>
+            <Term rule="prophecies">Prophecies</Term>
+          </h3>
           <ul className="final-prophecies">
             {order.map(({ seat }) => (
               <li key={seat}>

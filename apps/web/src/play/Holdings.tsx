@@ -1,4 +1,5 @@
 import { count, GUILD, HOUSES } from '@game/data';
+import { Term } from '../rules/Term.tsx';
 import { HandStacks, ProphecyCard } from './cards.tsx';
 import { usePlay } from './context.tsx';
 import { SeatChip } from './SeatChip.tsx';
@@ -27,7 +28,9 @@ export function Holdings() {
         </div>
         {player.guild.length > 0 && (
           <div className="holding guild-holding">
-            <h3>Guild cards</h3>
+            <h3>
+              <Term rule="guild">Guild cards</Term>
+            </h3>
             <ul className="held-guild">
               {player.guild.map((id, i) => (
                 <li key={`${id}-${i + 1}`}>
@@ -41,13 +44,17 @@ export function Holdings() {
       <div className="holding-stack">
         {!committing && (
           <div className="holding">
-            <h3>Current cards</h3>
+            <h3>
+              <Term rule="commit">Current cards</Term>
+            </h3>
             <HandStacks cards={view.own.hand} />
           </div>
         )}
         {view.own.prophecies.length > 0 && (
           <div className="holding">
-            <h3>Prophecies</h3>
+            <h3>
+              <Term rule="prophecies">Prophecies</Term>
+            </h3>
             <div className="prophecies">
               {view.own.prophecies.map((id, i) => (
                 <ProphecyCard key={`${id}-${i + 1}`} id={id} rules={view.rules} />

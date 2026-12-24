@@ -9,8 +9,10 @@ export function SiteHeader() {
         {PRODUCT_NAME}
       </Link>
       <nav aria-label="Main">
+        <Link to="/learn">Learn</Link>
         <Link to="/play">Play</Link>
         <Link to="/online">Play online</Link>
+        <Link to="/rules">Rules</Link>
       </nav>
     </header>
   );

@@ -4,6 +4,7 @@ import { CurrentBack, CurrentFace, PauseIcon, PlayIcon, SealIcon, SkipIcon, Step
 import { TIER_BEATS } from '../game/pacing.ts';
 import { Button } from '../parts/Button.tsx';
 import { useCountUp } from '../parts/hooks.ts';
+import { Term } from '../rules/Term.tsx';
 import { pace } from '../settings.ts';
 import { useNaming, usePlay } from './context.tsx';
 import { Foot } from './Foot.tsx';
@@ -77,12 +78,19 @@ export function FaceDown() {
 }
 
 function TierShow({ reveal, beat, judged }: { reveal: TierReveal; beat: number; judged: Judged[] }) {
-  const { shown, telling, you } = usePlay();
+  const { shown, telling, you, extras } = usePlay();
   const { who } = useNaming();
   const { view } = shown;
   const settled = beat >= TIER_BEATS.settled;
-  const cards = [...reveal.west.parts, ...reveal.east.parts].filter((part) => part.kind === 'card');
-  const names = (seats: Seat[]) => listOf(seats.map((seat) => (seat === you ? 'you' : telling.names[seat]!)));
+  const pushed = [...reveal.west.parts, ...reveal.east.parts].filter((part) => part.kind === 'card');
+  /** "You and Joel spend your cards." */
+  const cards = (seats: Seat[], verb: 'spend' | 'keep') => {
+    if (seats.length === 0) return '';
+    const mine = you !== null && seats.includes(you);
+    const names = capital(listOf(seats.map((seat) => (seat === you ? 'you' : telling.names[seat]!))));
+    if (seats.length === 1) return `${names} ${mine ? verb : `${verb}s`} the card.`;
+    return `${names} ${verb} ${mine ? 'your' : 'their'} cards.`;
+  };
   return (
     <section className="tier-show" aria-label={capital(tierName(reveal.tier))}>
       <div className="sides">
@@ -90,8 +98,8 @@ function TierShow({ reveal, beat, judged }: { reveal: TierReveal; beat: number; 
         <SideShow side="E" push={reveal.east} beat={beat} won={settled ? reveal.side === 'E' : null} />
         {beat === TIER_BEATS.faceDown && (
           <div className="face-down-row" aria-hidden="true">
-            {cards.map((part) => part.kind === 'card' && <CurrentBack key={part.seat} house={view.players[part.seat]!.house} size={58} />)}
-            {cards.length === 0 && <p>No cards on {tierName(reveal.tier)}</p>}
+            {pushed.map((part) => part.kind === 'card' && <CurrentBack key={part.seat} house={view.players[part.seat]!.house} size={58} />)}
+            {pushed.length === 0 && <p>No cards on {tierName(reveal.tier)}</p>}
           </div>
         )}
       </div>
@@ -99,15 +107,9 @@ function TierShow({ reveal, beat, judged }: { reveal: TierReveal; beat: number; 
         {settled && (
           <>
             <p className="reason">{describeReason(reveal)}</p>
-            {reveal.spent.length + reveal.kept.length > 0 && (
+            {!extras.simple && reveal.spent.length + reveal.kept.length > 0 && (
               <p className="note">
-                {reveal.spent.length > 0 &&
-                  `${capital(names(reveal.spent))} ${reveal.spent.length === 1 && reveal.spent[0] !== you ? 'spends the card' : 'spend the cards'}. `}
-                {reveal.kept.length > 0 &&
-                  `${capital(names(reveal.kept))} ${reveal.kept.length === 1 && reveal.kept[0] !== you ? 'keeps' : 'keep'} theirs.`.replace(
-                    'You keep theirs',
-                    'You keep yours',
-                  )}
+                {cards(reveal.spent, 'spend')} {cards(reveal.kept, 'keep')}
               </p>
             )}
             {judged.map(({ pledge }) => (
@@ -174,7 +176,9 @@ function Part({ part, side }: { part: PushPart; side: Side }) {
   return (
     <li className="part standing-part">
       <strong>{partStrength(part)}</strong>
-      <span>{part.kind === 'oldBed' ? 'Old bed' : `Levee in ${districtName(part.district)}`}</span>
+      <Term rule={part.kind === 'oldBed' ? 'old-bed' : 'levees'}>
+        {part.kind === 'oldBed' ? 'Old bed' : `Levee in ${districtName(part.district)}`}
+      </Term>
     </li>
   );
 }

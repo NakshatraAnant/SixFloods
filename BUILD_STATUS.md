@@ -10,8 +10,8 @@ To resume after an interruption: read `CLAUDE.md`, then this file, then carry on
 | D | Web game, single device | **Done** |
 | E | Print-and-play kit | **Done** |
 | F | Online rooms | **Done** |
-| G | Tutorial and rulebook | Next |
-| H | Public site | |
+| G | Tutorial and rulebook | **Done** |
+| H | Public site | Next |
 | I | Founder studio | |
 | | Finish: clean install, full verify, play-through, README | |
 
@@ -138,3 +138,17 @@ The host sets the number of players, computer players in empty seats, First Floo
 - `packages/online`: the messages and limits both sides share.
 - `apps/server/src/rooms`: `table.ts` is the only place that holds a full game state, and it answers only with `viewFor` and `viewEvents`. `room.ts` holds people, settings, clocks and chat. `checks.ts` checks every message with Zod. `sockets.ts` limits size and speed.
 - `apps/web/src/online`: `onlineGame.ts` is a `GameSession` that plays the server's steps at this screen's speed.
+
+## G. Tutorial and rulebook
+
+**Works:**
+
+- `/learn`: nine short lessons on the real board with the real engine, in the order the brief asks. One idea at a time, always by doing. Leaving, resuming, skipping and jumping to any lesson all work, and a refresh returns to the same step.
+- `/rules`: the whole rulebook on one page, from the same source as the printed one, with a contents list and a search that also finds words still being typed. Every rule has its own address, such as `/rules#old-bed`.
+- In every game, "Read the rule" beside the headline and the dotted words on the screen open the right rule in a small window, without leaving the game.
+
+**Prove it:** `npx vitest run tests/unit/lessons.test.ts tests/unit/ruleSearch.test.ts` and `npx playwright test tests/browser/learn.test.ts tests/browser/rulebook.test.ts`
+
+**How it fits together:** the script of the lessons is `apps/web/src/learn/lessons.ts` (words, moves, what the rivals do). `lessonGame.ts` runs it, `LessonScreen.tsx` draws it with the same panels as a game. A word that opens a rule is `<Term rule="section-id">`; a test checks that every id exists.
+
+**Not done:** nobody has been watched taking the lessons yet, so "about 8 minutes" is an estimate.

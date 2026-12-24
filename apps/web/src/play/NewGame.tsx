@@ -5,6 +5,8 @@ import { useState } from 'react';
 import type { LocalSetup } from '../game/local.ts';
 import { Button } from '../parts/Button.tsx';
 import { Choices, Tick } from '../parts/fields.tsx';
+import { lessonLeftAt } from '../learn/lessonGame.ts';
+import { LESSON_MINUTES } from '../learn/lessons.ts';
 import { Link } from '../router.tsx';
 import { readSaved, save } from '../store.ts';
 import { CountChoice, DifficultyChoice, GameChoice, HouseSelect, PowersTick, RulesChoice, ShortWorksTick } from './setupFields.tsx';
@@ -62,6 +64,24 @@ function problemWith(form: Form): string | null {
   return null;
 }
 
+/** Lessons for anyone new, before a form full of choices. */
+function LessonsFirst() {
+  const [left] = useState(lessonLeftAt);
+  return (
+    <p className="new-game-other">
+      {left === null ? (
+        <>
+          New here? <Link to="/learn">Learn by playing</Link>, in about {LESSON_MINUTES} minutes.
+        </>
+      ) : (
+        <>
+          You stopped in lesson {left + 1}. <Link to="/learn">Carry on with the lessons</Link>.
+        </>
+      )}
+    </p>
+  );
+}
+
 export function NewGame({ onStart }: { onStart: (setup: LocalSetup) => void }) {
   const [form, setForm] = useState<Form>(() => ({ ...FRESH, ...readSaved<Partial<Form>>(KEY) }));
   const change = (patch: Partial<Form>) => setForm((now) => ({ ...now, ...patch }));
@@ -88,6 +108,7 @@ export function NewGame({ onStart }: { onStart: (setup: LocalSetup) => void }) {
   return (
     <main className="new-game">
       <h1>New game</h1>
+      <LessonsFirst />
       <p className="new-game-other">
         To play with friends on their own phones or computers, <Link to="/online">open an online room</Link>.
       </p>

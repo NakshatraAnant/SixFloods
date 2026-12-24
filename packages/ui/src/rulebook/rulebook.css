@@ -119,7 +119,7 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.turning-card {
+.rule-card {
   fill: #dcebf5;
   stroke: var(--ink);
   stroke-width: 1.2;
@@ -134,13 +134,13 @@
   font-weight: 700;
 }
 
-.totals {
+.rule-totals {
   display: grid;
   gap: 0.3em;
   font-family: var(--rules);
   font-variant-numeric: lining-nums tabular-nums;
 }
-.push {
+.rule-push {
   display: grid;
   grid-template-columns: 2.6em 1.8em minmax(0, 1fr);
   align-items: baseline;
@@ -149,18 +149,18 @@
   border: 1px solid var(--line);
   border-radius: 3px;
 }
-.push b {
+.rule-push b {
   font-size: 1.3em;
   line-height: 1;
 }
-.push.wins {
+.rule-push.wins {
   border: 2px solid var(--river);
 }
-.push.wins .push-name {
+.rule-push.wins .rule-push-name {
   font-weight: 600;
 }
 
-.harvest-lines > div {
+.rule-harvest > div {
   display: grid;
   grid-template-columns: 7.2em minmax(0, 1fr);
   gap: 0.6em;
@@ -168,13 +168,13 @@
   border-bottom: 1px solid var(--line);
   font-family: var(--rules);
 }
-.harvest-lines {
+.rule-harvest {
   margin-top: 0.6em;
 }
-.harvest-lines dt {
+.rule-harvest dt {
   font-weight: 600;
 }
-.harvest-lines dd {
+.rule-harvest dd {
   margin: 0;
 }
 
@@ -186,7 +186,7 @@
 .example-tier h4 {
   margin: 0 0 0.35em;
 }
-.example-tier .totals {
+.example-tier .rule-totals {
   margin-bottom: 0.5em;
 }
 

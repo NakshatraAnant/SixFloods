@@ -1,3 +1,4 @@
+import { RULES, type Rules, type WorksActionId } from '@game/data';
 import type { Seat, Telling } from '@game/engine';
 import { createContext, type ReactNode, useContext } from 'react';
 import type { GameSession, Shown } from '../game/session.ts';
@@ -19,6 +20,10 @@ export interface Extras {
   leaving?: string;
   /** Seats whose player has lost the connection. */
   away?: Seat[];
+  /** Lessons: the only Works actions on show. */
+  actions?: readonly WorksActionId[];
+  /** Lessons: leave out what has not been explained yet. */
+  simple?: boolean;
 }
 
 /** What every part of the game screen needs. */
@@ -46,6 +51,9 @@ export function usePlay(): Play {
   if (!play) throw new Error('This belongs inside a game.');
   return play;
 }
+
+/** The rules of the game on screen. Outside a game, the rules as printed. */
+export const useGameRules = (): Rules => useContext(Context)?.shown.view.rules ?? RULES;
 
 /** True where there is no room beside the board, so what matters most moves into the dock. */
 export const useCompact = () => usePlay().dock !== undefined;

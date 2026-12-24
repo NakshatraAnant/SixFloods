@@ -2,6 +2,7 @@ import { ACTION_LIST } from '@game/data';
 import { useState } from 'react';
 import { Button } from '../parts/Button.tsx';
 import { Dialog } from '../parts/Dialog.tsx';
+import { Term } from '../rules/Term.tsx';
 import { usePlay } from './context.tsx';
 import { SpeedPicker } from './TopBand.tsx';
 
@@ -20,7 +21,7 @@ export function GameMenu({ onClose, onLeave }: { onClose: () => void; onLeave: (
           {actions.map((action) => (
             <tr key={action.id}>
               <th scope="row">
-                {action.name}
+                <Term rule={action.id}>{action.name}</Term>
                 <span className="cost">{action.cost(rules)}</span>
               </th>
               <td>{action.text(rules)}</td>
@@ -30,7 +31,12 @@ export function GameMenu({ onClose, onLeave }: { onClose: () => void; onLeave: (
       </table>
       <p className="note">
         Rules version {rules.version}. {config.mode === 'first-flood' ? 'First Flood, the learning game.' : 'The full game.'} The list of
-        players runs clockwise. “First” marks First Voice, the player who acts first.
+        players runs clockwise. “First” marks <Term rule="first-voice">First Voice</Term>, the player who acts first.
+      </p>
+      <p>
+        <a href="/rules" target="_blank" rel="noreferrer">
+          Open the rulebook in a new tab
+        </a>
       </p>
       <div className="button-row end">
         {leaving ? (

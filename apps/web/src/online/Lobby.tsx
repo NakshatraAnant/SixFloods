@@ -9,6 +9,7 @@ import { useMedia } from '../parts/hooks.ts';
 import { SeatChip } from '../play/SeatChip.tsx';
 import { CountChoice, DifficultyChoice, GameChoice, HouseSelect, PowersTick, RulesChoice, ShortWorksTick } from '../play/setupFields.tsx';
 import { navigate } from '../router.tsx';
+import { Term } from '../rules/Term.tsx';
 import { SiteHeader } from '../site/SiteHeader.tsx';
 import { ROOM_ADDRESS } from './OnlinePage.tsx';
 import { QrCode } from './QrCode.tsx';
@@ -36,6 +37,9 @@ export function Lobby({ client }: { client: RoomClient }) {
         </div>
         <section className="lobby-game">
           <h2>The game</h2>
+          <p className="note">
+            New to it? Read <Term rule="idea">what it is about</Term> and <Term rule="flood">how a flood goes</Term> while you wait.
+          </p>
           {hosting ? <SettingsForm client={client} room={room} /> : <SettingsList settings={room.settings} />}
           {hosting ? (
             <BeginButton client={client} room={room} />

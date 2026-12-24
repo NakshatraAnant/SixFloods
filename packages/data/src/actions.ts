@@ -41,7 +41,7 @@ export const ACTION_TEXT: Record<WorksActionId, WorksActionText> = {
     cost: (r) => `${r.embankCost} grain`,
     tiny: (r) => `${r.embankCost} grain`,
     text: () => 'Place a levee where you have a steading and there is no levee.',
-    short: () => 'Place a levee beside your steading',
+    short: () => 'Place a levee where you have a steading',
     brief: () => 'Place a levee',
   },
   commission: {

@@ -117,6 +117,18 @@ Whoever buys Spring Tide needs a strength 4 card with a Current back. The kit ad
 
 **D47. Rooms are kept in the server's memory.** If you stop the server, its online games end. Games against the computer on one device are saved in the browser and are not affected.
 
+## Learning the game
+
+**D48. The lessons are one real game with a fixed seed.** The four players, the cards drawn and the wind are the same every time, and the three rivals follow a script, so the river always does what a lesson is about. The rules engine, the board and the buttons are the ones every game uses.
+
+**D49. The first two lessons are a practice flood that is put back.** You asked for "beside is good" and "under is bad" before anything else. Showing both on the learner's own houses costs them one, so the board is reset before the real game begins.
+
+**D50. A lesson only takes the move it is about.** Anything else is turned down with a reason, such as "Keep that one. For this lesson, take your 4." The last lesson lets the learner plan the river freely, except in one tier.
+
+**D51. "About 8 minutes" is worked out, not timed. Review.** The show takes about a minute and a half, and the rest is reading some 640 words and making the moves. A test works it out again from the words, so the claim cannot drift. Nobody has been timed yet: please time your first few visitors.
+
+**D52. Opening a rule pauses the show.** The game waits while someone reads. In an online game only their own screen waits, not the shared clock.
+
 ## How it is built
 
 **D25. This folder is the repository.** The brief shows a folder called `six-floods`. The folder you gave me plays that part, so there is one folder fewer to open.

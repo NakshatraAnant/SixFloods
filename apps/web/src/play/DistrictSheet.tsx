@@ -2,6 +2,7 @@ import { capital, count, districtName, tierName, tierOf, type DistrictId } from 
 import { pieceIn, previewDistrict, type Action } from '@game/engine';
 import { CloseIcon } from '@game/ui';
 import { Button } from '../parts/Button.tsx';
+import { Term } from '../rules/Term.tsx';
 import { SeatChip } from './SeatChip.tsx';
 import { useNaming, usePlay } from './context.tsx';
 
@@ -56,14 +57,20 @@ export function DistrictSheet({ district, actions = false }: { district: Distric
           ))}
           <span>{free === 0 ? 'Full' : `${count(free, 'free slot')}`}</span>
         </dd>
-        <dt>Silt</dt>
+        <dt>
+          <Term rule="silt">Silt</Term>
+        </dt>
         <dd>
           {p.silt === 0 ? 'None' : p.silt}
           {p.levee !== null && `, and ${whose(p.levee)} levee`}
         </dd>
-        <dt>River beside it</dt>
+        <dt>
+          <Term rule="beside">River beside it</Term>
+        </dt>
         <dd>Each piece takes {p.besideGrain} grain.</dd>
-        <dt>River through it</dt>
+        <dt>
+          <Term rule="under">River through it</Term>
+        </dt>
         <dd>{under.join(' ')}</dd>
       </dl>
       {actions && seat !== null && (
