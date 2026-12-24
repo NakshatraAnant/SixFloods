@@ -1,0 +1,221 @@
+/* Rule text and figures. Sizes are in em, so the web page and the printed rulebook can share them. */
+.rules p,
+.rules ul,
+.rules ol,
+.rules table,
+.rules figure,
+.rules dl {
+  margin: 0 0 0.75em;
+}
+.rules ul,
+.rules ol {
+  padding-left: 1.35em;
+}
+.rules li {
+  margin-bottom: 0.4em;
+}
+.rules ol > li::marker {
+  font-family: var(--rules);
+  font-weight: 600;
+}
+.rules strong {
+  font-weight: 600;
+}
+.rule-note {
+  border-left: 0.22em solid var(--silt);
+  padding: 0.1em 0 0.1em 0.8em;
+}
+.rule-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--rules);
+  font-size: 0.98em;
+  line-height: 1.35;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.rule-table th,
+.rule-table td {
+  text-align: left;
+  vertical-align: top;
+  padding: 0.38em 0.8em 0.38em 0;
+  border-bottom: 1px solid var(--line);
+  font-weight: 400;
+}
+.rule-table thead th {
+  font-weight: 600;
+  border-bottom: 1.5px solid var(--ink);
+}
+.rule-table tbody th {
+  font-weight: 600;
+}
+.rule-table tr > :last-child {
+  padding-right: 0;
+}
+.rule-question p {
+  margin-bottom: 0.15em;
+}
+.rule-question {
+  margin-bottom: 0.9em;
+}
+
+.rule-figure figcaption {
+  font-family: var(--rules);
+  font-size: 0.92em;
+  line-height: 1.35;
+  color: var(--soft-ink);
+  margin-top: 0.5em;
+}
+.rule-figure .board {
+  width: 100%;
+  height: auto;
+}
+.figure-drawing {
+  display: block;
+  width: 100%;
+  font-family: var(--rules);
+  font-size: 11.5px;
+  fill: var(--ink);
+}
+.figure-drawing .strong {
+  font-weight: 600;
+}
+.figure-drawing .land {
+  fill: var(--land);
+}
+.figure-drawing .channel {
+  fill: var(--pale-river);
+}
+.figure-drawing .edge,
+.figure-drawing .pointer,
+.figure-drawing .ground {
+  fill: none;
+  stroke: var(--ink);
+}
+.figure-drawing .edge {
+  stroke-width: 1.6;
+}
+.figure-drawing .ground {
+  stroke-width: 1.2;
+}
+.figure-drawing .pointer {
+  stroke-width: 0.8;
+}
+.figure-drawing .empty {
+  fill: var(--ink);
+  opacity: 0.35;
+}
+.figure-drawing .pip {
+  fill: var(--silt);
+  stroke: var(--ink);
+  stroke-width: 1;
+}
+.figure-drawing .end {
+  font-weight: 600;
+}
+.turn-arrow {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.turning-card {
+  fill: #dcebf5;
+  stroke: var(--ink);
+  stroke-width: 1.2;
+  stroke-linejoin: round;
+}
+.turning-edge {
+  stroke: var(--ink);
+  stroke-width: 3;
+}
+.numeral-print {
+  font-family: var(--rules);
+  font-weight: 700;
+}
+
+.totals {
+  display: grid;
+  gap: 0.3em;
+  font-family: var(--rules);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.push {
+  display: grid;
+  grid-template-columns: 2.6em 1.8em minmax(0, 1fr);
+  align-items: baseline;
+  gap: 0.4em;
+  padding: 0.25em 0.5em;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+}
+.push b {
+  font-size: 1.3em;
+  line-height: 1;
+}
+.push.wins {
+  border: 2px solid var(--river);
+}
+.push.wins .push-name {
+  font-weight: 600;
+}
+
+.harvest-lines > div {
+  display: grid;
+  grid-template-columns: 7.2em minmax(0, 1fr);
+  gap: 0.6em;
+  padding: 0.25em 0;
+  border-bottom: 1px solid var(--line);
+  font-family: var(--rules);
+}
+.harvest-lines {
+  margin-top: 0.6em;
+}
+.harvest-lines dt {
+  font-weight: 600;
+}
+.harvest-lines dd {
+  margin: 0;
+}
+
+.example-tier {
+  display: grid;
+  gap: 0.5em 1.2em;
+  margin-bottom: 1.2em;
+}
+.example-tier h4 {
+  margin: 0 0 0.35em;
+}
+.example-tier .totals {
+  margin-bottom: 0.5em;
+}
+
+.rule-house {
+  display: grid;
+  grid-template-columns: 2.9em minmax(0, 1fr);
+  gap: 0.9em;
+  padding: 0.7em 0;
+  border-top: 1px solid var(--line);
+}
+.rule-house h4 {
+  margin: 0 0 0.2em;
+}
+.rule-house h4 span {
+  font-family: var(--rules);
+  font-weight: 400;
+  font-size: 0.85em;
+}
+.rule-house p {
+  margin-bottom: 0.25em;
+}
+.rule-house .advice {
+  font-style: italic;
+}
+.house-tile {
+  display: block;
+  width: 2.9em;
+  height: 2.9em;
+  padding: 0.25em;
+  border-radius: 3px;
+  box-sizing: border-box;
+}

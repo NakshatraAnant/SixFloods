@@ -1,12 +1,13 @@
-export { chooseStyles, createBot, type Bot, type BotOptions } from './bot.ts';
+export { type Bot, type BotOptions, chooseStyles, createBot } from './bot.ts';
+export { spareNames } from './names.ts';
 export {
   DIFFICULTIES,
   DIFFICULTY_TEXT,
-  SKILLS,
-  STYLES,
-  TEMPERAMENTS,
-  type Skill,
   type Difficulty,
+  SKILLS,
+  type Skill,
+  STYLES,
   type Style,
+  TEMPERAMENTS,
   type Temperament,
 } from './styles.ts';

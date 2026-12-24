@@ -1,5 +1,13 @@
-export * from './types.ts';
 export { createGame, emptyCommit, noPoints } from './create.ts';
+export {
+  describeBundle,
+  describeEvent,
+  describePart,
+  describeReason,
+  describeTotals,
+  explainReveal,
+  type Telling,
+} from './describe.ts';
 export {
   applyAction,
   applyInPlace,
@@ -7,18 +15,19 @@ export {
   legalActions,
   legalInView,
   riverNow,
+  type SeatScore,
   score,
   scoreInView,
   viewEvents,
   viewFor,
   whyNot,
   whyNotInView,
-  type SeatScore,
 } from './engine.ts';
-export { isAutomatic, OPEN_OFFER_LIMIT, phaseName, possibleFreeLevees, possibleSlides, slidesAllowed, waitingFor } from './legal.ts';
+export { type ExamplePlay, playExample } from './example.ts';
 export {
   besideGrain,
   commissionCost,
+  decideTier,
   districtOf,
   floodDraw,
   guildCount,
@@ -31,6 +40,7 @@ export {
   partStrength,
   pieceIn,
   piecesOnBoard,
+  type StandingPull,
   seatWithPower,
   settleCost,
   siltAdded,
@@ -39,27 +49,19 @@ export {
   stilthouseFlood,
   totalStrength,
   windOf,
-  type StandingPull,
 } from './helpers.ts';
+export { isAutomatic, OPEN_OFFER_LIMIT, phaseName, possibleFreeLevees, possibleSlides, slidesAllowed, waitingFor } from './legal.ts';
 export { besideDistricts, floodedDistricts } from './perform.ts';
 export {
   courseValue,
+  type DistrictPreview,
+  type JunctionPull,
   nextDistricts,
+  type ProjectedTier,
   previewDistrict,
   projectCourse,
   revealFor,
   tierPulls,
-  type DistrictPreview,
-  type JunctionPull,
-  type ProjectedTier,
 } from './preview.ts';
-export {
-  describeBundle,
-  describeEvent,
-  describePart,
-  describeReason,
-  describeTotals,
-  explainReveal,
-  type Telling,
-} from './describe.ts';
-export { nextFraction, nextInt, nextUint, seedRng, shuffle, type RngState } from './rng.ts';
+export { nextFraction, nextInt, nextUint, type RngState, seedRng, shuffle } from './rng.ts';
+export * from './types.ts';

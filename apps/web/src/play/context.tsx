@@ -1,7 +1,25 @@
 import type { Seat, Telling } from '@game/engine';
-import { createContext, useContext } from 'react';
+import { createContext, type ReactNode, useContext } from 'react';
 import type { GameSession, Shown } from '../game/session.ts';
 import type { Choice } from './choice.ts';
+
+/** What a kind of game adds around the board. Everything is optional. */
+export interface Extras {
+  /** Under the headline: a clock, or who has dropped out. */
+  status?: ReactNode;
+  /** Above the deals in Parley. */
+  parley?: ReactNode;
+  /** Below the choices in every other step. */
+  talk?: ReactNode;
+  /** At the top of the menu. */
+  menu?: ReactNode;
+  /** Instead of "Play again" under the final scores. */
+  ending?: ReactNode;
+  /** What leaving the game means. */
+  leaving?: string;
+  /** Seats whose player has lost the connection. */
+  away?: Seat[];
+}
 
 /** What every part of the game screen needs. */
 export interface Play {
@@ -17,6 +35,7 @@ export interface Play {
   dock?: HTMLElement | null;
   /** Pass-and-play: shows a player their own cards, behind a cover. */
   look?: (seat: Seat) => void;
+  extras: Extras;
 }
 
 const Context = createContext<Play | null>(null);

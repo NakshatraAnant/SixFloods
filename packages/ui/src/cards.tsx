@@ -1,4 +1,4 @@
-import { COLOURS, HOUSES, MARK_BOX, MARK_STROKE, type HouseId, type Side } from '@game/data';
+import { COLOURS, HOUSES, type HouseId, MARK_BOX, MARK_STROKE, type Side } from '@game/data';
 
 /** Current cards are laid sideways: 88 by 63 millimetres, with one marked end that leads. */
 export const CARD_LONG = 88;
@@ -109,6 +109,32 @@ export function CurrentFace({
         </>
       )}
     </svg>
+  );
+}
+
+/** Rows of waves across a card, 14 to a card and 12 waves to a row, all of it unchanged by half a turn. */
+export function backWaves(x: number, y: number, width: number, height: number): string {
+  const row = CARD_SHORT / 14;
+  const wave_ = CARD_LONG / 12;
+  const rows = Math.round(height / row);
+  const waves = Math.round(width / wave_);
+  return Array.from(
+    { length: rows },
+    (_, i) => `M${x},${y + (i + 0.5) * row}${`q${wave_ / 4},-1.900 ${wave_ / 2},0t${wave_ / 2},0`.repeat(waves)}`,
+  ).join('');
+}
+
+/**
+ * The printed back, the same for every House so that a Spring Tide card cannot be told apart. It has no border and
+ * nothing in the middle: a sheet that prints a millimetre out of line then gives nothing away.
+ */
+export function PlainBack() {
+  return (
+    <>
+      <rect width={CARD_LONG} height={CARD_SHORT} fill="#dcebf5" />
+      <path d={backWaves(0, 0, CARD_LONG, CARD_SHORT)} fill="none" stroke={COLOURS.river} strokeWidth={0.9} />
+      <rect width={CARD_LONG} height={CARD_SHORT} fill="none" stroke={COLOURS.ink} strokeWidth={0.8} />
+    </>
   );
 }
 

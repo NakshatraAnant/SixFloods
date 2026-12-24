@@ -1,0 +1,132 @@
+import { DIFFICULTIES, DIFFICULTY_TEXT, type Difficulty } from '@game/bots';
+import { capital, HOUSE_LIST, type HouseId, number, PRESETS, type PresetId, RULES } from '@game/data';
+import { Choices, Stepper, Tick } from '../parts/fields.tsx';
+
+/** The choices that begin every new game, on one screen or online. */
+
+export function GameChoice({ full, onChange }: { full: boolean; onChange: (full: boolean) => void }) {
+  return (
+    <Choices
+      label="Which game?"
+      value={full ? 'full' : 'first'}
+      options={[
+        {
+          value: 'first',
+          name: 'First Flood',
+          note: `The learning game: ${number(RULES.firstFloodFloods)} floods, without guild cards, prophecies or pledges. Start here.`,
+        },
+        {
+          value: 'full',
+          name: 'Full game',
+          note: `${capital(number(RULES.floods))} floods, with House powers, guild cards, prophecies and pledges.`,
+        },
+      ]}
+      onChange={(value) => onChange(value === 'full')}
+    />
+  );
+}
+
+export function CountChoice({
+  value,
+  min = RULES.minPlayers,
+  onChange,
+}: {
+  value: number;
+  min?: number;
+  onChange: (count: number) => void;
+}) {
+  return (
+    <div className="field">
+      <span className="field-name">How many players?</span>
+      <Stepper label="players" value={value} min={min} max={RULES.maxPlayers} onChange={onChange} />
+    </div>
+  );
+}
+
+export function DifficultyChoice({ value, onChange }: { value: Difficulty; onChange: (difficulty: Difficulty) => void }) {
+  return (
+    <Choices<Difficulty>
+      label="Computer players"
+      value={value}
+      options={DIFFICULTIES.map((id) => ({ value: id, name: DIFFICULTY_TEXT[id].name, note: DIFFICULTY_TEXT[id].text }))}
+      onChange={onChange}
+    />
+  );
+}
+
+export function PowersTick({ checked, onChange }: { checked: boolean; onChange: (on: boolean) => void }) {
+  return (
+    <Tick
+      label="House powers"
+      note="Each House has its own power. Leave this off for a first game."
+      checked={checked}
+      onChange={onChange}
+    />
+  );
+}
+
+/** Null follows the usual rule for the number of players. */
+export function ShortWorksTick({
+  value,
+  players,
+  onChange,
+}: {
+  value: boolean | null;
+  players: number;
+  onChange: (value: boolean | null) => void;
+}) {
+  const usual = players >= RULES.largeTableFrom;
+  return (
+    <Tick
+      label="Short Works"
+      note={`One action each flood instead of ${number(RULES.worksRounds)}. Usual with ${RULES.largeTableFrom} or ${RULES.maxPlayers} players.`}
+      checked={value ?? usual}
+      onChange={(on) => onChange(on === usual ? null : on)}
+    />
+  );
+}
+
+/** Only large tables have an experiment to try. */
+export function RulesChoice({ value, players, onChange }: { value: PresetId; players: number; onChange: (preset: PresetId) => void }) {
+  if (players < RULES.largeTableFrom) return null;
+  return (
+    <Choices<PresetId>
+      label="Rules"
+      value={value}
+      options={(Object.keys(PRESETS) as PresetId[]).map((id) => ({ value: id, name: PRESETS[id].label, note: PRESETS[id].note }))}
+      onChange={onChange}
+    />
+  );
+}
+
+/** A list of Houses with its own label, which can be left for screen readers alone. */
+export function HouseSelect({
+  label,
+  hideLabel = false,
+  className,
+  value,
+  taken = [],
+  onChange,
+}: {
+  label: string;
+  hideLabel?: boolean;
+  className?: string;
+  value: HouseId | '';
+  /** Houses someone else has chosen. */
+  taken?: HouseId[];
+  onChange: (house: HouseId | '') => void;
+}) {
+  return (
+    <label className={className}>
+      <span className={hideLabel ? 'unseen' : undefined}>{label}</span>
+      <select value={value} onChange={(event) => onChange(event.target.value as HouseId | '')}>
+        <option value="">Any House</option>
+        {HOUSE_LIST.map((house) => (
+          <option key={house.id} value={house.id} disabled={taken.includes(house.id)}>
+            {house.name}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}

@@ -1,15 +1,15 @@
 import { OMENS, PRODUCT_NAME } from '@game/data';
-import { windOf, type Seat, type Telling } from '@game/engine';
+import { type Seat, type Telling, windOf } from '@game/engine';
 import { WindIcon } from '@game/ui';
-import { useMemo, useState, type ReactNode } from 'react';
-import { useShown, type GameSession } from '../game/session.ts';
+import { useMemo, useState } from 'react';
+import { type GameSession, useShown } from '../game/session.ts';
 import { Button } from '../parts/Button.tsx';
 import { useMedia, useTitle } from '../parts/hooks.ts';
-import { useChoice } from './choice.ts';
 import { CommitPanel } from './CommitPanel.tsx';
 import { ConfirmBar } from './ConfirmBar.tsx';
-import { PlayProvider, usePlay, type Play } from './context.tsx';
 import { CoverScreen } from './CoverScreen.tsx';
+import { useChoice } from './choice.ts';
+import { type Extras, type Play, PlayProvider, usePlay } from './context.tsx';
 import { DistrictSheet } from './DistrictSheet.tsx';
 import { EventLog } from './EventLog.tsx';
 import { Foot } from './Foot.tsx';
@@ -33,13 +33,14 @@ export interface GameScreenProps {
   onLeave: () => void;
   /** Pass-and-play only. */
   sharing?: { uncover: () => void; look: (seat: Seat) => void; hide: () => void };
-  /** Extra panels, such as the Parley clock at a shared table or the chat online. */
-  parleyExtra?: ReactNode;
+  extras?: Extras;
 }
+
+const NOTHING: Extras = {};
 
 const PRIVATE_PHASES = ['commit', 'discard', 'turnCard'];
 
-export function GameScreen({ session, you, onAgain, onLeave, sharing, parleyExtra }: GameScreenProps) {
+export function GameScreen({ session, you, onAgain, onLeave, sharing, extras = NOTHING }: GameScreenProps) {
   const shown = useShown(session);
   const choice = useChoice(session, shown);
   const [asked, setAsked] = useState<number | null>(null);
@@ -61,6 +62,7 @@ export function GameScreen({ session, you, onAgain, onLeave, sharing, parleyExtr
     explain: setAsked,
     ...(wide ? {} : { dock }),
     ...(sharing ? { look: sharing.look } : {}),
+    extras,
   };
 
   if (cover && sharing) {
@@ -89,9 +91,10 @@ export function GameScreen({ session, you, onAgain, onLeave, sharing, parleyExtr
               <Status />
               <Players />
               <section className="panel" aria-label="Your choices">
-                <Panel onAgain={onAgain} onLeave={onLeave} parleyExtra={parleyExtra} />
+                <Panel onAgain={onAgain} onLeave={onLeave} />
               </section>
               <ConfirmBar />
+              {view.phase !== 'parley' && extras.talk}
               <EventLog />
             </div>
             <div className="board-side">
@@ -109,7 +112,7 @@ export function GameScreen({ session, you, onAgain, onLeave, sharing, parleyExtr
 
 /** Says what is happening, whose turn it is and what can be done. */
 function Status() {
-  const { shown, telling, look } = usePlay();
+  const { shown, telling, look, extras } = usePlay();
   const { view, seat, people, resting } = shown;
   const { title, detail } = headline(shown, telling);
   const omen = view.omen && !resting && !['scoring', 'finished', 'setup'].includes(view.phase) ? OMENS[view.omen] : null;
@@ -125,6 +128,7 @@ function Status() {
     <div className={seat !== null ? 'status yours' : 'status'}>
       <h1 aria-live="polite">{title}</h1>
       {detail && <p>{detail}</p>}
+      {extras.status}
       {omen && (
         <p className="omen-line">
           <WindIcon
@@ -150,8 +154,8 @@ function Status() {
   );
 }
 
-function Panel({ onAgain, onLeave, parleyExtra }: { onAgain: () => void; onLeave: () => void; parleyExtra?: ReactNode }) {
-  const { shown } = usePlay();
+function Panel({ onAgain, onLeave }: { onAgain: () => void; onLeave: () => void }) {
+  const { shown, extras } = usePlay();
   const { view, seat, resting } = shown;
   if (resting) return <HarvestPanel />;
   switch (view.phase) {
@@ -165,7 +169,7 @@ function Panel({ onAgain, onLeave, parleyExtra }: { onAgain: () => void; onLeave
     case 'parley':
       return (
         <>
-          {parleyExtra}
+          {extras.parley}
           <ParleyPanel />
           <Looked />
         </>

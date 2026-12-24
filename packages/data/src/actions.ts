@@ -10,8 +10,10 @@ export interface WorksActionText {
   /** The cost in as few letters as possible, for phones. */
   tiny: (rules: Rules) => string;
   text: (rules: Rules) => string;
-  /** One line for reference cards. */
+  /** One line for mats and House boards. */
   short: (rules: Rules) => string;
+  /** The fewest words that still help, for reference cards. */
+  brief: (rules: Rules) => string;
 }
 
 export const ACTION_TEXT: Record<WorksActionId, WorksActionText> = {
@@ -22,6 +24,7 @@ export const ACTION_TEXT: Record<WorksActionId, WorksActionText> = {
     tiny: (r) => `${r.settleBaseCost} grain + silt`,
     text: () => 'Place a steading from your supply in a free slot where you have no piece.',
     short: () => 'Place a steading in a free slot',
+    brief: () => 'Place a steading',
   },
   raise: {
     id: 'raise',
@@ -30,6 +33,7 @@ export const ACTION_TEXT: Record<WorksActionId, WorksActionText> = {
     tiny: (r) => `${r.raiseCost} grain`,
     text: () => 'Replace one of your steadings with a stilthouse. The steading returns to your supply.',
     short: () => 'Turn a steading into a stilthouse',
+    brief: () => 'Steading to stilthouse',
   },
   embank: {
     id: 'embank',
@@ -38,6 +42,7 @@ export const ACTION_TEXT: Record<WorksActionId, WorksActionText> = {
     tiny: (r) => `${r.embankCost} grain`,
     text: () => 'Place a levee where you have a steading and there is no levee.',
     short: () => 'Place a levee beside your steading',
+    brief: () => 'Place a levee',
   },
   commission: {
     id: 'commission',
@@ -46,6 +51,7 @@ export const ACTION_TEXT: Record<WorksActionId, WorksActionText> = {
     tiny: () => 'A guild card',
     text: (r) => `Take a face-up guild card and refill the row. You may hold ${r.guildLimit} at most.`,
     short: () => 'Take a guild card from the row',
+    brief: () => 'Take a guild card',
   },
   tithe: {
     id: 'tithe',
@@ -54,6 +60,7 @@ export const ACTION_TEXT: Record<WorksActionId, WorksActionText> = {
     tiny: (r) => `${r.titheCost} grain, score ${r.tithePoints}`,
     text: (r) => `Score ${r.tithePoints}. Once per flood.`,
     short: (r) => `Score ${r.tithePoints}, once per flood`,
+    brief: (r) => `Score ${r.tithePoints}, once per flood`,
   },
   gather: {
     id: 'gather',
@@ -62,6 +69,7 @@ export const ACTION_TEXT: Record<WorksActionId, WorksActionText> = {
     tiny: (r) => `${r.gatherGrain} grain or ${r.gatherCards} cards`,
     text: (r) => `Take ${r.gatherGrain} grain, or draw ${r.gatherCards} Current cards.`,
     short: (r) => `Take ${r.gatherGrain} grain or draw ${r.gatherCards} cards`,
+    brief: (r) => `${r.gatherGrain} grain or ${r.gatherCards} cards`,
   },
 };
 

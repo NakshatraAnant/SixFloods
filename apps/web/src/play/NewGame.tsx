@@ -1,10 +1,13 @@
-import { DIFFICULTIES, DIFFICULTY_TEXT, type Difficulty } from '@game/bots';
-import { HOUSE_LIST, number, PRESETS, RULES, type HouseId, type PresetId } from '@game/data';
+import { type Difficulty, spareNames } from '@game/bots';
+import { type HouseId, type PresetId, RULES } from '@game/data';
+import { NAME_LENGTH } from '@game/online';
 import { useState } from 'react';
 import type { LocalSetup } from '../game/local.ts';
 import { Button } from '../parts/Button.tsx';
-import { Choices, Stepper, Tick } from '../parts/fields.tsx';
+import { Choices, Tick } from '../parts/fields.tsx';
+import { Link } from '../router.tsx';
 import { readSaved, save } from '../store.ts';
+import { CountChoice, DifficultyChoice, GameChoice, HouseSelect, PowersTick, RulesChoice, ShortWorksTick } from './setupFields.tsx';
 
 interface SeatForm {
   name: string;
@@ -26,9 +29,6 @@ interface Form {
 }
 
 const KEY = 'new-game';
-export const NAME_LENGTH = 14;
-/** Names for computer players. All start differently, so the log is easy to follow. */
-const BOT_NAMES = ['Asha', 'Ben', 'Dina', 'Farid', 'Joel', 'Mira', 'Noor', 'Tomas'];
 
 const FRESH: Form = {
   together: false,
@@ -44,8 +44,7 @@ const FRESH: Form = {
 /** Fills in what was left blank. Seat 1 is always a person. */
 function seatsOf(form: Form): { name: string; bot: boolean; house?: HouseId }[] {
   const seats = form.seats.slice(0, form.count);
-  const taken = new Set(seats.map((seat) => seat.name.trim().toLowerCase()).filter(Boolean));
-  const spare = BOT_NAMES.filter((name) => !taken.has(name.toLowerCase()));
+  const spare = spareNames(seats.map((seat) => seat.name));
   return seats.map((seat, i) => {
     const bot = i > 0 && (form.together ? seat.bot : true);
     const typed = form.together || i === 0 ? seat.name.trim() : '';
@@ -89,6 +88,9 @@ export function NewGame({ onStart }: { onStart: (setup: LocalSetup) => void }) {
   return (
     <main className="new-game">
       <h1>New game</h1>
+      <p className="new-game-other">
+        To play with friends on their own phones or computers, <Link to="/online">open an online room</Link>.
+      </p>
       <form
         onSubmit={(event) => {
           event.preventDefault();
@@ -108,37 +110,11 @@ export function NewGame({ onStart }: { onStart: (setup: LocalSetup) => void }) {
           ]}
           onChange={(value) => change({ together: value === 'together' })}
         />
-        <Choices
-          label="Which game?"
-          value={form.full ? 'full' : 'first'}
-          options={[
-            {
-              value: 'first',
-              name: 'First Flood',
-              note: `The learning game: ${number(RULES.firstFloodFloods)} floods, without guild cards, prophecies or pledges. Start here.`,
-            },
-            {
-              value: 'full',
-              name: 'Full game',
-              note: `${number(RULES.floods).replace(/^./, (c) => c.toUpperCase())} floods, with House powers, guild cards, prophecies and pledges.`,
-            },
-          ]}
-          onChange={(value) => change({ full: value === 'full' })}
-        />
-        <div className="field">
-          <span className="field-name">How many players?</span>
-          <Stepper
-            label="players"
-            value={form.count}
-            min={RULES.minPlayers}
-            max={RULES.maxPlayers}
-            onChange={(count) => change({ count })}
-          />
-        </div>
+        <GameChoice full={form.full} onChange={(full) => change({ full })} />
+        <CountChoice value={form.count} onChange={(count) => change({ count })} />
         <fieldset className="field seats">
           <legend>{form.together ? 'Players, in seat order' : 'You'}</legend>
           {form.seats.slice(0, shownSeats).map((seat, i) => (
-            // biome-ignore lint/suspicious/noArrayIndexKey: a seat is its place at the table
             <div className="seat-row" key={i}>
               <label>
                 <span className={form.together ? 'unseen' : undefined}>{form.together ? `Name of player ${i + 1}` : 'Your name'}</span>
@@ -151,53 +127,22 @@ export function NewGame({ onStart }: { onStart: (setup: LocalSetup) => void }) {
                   onChange={(event) => changeSeat(i, { name: event.target.value })}
                 />
               </label>
-              <label>
-                <span className={form.together ? 'unseen' : undefined}>{form.together ? `House of player ${i + 1}` : 'Your House'}</span>
-                <select value={seat.house} onChange={(event) => changeSeat(i, { house: event.target.value as HouseId | '' })}>
-                  <option value="">Any House</option>
-                  {HOUSE_LIST.map((house) => (
-                    <option key={house.id} value={house.id}>
-                      {house.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
+              <HouseSelect
+                label={form.together ? `House of player ${i + 1}` : 'Your House'}
+                hideLabel={form.together}
+                value={seat.house}
+                onChange={(house) => changeSeat(i, { house })}
+              />
               {form.together && i > 0 && <Tick label="Computer" checked={seat.bot} onChange={(bot) => changeSeat(i, { bot })} />}
             </div>
           ))}
         </fieldset>
-        {seats.some((seat) => seat.bot) && (
-          <Choices<Difficulty>
-            label="Computer players"
-            value={form.difficulty}
-            options={DIFFICULTIES.map((id) => ({ value: id, name: DIFFICULTY_TEXT[id].name, note: DIFFICULTY_TEXT[id].text }))}
-            onChange={(difficulty) => change({ difficulty })}
-          />
-        )}
+        {seats.some((seat) => seat.bot) && <DifficultyChoice value={form.difficulty} onChange={(difficulty) => change({ difficulty })} />}
         <details className="field more">
           <summary>More options</summary>
-          {!form.full && (
-            <Tick
-              label="House powers"
-              note="Each House has its own power. Leave this off for a first game."
-              checked={form.powers}
-              onChange={(powers) => change({ powers })}
-            />
-          )}
-          <Tick
-            label="Short Works"
-            note={`One action each flood instead of ${number(RULES.worksRounds)}. Usual with ${RULES.largeTableFrom} or ${RULES.maxPlayers} players.`}
-            checked={shortWorks}
-            onChange={(on) => change({ shortWorks: on === large ? null : on })}
-          />
-          {large && (
-            <Choices<PresetId>
-              label="Rules"
-              value={form.preset}
-              options={(Object.keys(PRESETS) as PresetId[]).map((id) => ({ value: id, name: PRESETS[id].label, note: PRESETS[id].note }))}
-              onChange={(preset) => change({ preset })}
-            />
-          )}
+          {!form.full && <PowersTick checked={form.powers} onChange={(powers) => change({ powers })} />}
+          <ShortWorksTick value={form.shortWorks} players={form.count} onChange={(shortWorks) => change({ shortWorks })} />
+          <RulesChoice value={form.preset} players={form.count} onChange={(preset) => change({ preset })} />
         </details>
         <Button tone="main" type="submit" className="start" why={problem}>
           Start the game

@@ -21,7 +21,6 @@ export function DiscardPanel() {
     <Foot>
       <ul className="hand discard" aria-label="Choose cards to discard">
         {hand.map((strength, at) => (
-          // biome-ignore lint/suspicious/noArrayIndexKey: equal cards are told apart only by their place
           <li key={at} className="stack">
             <button
               type="button"

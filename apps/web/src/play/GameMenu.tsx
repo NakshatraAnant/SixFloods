@@ -6,12 +6,13 @@ import { usePlay } from './context.tsx';
 import { SpeedPicker } from './TopBand.tsx';
 
 export function GameMenu({ onClose, onLeave }: { onClose: () => void; onLeave: () => void }) {
-  const { shown } = usePlay();
+  const { shown, extras } = usePlay();
   const { rules, config, phase } = shown.view;
   const [leaving, setLeaving] = useState(false);
   const actions = ACTION_LIST.filter((action) => action.id !== 'commission' || config.guildCards);
   return (
     <Dialog title="Menu" onClose={onClose}>
+      {extras.menu}
       <SpeedPicker />
       <h3>Actions in Works</h3>
       <table className="reference">
@@ -34,7 +35,7 @@ export function GameMenu({ onClose, onLeave }: { onClose: () => void; onLeave: (
       <div className="button-row end">
         {leaving ? (
           <>
-            <p className="prompt">{phase === 'finished' ? 'Leave this game?' : 'Leave this game? It cannot be picked up again.'}</p>
+            <p className="prompt">Leave this game? {phase === 'finished' ? '' : (extras.leaving ?? 'It cannot be picked up again.')}</p>
             <Button tone="quiet" onClick={() => setLeaving(false)}>
               Stay
             </Button>

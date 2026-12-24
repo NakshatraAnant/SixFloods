@@ -1,17 +1,17 @@
-import { districtName, HEAD_NAME, TIER_COUNT, TIER_NUMERALS, type DistrictId, type HouseId, type Side } from '@game/data';
+import { type DistrictId, districtName, HEAD_NAME, type HouseId, type Side, TIER_COUNT, TIER_NUMERALS } from '@game/data';
 import type { District, PieceKind, Seat } from '@game/engine';
-import { memo, useMemo, useRef, type KeyboardEvent } from 'react';
+import { type KeyboardEvent, memo, useMemo, useRef } from 'react';
 import {
   boardGeometry,
   branches,
-  coursePaths,
   courseLine,
+  coursePaths,
+  type Geometry,
   mouthPaths,
   neighbourInDirection,
+  type Plate,
   plateAt,
   slotCentres,
-  type Geometry,
-  type Plate,
 } from './geometry.ts';
 import { Levee, Steading, Stilthouse } from './pieces.tsx';
 
@@ -63,6 +63,8 @@ export interface BoardProps {
   onSelect?: (district: DistrictId) => void;
   /** Lays every earlier course over the land, for the end of the game. */
   history?: boolean;
+  /** Shows only part of the board, for close-ups in the rulebook. */
+  crop?: { x: number; y: number; width: number; height: number };
   /** Hides names on very small copies. */
   names?: boolean;
   label?: string;
@@ -96,6 +98,7 @@ export const Board = memo(function Board(props: BoardProps) {
     describe,
     onSelect,
     history = false,
+    crop,
     names = true,
     label = 'The delta',
   } = props;
@@ -112,6 +115,11 @@ export const Board = memo(function Board(props: BoardProps) {
   );
   // One tab stop for the whole board: the arrow keys move between districts.
   const home = selected ?? (legal && legal.size > 0 ? Math.min(...legal) : 0);
+  // A close-up names only the districts it shows whole, so that no name is cut in half.
+  const named = g.plates.filter(
+    (p) =>
+      !crop || (p.left >= crop.x && p.left + p.width <= crop.x + crop.width && p.top >= crop.y && p.top + p.height <= crop.y + crop.height),
+  );
 
   const onKeyDown = (event: KeyboardEvent, district: DistrictId) => {
     if (event.key === 'Enter' || event.key === ' ') {
@@ -126,14 +134,13 @@ export const Board = memo(function Board(props: BoardProps) {
   };
 
   return (
-    // biome-ignore lint/a11y/useSemanticElements: the group is a drawing, not a set of form fields
     <svg
       ref={root}
       className={`board${legal ? ' choosing' : ''}`}
-      viewBox={`0 0 ${width} ${height}`}
-      width={width}
-      height={height}
-      role="group"
+      viewBox={crop ? `${crop.x} ${crop.y} ${crop.width} ${crop.height}` : `0 0 ${width} ${height}`}
+      width={crop ? undefined : width}
+      height={crop ? undefined : height}
+      role={onSelect ? 'group' : 'img'}
       aria-label={label}
     >
       <Sheet g={g} wind={wind} />
@@ -181,7 +188,7 @@ export const Board = memo(function Board(props: BoardProps) {
           </g>
         );
       })}
-      {names && g.plates.map((plate) => <Name key={plate.district} g={g} plate={plate} silt={districts[plate.district]!.silt} />)}
+      {names && named.map((plate) => <Name key={plate.district} g={g} plate={plate} silt={districts[plate.district]!.silt} />)}
       {g.plates.map((plate) => {
         const id = plate.district;
         const can = legal?.has(id) ?? false;

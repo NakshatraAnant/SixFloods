@@ -1,8 +1,8 @@
-import { useSyncExternalStore } from 'react';
 import type { Action, GameEvent, PlayerView, Seat } from '@game/engine';
+import { useSyncExternalStore } from 'react';
 import { pace } from '../settings.ts';
 import { Clock } from './clock.ts';
-import { tellEvents, type LogLine } from './log.ts';
+import { type LogLine, tellEvents } from './log.ts';
 import { beatsFor } from './pacing.ts';
 import { playFor } from './sound.ts';
 
@@ -99,7 +99,7 @@ export abstract class GameSession {
     const beats = beatsFor(events, byPerson);
     const jump = this.hurrying || this.stepping || pace() === 0;
     this.stepping = false;
-    this.ahead = { log: this.addToLog(events, after), harvest: this.addToHarvest(events) };
+    this.ahead = { log: this.addToLog(events, after), harvest: harvestAfter(this.ahead.harvest, events) };
     this.playing = {
       id: ++this.moments,
       before: this.shown.view,
@@ -156,16 +156,6 @@ export abstract class GameSession {
     this.lines = (log[log.length - 1]?.id ?? -1) + 1;
   }
 
-  private addToHarvest(events: GameEvent[]): GameEvent[] {
-    if (events.some((event) => event.type === 'floodBegan')) return [];
-    const gains = events.filter(
-      (event) =>
-        (event.type === 'grain' && ['beside', 'granaryLease', 'siltRights', 'ombrel'].includes(event.source)) ||
-        ['stilthouseScored', 'leveeTook', 'steadingLost', 'silted'].includes(event.type),
-    );
-    return gains.length > 0 ? [...this.ahead.harvest, ...gains] : this.ahead.harvest;
-  }
-
   /** The game has reached a point where it waits for a person. */
   protected stopHere(patch: Partial<Shown> = {}): void {
     this.hurrying = false;
@@ -212,6 +202,17 @@ export abstract class GameSession {
 
   /** Moves on after a flood. */
   abstract goOn(): void;
+}
+
+/** What this flood's Harvest has brought, once these events are added. A new flood starts again from nothing. */
+export function harvestAfter(harvest: GameEvent[], events: GameEvent[]): GameEvent[] {
+  if (events.some((event) => event.type === 'floodBegan')) return [];
+  const gains = events.filter(
+    (event) =>
+      (event.type === 'grain' && ['beside', 'granaryLease', 'siltRights', 'ombrel'].includes(event.source)) ||
+      ['stilthouseScored', 'leveeTook', 'steadingLost', 'silted'].includes(event.type),
+  );
+  return gains.length > 0 ? [...harvest, ...gains] : harvest;
 }
 
 export function useShown(session: GameSession): Shown {

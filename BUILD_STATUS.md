@@ -8,8 +8,8 @@ To resume after an interruption: read `CLAUDE.md`, then this file, then carry on
 | B | Bots | **Done** |
 | C | Balance simulator | **Done** |
 | D | Web game, single device | **Done** |
-| E | Print-and-play kit | Next |
-| F | Online rooms | |
+| E | Print-and-play kit | **Done** |
+| F | Online rooms | Next |
 | G | Tutorial and rulebook | |
 | H | Public site | |
 | I | Founder studio | |
@@ -33,12 +33,13 @@ Setup, six floods, House powers, omens, guild cards, trades, two-sided offers, p
 
 ## B. Bots
 
-**Works:** six characters (random, aggressive, defensive, economic, negotiator, strategist) and three difficulties. They value a course by looking down the lattice, put their strongest cards where the result matters most, build for the floods ahead, trade, pledge and usually keep their word. Hard bots search over commit plans against sampled opponents.
+**Works:** six characters (random, aggressive, defensive, economic, negotiator, strategist) and three difficulties. They value a course by looking down the lattice, put their strongest cards where the result matters most, build for the floods ahead, trade, pledge and usually keep their word. Hard bots also search over commit plans against sampled opponents, and think of their next action before taking this one, so they save up for what matters.
 
 **Prove it:** `npx vitest run tests/unit/bots.test.ts tests/unit/botLadder.test.ts`
 
 - A bot's `act` takes a `PlayerView`. Passing the full state is a compile error, and a test scrambles everything hidden and checks the decision does not change.
-- In 240 mixed six-player games: easy won 7, normal 106, hard 127.
+- In 240 mixed six-player games: easy won 14, normal 109, hard 117.
+- Three hard bots against three normal ones win about 55 percent of 800 games. That is a real edge, but a small one: luck and the House dealt still matter more.
 
 **Not a port:** the C source was missing, so these were written from the brief's description. See `DECISIONS.md` D3.
 
@@ -70,7 +71,7 @@ Setup, six floods, House powers, omens, guild cards, trades, two-sided offers, p
 - **The targets are not met.** Mean scores are 50 to 90 percent higher, and Varrun is far above its target at every size.
 - **No rule error was found.** The worked example, a test for every rule, 2,100 random games and a line-by-line reading of a full game all agree with section 5 of the brief.
 - **Varrun's free levee is the cause.** Take away only that and Varrun wins 20.8, 17.5 and 11.8 percent at 4, 6 and 8 players.
-- **Scores follow skill.** With six players the same rules average 21 points for random players, 57 for easy bots and 73 for normal bots.
+- **Scores follow skill.** With six players the same rules average 21 points for random players, 57 for easy bots, 73 for normal bots and 74 for hard ones.
 - **Varrun is strongest at 7 and 8 players with Short Works**, the usual rule: 47 and 43 percent. With one action a flood, a free levee is worth nearly a second action.
 - **1.1-candidate helps, but not enough.** Varrun falls from 47 to 39 percent at 7 players and from 43 to 34 at 8. Tiska rises by about one point.
 
@@ -95,3 +96,26 @@ Solo against 3 to 7 computer players, or several people round one screen. First 
 - `apps/web/src/play`: the screen. It only sees a `PlayerView`, and asks the session why something is not allowed.
 - On a phone, what must stay in reach goes into a dock at the foot of the screen (`Foot.tsx`). From 1100 pixels wide the board stays put on the left.
 - `apps/server`: one Node process on one port (4600, or `PORT`). `dev.ts` builds pages on the fly; `main.ts` serves the production build.
+
+## E. Print-and-play kit
+
+**Works:** `npm run print` makes all eight PDFs in `output/print/` and then checks them. It takes about half a minute on a free computer. `npm run print -- 03 06` makes only those two.
+
+| File | Pages | What it is |
+|---|---|---|
+| `01-first-table-kit.pdf` | 24 | The least needed to play this week, in black and white, one-sided. Print sheets 1 to 8 once, and two sheets for each player |
+| `02-board.pdf` | 11 | The full board on nine A4 sheets, and once on A3 |
+| `03-cards.pdf` | 48 | All 201 cards, fronts and backs. Print the first sheet as a test |
+| `04-house-boards.pdf` | 8 | One for each House |
+| `05-tokens-and-pieces.pdf` | 7 | Paper houses to fold, tokens and markers |
+| `06-rulebook.pdf` | 17 | With a contents page, a worked example and common questions |
+| `07-host-script.pdf` | 1 | Teach the game in 12 minutes |
+| `08-session-sheet.pdf` | 1 | Record a test by hand |
+
+**Prove it:** `npm run print`, and `npx vitest run tests/unit/rulebook.test.ts tests/unit/print.test.ts`
+
+- The checks read the finished PDFs: card counts, page sizes, the 50 mm ruler, no pictures, contents page numbers, fronts and backs in line, every Current back the same as the others and the same upside down, and no words outside their box or near a cut.
+- The rulebook test changes each of the 77 settings in the rules in turn and checks that the text changes with it.
+- Every page was looked at. **Nothing has been printed on real paper yet.** The first print run is yours: measure the bar on page 1.
+
+**How it fits together:** the words come from `packages/data` (`rulebook.ts`, `teaching.ts`, `playtest.ts`, `parts.ts`), the drawings from `packages/ui`, and `tools/print` lays them out. The rulebook page on the web site must read the same source.

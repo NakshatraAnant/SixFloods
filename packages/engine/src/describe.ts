@@ -1,4 +1,4 @@
-import { capital, count, districtName, GUILD, HOUSES, listOf, OMENS, SIDE_NAMES, tierName, type Rules, type Side } from '@game/data';
+import { capital, count, districtName, GUILD, HOUSES, listOf, OMENS, type Rules, SIDE_NAMES, type Side, tierName } from '@game/data';
 import type { Bundle, GameEvent, PushPart, PushSide, Seat, TierReveal } from './types.ts';
 
 /** What the sentences need to know about the game. */
@@ -17,9 +17,9 @@ function whom(t: Telling, seat: Seat): string {
   return seat === t.you ? 'you' : (t.names[seat] ?? 'someone');
 }
 
-/** "You take" or "Asha takes". */
 const price = (cost: number) => (cost === 0 ? 'for free' : `for ${cost} grain`);
 
+/** "You take" or "Asha takes". */
 function does(t: Telling, seat: Seat, verb: string, verbs = `${verb}s`): string {
   return `${who(t, seat)} ${seat === t.you ? verb : verbs}`;
 }

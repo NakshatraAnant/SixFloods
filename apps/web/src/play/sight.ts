@@ -17,7 +17,6 @@ export function useKeepInSight(box: () => Element | null, stretch: Stretch | nul
   const calm = useCalm();
   const from = stretch?.from;
   const to = stretch?.to;
-  // biome-ignore lint/correctness/useExhaustiveDependencies: `box` only looks an element up
   useEffect(() => {
     if (!dock || from === undefined || to === undefined) return;
     // The dock takes its new height first.

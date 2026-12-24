@@ -4,8 +4,8 @@ import { Button } from '../parts/Button.tsx';
 import { ProphecyCard } from './cards.tsx';
 import { useCompact, useNaming, usePlay } from './context.tsx';
 import { Foot } from './Foot.tsx';
-import { SeatChip } from './SeatChip.tsx';
 import { ShowControls, TiersSoFar } from './RiverPanel.tsx';
+import { SeatChip } from './SeatChip.tsx';
 
 interface Row {
   seat: Seat;
@@ -89,7 +89,7 @@ export function HarvestPanel() {
 
 /** Scores by source, every prophecy face up, and the river's whole history. */
 export function FinalPanel({ onAgain, onLeave }: { onAgain: () => void; onLeave: () => void }) {
-  const { shown, telling } = usePlay();
+  const { shown, telling, extras } = usePlay();
   const { view } = shown;
   const { who } = useNaming();
   const result = view.result;
@@ -109,12 +109,14 @@ export function FinalPanel({ onAgain, onLeave }: { onAgain: () => void; onLeave:
           </li>
         ))}
       </ol>
-      <div className="button-row">
-        <Button tone="main" onClick={onAgain}>
-          Play again
-        </Button>
-        <Button onClick={onLeave}>Leave the table</Button>
-      </div>
+      {extras.ending ?? (
+        <div className="button-row">
+          <Button tone="main" onClick={onAgain}>
+            Play again
+          </Button>
+          <Button onClick={onLeave}>Leave the table</Button>
+        </div>
+      )}
       <h3>Where the points came from</h3>
       <table className="score-table">
         <thead>

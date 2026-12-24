@@ -1,16 +1,16 @@
-import { DISTRICT_COUNT, FAN_TIERS, OMENS, tierOf, TIER_COUNT, type DistrictId, type GuildId } from '@game/data';
+import { DISTRICT_COUNT, type DistrictId, FAN_TIERS, type GuildId, OMENS, TIER_COUNT, tierOf } from '@game/data';
 import {
   floodDraw,
   guildCount,
   leveeFloodPoints,
   leveeStrength,
   lostSteadingPoints,
-  pieceIn,
   type Player,
   type PlayerView,
+  pieceIn,
   type Seat,
 } from '@game/engine';
-import { at, forecastFrom, JUNCTION_COUNT, standingPushes, swingFor, type Forecast } from './lattice.ts';
+import { at, type Forecast, forecastFrom, JUNCTION_COUNT, standingPushes, swingFor } from './lattice.ts';
 import type { Temperament } from './styles.ts';
 
 /** How likely each district is to be flooded, or beside the river, in this flood and every one after it. */

@@ -70,6 +70,33 @@ Results are in `BUILD_STATUS.md` under C, with the explanation in `output/balanc
 
 **D24. Gathering cards is allowed even with an empty deck.** The rules say to stop drawing when both piles are empty, so it draws what there is.
 
+## Print kit
+
+**D28. Open design issue: Spring Tide has no card of its own in the blueprint. Review.**
+Whoever buys Spring Tide needs a strength 4 card with a Current back. The kit adds four extra cards for this, "Spring Tide 1 of 4" and so on. Buying it returns the guild card to the box and gives the player one of them. The question for the finished game: keep four loose cards that must be sorted out again after every game, or change what Spring Tide does so that it needs no card.
+
+**D29. Every Current card has the same back, whichever House it belongs to.** It is one pattern of waves with no border, no name and no House mark, and it looks the same upside down. So a slightly crooked print or a Spring Tide card gives nothing away. The House mark is on the front.
+
+**D30. The board has a score track. Review.** The brief does not mention one, but points decide relief and First Voice in every flood, so the table must see them. It runs from 0 to 99 around the edge.
+
+**D31. The first-table kit is smaller than the full kit.** Its cards are 62 by 44 mm and printed on one side, its board takes four sheets instead of nine, and silt is pencilled in. Each player needs two sheets of paper, and the table shares eight.
+
+**D32. The House boards are laid sideways, with the five card spaces in two rows.** Five full-size cards do not fit down one A4 page. Tiers I to III are on top, tiers IV and V below, beside the list of actions.
+
+**D33. Grain comes in ones and fives.** The five is only for convenience. The kit makes 104 ones, 40 fives, 20 levees and 12 Varrun levees. The rules set no limit, so the rulebook says to use anything small if they run out.
+
+**D34. On the A3 board, use the small flat pieces.** The fold-up houses only fit the full-size board.
+
+**D35. No playing time is printed anywhere.** Nobody has timed a real game yet. The rulebook says so.
+
+**D36. The finished PDFs are kept with the project,** so that the web site can offer them for download without a printing step.
+
+## Computer players, revisited
+
+**D37. Rivals no longer see how many cards you have laid down.** While cards were being committed, the screen data gave away how many each rival had put on the board. The rules only allow that after everyone has locked, so it is hidden now. Hard bots had been making use of it without anyone meaning them to.
+
+**D38. Hard was made stronger by thinking, not by peeking.** Without that leak, Hard won no more often than Normal. Eight honest ideas were measured over thousands of games. One helped: thinking of the next action before taking this one, and saving up grain for it. One that sounded good, expecting the river to come back to its old bed as often as it really does, made Hard play worse, so it was dropped. Normal bots are unchanged, so the balance figures still hold.
+
 ## How it is built
 
 **D25. This folder is the repository.** The brief shows a folder called `six-floods`. The folder you gave me plays that part, so there is one folder fewer to open.

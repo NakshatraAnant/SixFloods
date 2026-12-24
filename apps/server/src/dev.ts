@@ -11,7 +11,7 @@ const vite = await createVite({
   configFile: `${WEB}/vite.config.ts`,
   logLevel: 'warn',
   clearScreen: false,
-  server: { middlewareMode: true, hmr: { server }, host: true, allowedHosts: true },
+  server: { middlewareMode: true, hmr: { server }, host: true },
 });
 pages = (request, response) => vite.middlewares(request, response);
 

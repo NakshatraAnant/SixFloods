@@ -1,8 +1,8 @@
-import { refusal, openActions } from './legal.ts';
-import { must } from './helpers.ts';
-import { perform, endPoints, type EventSink } from './perform.ts';
-import { SCORE_SOURCES, TIER_COUNT, type DistrictId } from '@game/data';
+import { type DistrictId, SCORE_SOURCES, TIER_COUNT } from '@game/data';
 import { noPoints } from './create.ts';
+import { must } from './helpers.ts';
+import { openActions, refusal } from './legal.ts';
+import { type EventSink, endPoints, perform } from './perform.ts';
 import type { Action, ApplyResult, Commit, GameEvent, GameState, OwnSecrets, PlayerView, Seat, Sources } from './types.ts';
 
 function ownSecrets(s: GameState, seat: Seat): OwnSecrets | null {
@@ -95,12 +95,14 @@ export function viewFor(s: GameState, viewer: Seat | null): PlayerView {
   const { secret, ...visible } = s;
   const own = viewer === null ? null : ownSecrets(s, viewer);
   const allLocked = s.phase === 'river' || s.phase === 'turnCard';
+  // Until everyone has locked, cards laid down still count as held. Otherwise rivals could tell how far someone has got.
+  const laidDown = (seat: Seat) => (s.phase === 'commit' ? (secret.commits[seat]?.cards.filter(Boolean).length ?? 0) : 0);
   return {
     ...visible,
     viewer,
     own: own && { hand: [...own.hand], prophecies: [...own.prophecies], commit: cloneCommit(own.commit) },
     counts: {
-      hands: secret.hands.map((hand) => hand.length),
+      hands: secret.hands.map((hand, seat) => hand.length + laidDown(seat)),
       decks: secret.decks.map((deck) => deck.length),
       guildDeck: secret.guildDeck.length,
     },

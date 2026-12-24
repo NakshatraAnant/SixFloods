@@ -1,7 +1,7 @@
+import { applyAction, cloneState, createGame, describeEvent, type GameState, viewEvents, viewFor, whyNotInView } from '@game/engine';
 import { describe, expect, it } from 'vitest';
-import { applyAction, cloneState, createGame, describeEvent, viewEvents, viewFor, whyNotInView, type GameState } from '@game/engine';
-import { randomAction, randomGame } from '../randomPlay.ts';
 import { act, advance, build, river, table } from '../helpers.ts';
+import { randomAction, randomGame } from '../randomPlay.ts';
 
 /** Every object and list inside a value. */
 function parts(value: unknown, found = new Set<object>()): Set<object> {
@@ -37,6 +37,17 @@ describe('viewFor', () => {
   it('keeps even the tiers hidden until everyone has locked', () => {
     const early: GameState = { ...s, phase: 'commit' };
     expect(viewFor(early, 1).committed).toBeNull();
+  });
+
+  it('does not show how many cards a rival has laid down so far', () => {
+    const start = river(table(), {});
+    const s: GameState = { ...start, phase: 'commit', ready: start.players.map(() => false) };
+    s.secret.hands[0] = [1, 2, 3, 5];
+    const before = viewFor(s, 1);
+    const { state } = act(s, { type: 'putCard', seat: 0, tier: 2, strength: 5, side: 'W' });
+    expect(state.secret.hands[0]).toEqual([1, 2, 3]);
+    expect(viewFor(state, 1)).toEqual(before);
+    expect(viewFor(state, 0).own!.commit.cards[1]).toEqual({ strength: 5, side: 'W' });
   });
 
   it('shows no one in particular on the shared table', () => {

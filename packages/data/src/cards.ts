@@ -1,4 +1,4 @@
-import { DISTRICT_NAMES, SIDE_NAMES, TIER_COUNT, type Side } from './board.ts';
+import { DISTRICT_NAMES, SIDE_NAMES, type Side, TIER_COUNT } from './board.ts';
 import type { Rules } from './rules.ts';
 import { count } from './words.ts';
 
@@ -156,6 +156,8 @@ export interface GuildCard {
   permanent: boolean;
   cost: (rules: Rules) => number;
   text: (rules: Rules) => string;
+  /** A line drawing in the same 40 by 40 box as the House marks. */
+  mark: string;
 }
 
 const cost = (id: GuildId) => (rules: Rules) => rules.guildCost[id];
@@ -163,6 +165,7 @@ const cost = (id: GuildId) => (rules: Rules) => rules.guildCost[id];
 export const GUILD: Record<GuildId, GuildCard> = {
   granaryLease: {
     id: 'granaryLease',
+    mark: 'M8,33V17L20,7L32,17V33ZM8,24H32M20,33V24M14,17.5H26',
     name: 'Granary Lease',
     when: 'Every flood',
     permanent: true,
@@ -171,6 +174,7 @@ export const GUILD: Record<GuildId, GuildCard> = {
   },
   drumTower: {
     id: 'drumTower',
+    mark: 'M13,35L15.5,20M27,35L24.5,20M14,28H26M10,11a10,3.4 0 0 1 20,0v6a10,3.4 0 0 1 -20,0ZM10,11a10,3.4 0 0 0 20,0M6,4L15,10M34,4L25,10',
     name: 'Drum Tower',
     when: 'Every flood',
     permanent: true,
@@ -179,6 +183,7 @@ export const GUILD: Record<GuildId, GuildCard> = {
   },
   scribesSeat: {
     id: 'scribesSeat',
+    mark: 'M8,11H24V32H11.5a3.5,3.5 0 0 1 -3.5,-3.5ZM12,17H20M12,22H18M34,5Q24,11 21.5,28M34,5Q36,17 23.5,21',
     name: "Scribe's Seat",
     when: 'Every flood',
     permanent: true,
@@ -187,6 +192,7 @@ export const GUILD: Record<GuildId, GuildCard> = {
   },
   springTide: {
     id: 'springTide',
+    mark: 'M25,5A8.5,8.5 0 1 0 30.5,17A7,7 0 0 1 25,5ZM5,27Q10,22.5 15,27T25,27T35,27M5,34Q10,29.5 15,34T25,34T35,34',
     name: 'Spring Tide',
     when: 'At once',
     permanent: false,
@@ -196,6 +202,7 @@ export const GUILD: Record<GuildId, GuildCard> = {
   },
   tenantsUnion: {
     id: 'tenantsUnion',
+    mark: 'M4,33V24L10.5,18.5L17,24V33ZM23,33V24L29.5,18.5L36,24V33ZM13.5,16V12L20,6.5L26.5,12V16M17,30H23',
     name: "Tenants' Union",
     when: 'Every flood',
     permanent: true,
@@ -204,6 +211,7 @@ export const GUILD: Record<GuildId, GuildCard> = {
   },
   fanCharter: {
     id: 'fanCharter',
+    mark: 'M20,5V13M20,13L6,33M20,13L13,33M20,13V33M20,13L27,33M20,13L34,33M4,37Q8,34 12,37T20,37T28,37T36,37',
     name: 'Fan Charter',
     when: 'At the end',
     permanent: true,
@@ -212,6 +220,7 @@ export const GUILD: Record<GuildId, GuildCard> = {
   },
   causeway: {
     id: 'causeway',
+    mark: 'M4,14H36M4,19H36M7,19V33M33,19V33M7,33a6.5,8 0 0 1 13,0a6.5,8 0 0 1 13,0M20,19V25',
     name: 'Causeway',
     when: 'At the end',
     permanent: true,
@@ -220,6 +229,7 @@ export const GUILD: Record<GuildId, GuildCard> = {
   },
   siltRights: {
     id: 'siltRights',
+    mark: 'M5,12Q12.5,8 20,12T35,12M5,20Q12.5,16 20,20T35,20M5,28Q12.5,24 20,28T35,28M10,34h.1M20,35h.1M30,34h.1',
     name: 'Silt Rights',
     when: 'Every flood',
     permanent: true,

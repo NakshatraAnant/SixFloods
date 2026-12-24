@@ -18,14 +18,15 @@ test('a four-player pass-and-play flood never shows a secret on a cover screen',
       expect(NAMES).toContain(name);
       covered.push(name);
       // Nothing on the page but the cover itself: one mark, one heading, one reason and one button.
+      const seen = (await page.locator('body').innerText()).replace(/\s+/g, ' ').trim();
       const page_ = await page.evaluate(() => ({
-        text: (document.body.innerText ?? '').replace(/\s+/g, ' ').trim(),
         cards: document.querySelectorAll('.current-card, .hand, .prophecy-card, .holdings, .commit, .board, .log').length,
         drawings: document.querySelectorAll('svg').length,
         labels: [...document.querySelectorAll('[aria-label], [title], [alt]')].map((e) => e.getAttribute('aria-label')),
-        numbers: /\d/.test(document.body.innerText),
+        // Hidden text counts too: a screen reader would find it.
+        numbers: /\d/.test(document.body.textContent),
       }));
-      expect(page_.text).toMatch(new RegExp(`^Pass to ${name} ${name} [^.]*\\. Nobody else should look[^.]*\\. I am ${name}$`));
+      expect(seen).toMatch(new RegExp(`^Pass to ${name} ${name} [^.]*\\. Nobody else should look[^.]*\\. I am ${name}$`));
       expect(page_.cards).toBe(0);
       expect(page_.drawings).toBe(1);
       expect(page_.labels).toEqual([]);

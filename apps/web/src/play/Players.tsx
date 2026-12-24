@@ -1,5 +1,5 @@
 import { count, GUILD, HOUSES, SCORE_SOURCE_NAMES, SCORE_SOURCES } from '@game/data';
-import { piecesOnBoard, scoreInView, type Seat } from '@game/engine';
+import { piecesOnBoard, type Seat, scoreInView } from '@game/engine';
 import { CardsIcon, CheckIcon, GrainIcon, SealIcon } from '@game/ui';
 import { useState } from 'react';
 import { Dialog } from '../parts/Dialog.tsx';
@@ -8,7 +8,7 @@ import { SeatChip } from './SeatChip.tsx';
 
 /** Everyone at the table, at a glance. Each opens a sheet with the rest. */
 export function Players() {
-  const { shown, you } = usePlay();
+  const { shown, you, extras } = usePlay();
   const { view } = shown;
   const [open, setOpen] = useState<Seat | null>(null);
   // When everyone acts at once nobody has the turn: a tick shows who has finished.
@@ -20,6 +20,7 @@ export function Players() {
           const turn = view.turn === seat;
           const done = together && view.ready[seat];
           const cards = view.counts.hands[seat] ?? 0;
+          const away = extras.away?.includes(seat);
           return (
             <li key={player.name}>
               <button type="button" className={`player${turn ? ' turn' : ''}`} onClick={() => setOpen(seat)}>
@@ -42,7 +43,11 @@ export function Players() {
                   <CardsIcon size={15} label="Cards" />
                   {cards}
                 </span>
-                {view.firstVoice === seat && view.phase !== 'finished' && <span className="first">First</span>}
+                {away ? (
+                  <span className="first away">Away</span>
+                ) : (
+                  view.firstVoice === seat && view.phase !== 'finished' && <span className="first">First</span>
+                )}
                 {turn && <span className="unseen">Has the turn</span>}
               </button>
             </li>
@@ -94,7 +99,6 @@ function PlayerSheet({ seat, onClose }: { seat: Seat; onClose: () => void }) {
             <dd>
               {player.seals} of their own
               {player.heldSeals.map((from, i) => (
-                // biome-ignore lint/suspicious/noArrayIndexKey: two seals from one rival are alike
                 <SealIcon key={i} house={view.players[from]!.house} label={`A seal kept from ${telling.names[from]}`} />
               ))}
             </dd>

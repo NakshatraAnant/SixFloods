@@ -54,12 +54,14 @@ export interface Skill {
   horizon: number;
   /** Builds where the river is likely to run. Without it, every turning is taken to be equally likely. */
   readsRiver: boolean;
+  /** Thinks of the next action before taking this one, and saves up for it. */
+  plansAhead: boolean;
   /** Tries many plans against guesses at what the others have committed. */
   search: boolean;
 }
 
 export const SKILLS: Record<Difficulty, Skill> = {
-  easy: { worksError: 1.6, stakeError: 1.8, blunder: 0.2, horizon: 3, readsRiver: true, search: false },
-  normal: { worksError: 0.35, stakeError: 0.4, blunder: 0, horizon: 6, readsRiver: true, search: false },
-  hard: { worksError: 0.1, stakeError: 0.15, blunder: 0, horizon: 6, readsRiver: true, search: true },
+  easy: { worksError: 1.6, stakeError: 1.8, blunder: 0.2, horizon: 3, readsRiver: true, plansAhead: false, search: false },
+  normal: { worksError: 0.35, stakeError: 0.4, blunder: 0, horizon: 6, readsRiver: true, plansAhead: false, search: false },
+  hard: { worksError: 0, stakeError: 0, blunder: 0, horizon: 6, readsRiver: true, plansAhead: true, search: true },
 };

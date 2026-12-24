@@ -1,13 +1,14 @@
 import { PRODUCT_NAME } from '@game/data';
 import { useEffect, useState } from 'react';
-import { forgetGame, LocalGame, savedGame, type LocalSetup } from '../game/local.ts';
+import { forgetGame, LocalGame, type LocalSetup, savedGame } from '../game/local.ts';
 import { useTitle } from '../parts/hooks.ts';
 import { SiteHeader } from '../site/SiteHeader.tsx';
 import { GameScreen } from './GameScreen.tsx';
 import { NewGame } from './NewGame.tsx';
 import { TableClock } from './TableClock.tsx';
 
-const newSeed = () => crypto.randomUUID();
+/** Browsers offer `crypto.randomUUID` only on secure addresses, which a phone on the home network does not use. */
+const newSeed = () => Array.from(crypto.getRandomValues(new Uint32Array(4)), (part) => part.toString(36)).join('-');
 
 /** Solo and pass-and-play. A saved game opens by itself, exactly where it was. */
 export function PlayPage() {
@@ -38,7 +39,7 @@ export function PlayPage() {
       onLeave={leave}
       {...(game.alone
         ? {}
-        : { sharing: { uncover: game.uncover, look: game.askToLook, hide: game.stopLooking }, parleyExtra: <TableClock /> })}
+        : { sharing: { uncover: game.uncover, look: game.askToLook, hide: game.stopLooking }, extras: { parley: <TableClock /> } })}
     />
   );
 }
