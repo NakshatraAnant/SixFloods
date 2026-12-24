@@ -20,7 +20,8 @@ export function ParleyPanel() {
   const { view, people } = shown;
   const mine = view.offers.filter((offer) => people.includes(offer.from));
   const toUs = view.offers.filter((offer) => people.includes(offer.to));
-  const ready = you !== null && view.ready[you];
+  const ready = you !== null && view.ready[you]!;
+  const turnReady: Action | null = you === null ? null : { type: 'ready', seat: you, ready: !ready };
   return (
     <>
       <Foot>
@@ -42,12 +43,12 @@ export function ParleyPanel() {
       <Foot>
         <div className="button-row end">
           {compact && !ready && <Button onClick={() => deal.current?.scrollIntoView({ block: 'center' })}>Make a deal</Button>}
-          {you === null ? (
+          {turnReady === null ? (
             <Button tone="main" onClick={() => session.act({ type: 'endParley' })}>
               Everyone is done
             </Button>
           ) : (
-            <Button tone="main" onClick={() => session.act({ type: 'ready', seat: you, ready: !ready })}>
+            <Button tone="main" why={session.why(turnReady)} onClick={() => session.act(turnReady)}>
               {ready ? 'Keep talking' : 'Done talking'}
             </Button>
           )}

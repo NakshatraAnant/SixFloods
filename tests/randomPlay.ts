@@ -49,7 +49,8 @@ export function randomAction(s: GameState, rng: RngState): Action {
 
   if (s.phase === 'parley') {
     const roll = nextFraction(rng);
-    if (roll < 0.45) return { type: 'ready', seat, ready: true };
+    const done: Action = { type: 'ready', seat, ready: true };
+    if (roll < 0.45 && whyNot(s, done) === null) return done;
     if (roll < 0.55) {
       const to = (seat + 1 + nextInt(rng, s.players.length - 1)) % s.players.length;
       const offer: Action = { type: 'offer', seat, to, give: randomBundle(s, seat, rng), ask: randomBundle(s, to, rng) };

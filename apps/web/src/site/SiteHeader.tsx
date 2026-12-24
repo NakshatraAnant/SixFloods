@@ -10,6 +10,7 @@ export function SiteHeader() {
       </Link>
       <nav aria-label="Main">
         <Link to="/play">Play</Link>
+        <Link to="/online">Play online</Link>
       </nav>
     </header>
   );

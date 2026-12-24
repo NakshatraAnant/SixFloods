@@ -269,7 +269,9 @@ export function refusal(s: PublicState, own: OwnSecrets | null, action: Action):
       const early = notNow(s, 'parley');
       if (early) return early;
       if (s.ready[action.seat] === action.ready) return action.ready ? 'You are already ready.' : 'You are still talking.';
-      return null;
+      // Otherwise an offer made in the last moment would be lost before anyone had read it.
+      const offer = action.ready && s.offers.find((o) => o.to === action.seat);
+      return offer ? `Answer ${playerAt(s, offer.from).name}'s offer first.` : null;
     }
 
     case 'endParley':

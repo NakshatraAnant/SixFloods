@@ -1,18 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
-import { chooseSpeed, Hand, startGame } from './table.ts';
-
-/** Everything a player can see that must survive a refresh. */
-async function picture(page: Page) {
-  return {
-    flood: await page.locator('.flood-count').innerText(),
-    title: await page.locator('.status h1').innerText(),
-    players: await page.locator('.player').evaluateAll((all) => all.map((e) => e.textContent)),
-    districts: await page.locator('[data-district]').evaluateAll((all) => all.map((e) => e.getAttribute('aria-label'))),
-    plan: await page.locator('.slot-card').evaluateAll((all) => all.map((e) => e.getAttribute('aria-label'))),
-    hand: await page.locator('.hand-card, .holdings .stack svg').evaluateAll((all) => all.map((e) => e.getAttribute('aria-label'))),
-    log: await page.locator('.log-lines li').allInnerTexts(),
-  };
-}
+import { expect, test } from '@playwright/test';
+import { chooseSpeed, Hand, picture, startGame } from './table.ts';
 
 test('a refresh in the middle of a game returns to the same moment', async ({ page }) => {
   await chooseSpeed(page, 'instant');

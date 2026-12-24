@@ -13,6 +13,8 @@ export function Players() {
   const [open, setOpen] = useState<Seat | null>(null);
   // When everyone acts at once nobody has the turn: a tick shows who has finished.
   const together = view.phase === 'parley' || view.phase === 'commit' || view.phase === 'discard';
+  // First Voice only matters while turns are taken.
+  const inTurn = ['omen', 'works', 'slide', 'freeLevee'].includes(view.phase);
   return (
     <>
       <ul className="players" data-seats={view.players.length} aria-label="Players">
@@ -20,17 +22,23 @@ export function Players() {
           const turn = view.turn === seat;
           const done = together && view.ready[seat];
           const cards = view.counts.hands[seat] ?? 0;
-          const away = extras.away?.includes(seat);
+          const mark = extras.away?.includes(seat) ? (
+            <span className="mark away">Away</span>
+          ) : done ? (
+            <span className="mark done">
+              <CheckIcon size={15} label="Done" />
+            </span>
+          ) : inTurn && view.firstVoice === seat ? (
+            <span className="mark">First</span>
+          ) : null;
           return (
             <li key={player.name}>
               <button type="button" className={`player${turn ? ' turn' : ''}`} onClick={() => setOpen(seat)}>
                 <SeatChip house={player.house} spoken />
-                <span className="who">{seat === you ? 'You' : player.name}</span>
-                {done && (
-                  <span className="done">
-                    <CheckIcon size={15} label="Done" />
-                  </span>
-                )}
+                <span className="who">
+                  <span>{seat === you ? 'You' : player.name}</span>
+                  {mark}
+                </span>
                 <span className="points">
                   {player.points}
                   <span className="unseen"> points</span>
@@ -43,11 +51,6 @@ export function Players() {
                   <CardsIcon size={15} label="Cards" />
                   {cards}
                 </span>
-                {away ? (
-                  <span className="first away">Away</span>
-                ) : (
-                  view.firstVoice === seat && view.phase !== 'finished' && <span className="first">First</span>
-                )}
                 {turn && <span className="unseen">Has the turn</span>}
               </button>
             </li>

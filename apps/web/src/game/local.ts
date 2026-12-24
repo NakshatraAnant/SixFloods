@@ -102,6 +102,7 @@ export class LocalGame extends GameSession {
       harvest: saved?.harvest ?? [],
       paused: false,
       resting: false,
+      sending: false,
     };
     this.resumeFrom(this.shown.log, this.shown.harvest);
   }

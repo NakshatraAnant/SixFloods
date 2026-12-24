@@ -41,6 +41,8 @@ export interface Shown {
   paused: boolean;
   /** A flood is over and the game waits for someone to press on. */
   resting: boolean;
+  /** Online: a move is on its way to the server, which has not answered yet. */
+  sending: boolean;
 }
 
 export abstract class GameSession {

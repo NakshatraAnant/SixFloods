@@ -242,6 +242,8 @@ textarea {
 .choice-row {
   display: flex;
   flex-wrap: wrap;
+  /* The buttons overlap by the width of their border. */
+  padding: 0 1.5px 1.5px 0;
 }
 .choice {
   position: relative;

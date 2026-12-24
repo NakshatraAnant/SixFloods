@@ -1,4 +1,4 @@
-import { expect, type Page } from '@playwright/test';
+import { errors, expect, type Locator, type Page } from '@playwright/test';
 
 /** Notes anything that goes wrong inside the page, so a test fails even if the screen looks fine. */
 export function watchForErrors(page: Page): string[] {
@@ -71,6 +71,8 @@ function look(page: Page): Promise<Offer> {
     const says = (selector: string, text: RegExp) => [...document.querySelectorAll(selector)].some((e) => text.test(e.textContent ?? ''));
     if (has('.final')) return 'finished';
     if (has('.cover')) return 'cover';
+    // Online: a move is on its way to the server.
+    if (has('.game[aria-busy="true"]')) return 'wait';
     if (has('.confirm-bar .button.main')) return 'confirm';
     if (has('.offer')) return 'answer';
     if (says('.button.main', /^(Begin flood|Count the final)/)) return 'rest';
@@ -86,9 +88,27 @@ function look(page: Page): Promise<Offer> {
   });
 }
 
+/** Everything a player can see that must survive a refresh. */
+export async function picture(page: Page) {
+  return {
+    flood: await page.locator('.flood-count').innerText(),
+    title: await page.locator('.status h1').innerText(),
+    players: await page.locator('.player').evaluateAll((all) => all.map((e) => e.textContent)),
+    districts: await page.locator('[data-district]').evaluateAll((all) => all.map((e) => e.getAttribute('aria-label'))),
+    plan: await page.locator('.slot-card').evaluateAll((all) => all.map((e) => e.getAttribute('aria-label'))),
+    hand: await page.locator('.hand-card, .holdings .stack svg').evaluateAll((all) => all.map((e) => e.getAttribute('aria-label'))),
+    log: await page.locator('.log-lines li').allInnerTexts(),
+  };
+}
+
+/** The table may move on between looking and clicking. After this long, look again. */
+const press = (target: Locator) => target.click({ timeout: 3000 });
+
 /** Plays through the interface like someone clicking about, choosing something different each time. */
 export class Hand {
   turns = 0;
+  /** Takes grain whenever it can, to have something to trade. */
+  saving = false;
   /** Every kind of screen met along the way. */
   readonly met = new Set<Offer>();
 
@@ -96,11 +116,17 @@ export class Hand {
 
   /** Plays until `stop` says so, or the final scores are up. */
   async playUntil(stop: (offer: Offer) => boolean | Promise<boolean> = () => false, limit = 3000): Promise<Offer> {
+    let missed = 0;
     for (let i = 0; i < limit; i++) {
       const offer = await look(this.page);
       this.met.add(offer);
       if (offer === 'finished' || (await stop(offer))) return offer;
-      await this.answer(offer);
+      try {
+        await this.answer(offer);
+        missed = 0;
+      } catch (error) {
+        if (!(error instanceof errors.TimeoutError) || ++missed > 3) throw error;
+      }
     }
     throw new Error('The game did not come to an end.');
   }
@@ -108,80 +134,75 @@ export class Hand {
   private async answer(offer: Offer): Promise<void> {
     const { page } = this;
     const button = (name: RegExp | string) => page.getByRole('button', { name });
+    const there = async (target: Locator) => (await target.count()) > 0;
     this.turns++;
     switch (offer) {
       case 'cover':
-        await button(/^I am /).click();
+        await press(button(/^I am /));
         return;
       case 'confirm':
-        await page.locator('.confirm-bar .button.main').click();
+        await press(page.locator('.confirm-bar .button.main'));
         return;
-      case 'answer':
-        await page
-          .locator('.offer')
-          .first()
-          .getByRole('button', { name: this.turns % 2 ? 'Decline' : /^Accept/ })
-          .click();
-        // Accepting may ask for a seal to be promised, or may no longer be possible.
-        if (await page.locator('dialog').count()) await page.locator('dialog .button.main').click();
-        else if (await page.locator('.offer .button.main[aria-disabled]').count()) {
-          await page.locator('.offer').first().getByRole('button', { name: 'Decline' }).click();
-        }
+      case 'answer': {
+        const first = page.locator('.offer').first();
+        const accept = first.getByRole('button', { name: /^Accept/ });
+        const possible = !(await there(first.locator('.button.main[aria-disabled]')));
+        await press(this.turns % 2 || !possible ? first.getByRole('button', { name: 'Decline' }) : accept);
+        // Accepting may ask for a seal to be promised.
+        const promise = page.locator('dialog .button.main');
+        if (await there(promise)) await press(promise);
         return;
+      }
       case 'place': {
         const legal = page.locator('[data-legal]');
         const count = await legal.count();
-        if (count > 0) await legal.nth(this.turns % count).click();
+        if (count > 0) await press(legal.nth(this.turns % count));
         return;
       }
       case 'actions': {
         const open = page.locator('.actions .action:not([aria-disabled])');
         // Gather is always open and always last. It is taken only when it comes round.
         const count = await open.count();
-        if (count > 0) await open.nth(this.turns % count).click();
+        if (count > 0) await press(open.nth(this.saving ? count - 1 : this.turns % count));
         // Commission needs a card from the row.
         const card = page.locator('.guild-row button:not([aria-disabled])').first();
-        if (await card.count()) await card.click();
+        if (await there(card)) await press(card);
         return;
       }
       case 'gather':
-        await page
-          .locator('.next-step')
-          .getByRole('button', { name: this.turns % 2 ? /grain$/ : /cards$/ })
-          .click();
+        await press(page.locator('.next-step').getByRole('button', { name: this.saving || this.turns % 2 ? /grain$/ : /cards$/ }));
         return;
-      case 'power':
-        if (await page.locator('[data-legal]').count()) await page.locator('[data-legal]').first().click();
-        else await page.getByRole('button', { name: /^(Leave them|No levee)/ }).click();
+      case 'power': {
+        const legal = page.locator('[data-legal]');
+        if (await there(legal)) await press(legal.first());
+        else await press(button(/^(Leave them|No levee)/));
         return;
+      }
       case 'parley':
-        await button(/^(Done talking|Everyone is done)/).click();
+        await press(button(/^(Done talking|Everyone is done)/));
         await page.waitForTimeout(20);
         return;
       case 'commit': {
         for (let i = 0; i < 2; i++) {
           const card = page.locator('.hand-bar .hand-card').last();
-          if (!(await card.count())) break;
-          await card.click();
-          await page
-            .locator('.commit-rows .push')
-            .nth((this.turns * 3 + i * 4) % 10)
-            .click();
+          if (!(await there(card))) break;
+          await press(card);
+          await press(page.locator('.commit-rows .push').nth((this.turns * 3 + i * 4) % 10));
         }
-        await button(/^Lock/).click();
+        await press(button(/^Lock/));
         return;
       }
       case 'turnCard':
-        await page.locator('.turn-card').first().click();
+        await press(page.locator('.turn-card').first());
         return;
       case 'discard':
-        while (await page.locator('.button.main[aria-disabled]').count()) {
-          await page.locator('.hand.discard .hand-card:not(.held)').first().click();
+        while (await there(page.locator('.button.main[aria-disabled]'))) {
+          await press(page.locator('.hand.discard .hand-card:not(.held)').first());
         }
-        await button(/^Discard/).click();
+        await press(button(/^Discard/));
         return;
       case 'rest':
-        await button(/^(Begin flood|Count the final)/).click();
+        await press(button(/^(Begin flood|Count the final)/));
         return;
       default:
         await page.waitForTimeout(25);

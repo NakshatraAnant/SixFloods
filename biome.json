@@ -39,6 +39,10 @@
   },
   "overrides": [
     {
+      "includes": ["tests/**"],
+      "linter": { "rules": { "complexity": { "useLiteralKeys": "off" } } }
+    },
+    {
       "includes": ["packages/engine/**", "packages/data/**", "packages/bots/**"],
       "linter": {
         "rules": {

@@ -1,0 +1,248 @@
+/* Playing from several places at once: opening a room, waiting in it, and talking. */
+
+.page {
+  width: min(64rem, 100%);
+  margin: 0 auto;
+  padding: 1.4rem 1rem 3rem;
+}
+.page h1 {
+  font-size: 2.1rem;
+}
+.page.narrow {
+  width: min(34rem, 100%);
+  display: grid;
+  gap: 1.1rem;
+}
+
+/* ------------------------------------------------------------ The way in */
+
+.field-name {
+  display: block;
+}
+.entry-join {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.7rem;
+}
+.entry-join .field {
+  flex: 1 1 10rem;
+}
+.entry-join .button {
+  flex: 1 1 10rem;
+}
+.entry-join .why {
+  flex: 1 1 100%;
+}
+[aria-invalid="true"] {
+  border-color: var(--clay-text);
+}
+.code-input {
+  font-weight: 700;
+  font-size: 1.25rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.entry-open {
+  display: grid;
+  gap: 0.7rem;
+  justify-items: start;
+  margin-top: 0.6rem;
+  padding-top: 1.1rem;
+  border-top: 1.5px solid var(--ink);
+}
+
+/* ------------------------------------------------------------ The lobby */
+
+.lobby {
+  display: grid;
+  gap: 1.8rem;
+}
+.lobby h2 {
+  margin-bottom: 0.6rem;
+}
+.invitation,
+.invitation-words {
+  display: grid;
+  align-content: start;
+  gap: 0.7rem;
+}
+.room-code {
+  white-space: nowrap;
+}
+.copy-row {
+  display: flex;
+  gap: 0.6rem;
+}
+.copy-row .button {
+  flex: none;
+}
+.qr {
+  width: min(15rem, 100%);
+  margin: 0.6rem 0 0.8rem;
+  border: 1.5px solid var(--ink);
+}
+.lobby-people {
+  display: grid;
+  gap: 1.6rem;
+  align-content: start;
+}
+.members {
+  border-top: 1.5px solid var(--ink);
+}
+.member {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.2rem 0.8rem;
+  min-height: 3.3rem;
+  padding: 0.3rem 0;
+  border-bottom: 1px solid var(--line);
+}
+.member-name {
+  flex: 1 1 6rem;
+  font-weight: 600;
+}
+.member-name .note {
+  font-weight: 400;
+}
+.member.away .member-name {
+  color: var(--soft-ink);
+}
+.member-house {
+  flex: 0 1 9rem;
+}
+.member .button {
+  margin-right: -0.7rem;
+}
+.members + p {
+  margin-top: 0.6rem;
+}
+.settings-form {
+  display: grid;
+  gap: 1.2rem;
+}
+.settings-form .more[open] {
+  padding-bottom: 0.9rem;
+}
+.settings-form .more .field {
+  margin-top: 0.7rem;
+}
+.lobby-game .start,
+.lobby-game .prompt {
+  margin-top: 1.4rem;
+}
+.lobby-game .start {
+  width: 100%;
+  min-height: 3.3rem;
+  font-size: 1.15rem;
+}
+.lobby-talk .note {
+  margin-bottom: 0.6rem;
+}
+.leave-room {
+  margin-left: -0.7rem;
+}
+
+/* ------------------------------------------------------------ Talk */
+
+.talk {
+  display: grid;
+  gap: 0.6rem;
+}
+.talk-lines {
+  max-height: 13rem;
+  overflow-y: auto;
+  padding: 0.5rem 0.7rem;
+  border: 1px solid var(--line);
+  background: var(--sheet);
+  overflow-wrap: anywhere;
+}
+.talk-lines p + p {
+  margin-top: 0.3rem;
+}
+.talk-lines .private {
+  padding-left: 0.6rem;
+  border-left: 4px solid var(--plum);
+}
+.talk form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.talk input {
+  flex: 1 1 11rem;
+  width: auto;
+  min-width: 0;
+}
+.talk-to {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex: 1 1 100%;
+}
+.talk-to select {
+  flex: 1;
+}
+.folded-talk {
+  order: 6;
+}
+.fresh {
+  color: var(--clay-text);
+  font-weight: 600;
+}
+.panel .talk {
+  padding-bottom: 0.3rem;
+}
+
+/* ------------------------------------------------------------ Clocks and messages */
+
+.turn-clock strong {
+  font-variant-numeric: tabular-nums;
+}
+.turn-clock.short {
+  color: var(--clay-text);
+  font-weight: 600;
+}
+.player .away {
+  color: var(--clay-text);
+  font-weight: 600;
+}
+.room-notice {
+  position: fixed;
+  z-index: 20;
+  left: 50%;
+  top: calc(var(--band) + 0.5rem);
+  width: min(30rem, calc(100vw - 1.4rem));
+  transform: translateX(-50%);
+}
+.room-notice p {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 0.35rem 0.4rem 0.35rem 1rem;
+  border-radius: var(--radius);
+  background: var(--deep);
+  color: var(--on-deep);
+}
+
+@media (min-width: 820px) {
+  .lobby {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 3rem;
+  }
+  .invitation,
+  .leave-room {
+    grid-column: 1 / -1;
+  }
+  .invitation {
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 3rem;
+    align-items: start;
+  }
+  .invitation .qr {
+    width: 11.5rem;
+    margin: 0;
+  }
+}

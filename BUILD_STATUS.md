@@ -9,8 +9,8 @@ To resume after an interruption: read `CLAUDE.md`, then this file, then carry on
 | C | Balance simulator | **Done** |
 | D | Web game, single device | **Done** |
 | E | Print-and-play kit | **Done** |
-| F | Online rooms | Next |
-| G | Tutorial and rulebook | |
+| F | Online rooms | **Done** |
+| G | Tutorial and rulebook | Next |
 | H | Public site | |
 | I | Founder studio | |
 | | Finish: clean install, full verify, play-through, README | |
@@ -119,3 +119,22 @@ Solo against 3 to 7 computer players, or several people round one screen. First 
 - Every page was looked at. **Nothing has been printed on real paper yet.** The first print run is yours: measure the bar on page 1.
 
 **How it fits together:** the words come from `packages/data` (`rulebook.ts`, `teaching.ts`, `playtest.ts`, `parts.ts`), the drawings from `packages/ui`, and `tools/print` lays them out. The rulebook page on the web site must read the same source.
+
+## F. Online rooms
+
+**Works:** `npm run dev`, then Play online. Open a room, and friends on the same Wi-Fi join with the six-character code, the link or the square code. No accounts.
+The host sets the number of players, computer players in empty seats, First Flood or the full game, Short Works, the time for Parley and, if wanted, for each decision. In Parley there is a shared clock, talk to everyone or to one player, gifts, two-sided offers and pledges, each confirmed. A lost connection gets its seat back.
+
+**Prove it:** `npx vitest run tests/unit/rooms.test.ts tests/unit/sockets.test.ts` and `npx playwright test online`
+
+| Test | What it shows |
+|---|---|
+| `online.test.ts` | Four browsers finish a six-flood game with a grain trade, a pledge kept, a pledge broken and one lost connection, and all four end with the same scores |
+| `sockets.test.ts` | Reads every message that arrives in a whole game: each player gets exactly their own view and nothing else. Also nonsense, floods of messages, other web sites and guessed codes |
+| `rooms.test.ts` | Seats kept and lost, the computer stepping in, the next host, clocks, removing a player, idle rooms |
+
+**How it fits together**
+
+- `packages/online`: the messages and limits both sides share.
+- `apps/server/src/rooms`: `table.ts` is the only place that holds a full game state, and it answers only with `viewFor` and `viewEvents`. `room.ts` holds people, settings, clocks and chat. `checks.ts` checks every message with Zod. `sockets.ts` limits size and speed.
+- `apps/web/src/online`: `onlineGame.ts` is a `GameSession` that plays the server's steps at this screen's speed.

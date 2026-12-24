@@ -30,10 +30,12 @@ export function printAddresses(port: number): void {
   console.log(`  On the same Wi-Fi   ${lan[0]}`);
   for (const other of lan.slice(1)) console.log(`                      ${other}`);
   console.log('\nPoint a phone camera at this to join from the same Wi-Fi:\n');
+  // White on black whatever the window's own colours are: cameras cannot read the reverse.
+  const paint = process.stdout.isTTY ? (line: string) => `\x1b[97;40m${line}\x1b[0m` : (line: string) => line;
   console.log(
     renderUnicodeCompact(lan[0]!, { border: 2 })
       .split('\n')
-      .map((line) => `  ${line}`)
+      .map((line) => `  ${paint(line)}`)
       .join('\n'),
   );
   console.log('\nPress Ctrl+C to stop.\n');

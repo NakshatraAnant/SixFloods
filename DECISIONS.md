@@ -97,6 +97,26 @@ Whoever buys Spring Tide needs a strength 4 card with a Current back. The kit ad
 
 **D38. Hard was made stronger by thinking, not by peeking.** Without that leak, Hard won no more often than Normal. Eight honest ideas were measured over thousands of games. One helped: thinking of the next action before taking this one, and saving up grain for it. One that sounded good, expecting the river to come back to its old bed as often as it really does, made Hard play worse, so it was dropped. Normal bots are unchanged, so the balance figures still hold.
 
+## Online rooms
+
+**D39. Friends must be on the same Wi-Fi, for now. Review.** The game runs on your computer, so only devices on the same network can reach it. Friends elsewhere can join once it is hosted. The README says how that could be done. I was asked not to do it.
+
+**D40. An offer must be answered before you can say you are done talking.** Otherwise an offer made in the last second is lost before anyone has read it. The rules say nothing about this. The button explains itself: "Answer Asha's offer first."
+
+**D41. Everyone watches the river at their own speed.** The server works out what happens at once and sends each player what they may see. Each screen then shows it at the speed that player chose. A shared clock starts when everyone has caught up, or after 40 seconds.
+
+**D42. A lost seat is kept for 10 minutes, then the computer plays it until the player returns.** If nobody at all is left in the room, the game stands still instead, and the 10 minutes start again when someone is back.
+
+**D43. Leaving on purpose is final, and so is being removed.** The computer plays that seat to the end. Nobody can join a game that has already begun.
+
+**D44. The next player becomes host** at once when the host leaves, and after 30 seconds when the host's connection is lost.
+
+**D45. When a turn runs out of time,** cards already laid down are locked as they are. Anything else is decided by the computer. The limit is off unless the host sets one.
+
+**D46. Private messages work only in Parley. Messages to everyone work at any time.** Messages are kept in the room only, are never written to a file, and are gone when the room is.
+
+**D47. Rooms are kept in the server's memory.** If you stop the server, its online games end. Games against the computer on one device are saved in the browser and are not affected.
+
 ## How it is built
 
 **D25. This folder is the repository.** The brief shows a folder called `six-floods`. The folder you gave me plays that part, so there is one folder fewer to open.

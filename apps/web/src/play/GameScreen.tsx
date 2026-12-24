@@ -1,7 +1,7 @@
 import { OMENS, PRODUCT_NAME } from '@game/data';
 import { type Seat, type Telling, windOf } from '@game/engine';
 import { WindIcon } from '@game/ui';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { type GameSession, useShown } from '../game/session.ts';
 import { Button } from '../parts/Button.tsx';
 import { useMedia, useTitle } from '../parts/hooks.ts';
@@ -47,6 +47,13 @@ export function GameScreen({ session, you, onAgain, onLeave, sharing, extras = N
   const wide = useMedia('(min-width: 1100px)');
   const [dock, setDock] = useState<HTMLElement | null>(null);
   const { view, cover, open } = shown;
+  const side = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    // A new step of the flood is read from its headline, unless someone is in the middle of typing.
+    if (view.phase === 'finished') window.scrollTo(0, 0);
+    const typing = document.activeElement instanceof HTMLInputElement && side.current?.contains(document.activeElement);
+    if (!typing) side.current?.scrollTo(0, 0);
+  }, [view.phase]);
   useTitle(`${view.phase === 'finished' ? 'Final scores' : view.flood === 0 ? 'Setting up' : `Flood ${view.flood}`} | ${PRODUCT_NAME}`);
 
   const telling: Telling = useMemo(
@@ -84,10 +91,10 @@ export function GameScreen({ session, you, onAgain, onLeave, sharing, extras = N
           </Button>
         </main>
       ) : (
-        <div className={view.phase === 'finished' ? 'game over' : 'game'}>
+        <div className={view.phase === 'finished' ? 'game over' : 'game'} aria-busy={shown.sending || undefined}>
           <TopBand onLeave={onLeave} />
           <main className="table-top">
-            <div className="play-side">
+            <div className="play-side" ref={side}>
               <Status />
               <Players />
               <section className="panel" aria-label="Your choices">

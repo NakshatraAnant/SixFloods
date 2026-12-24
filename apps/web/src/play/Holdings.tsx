@@ -13,45 +13,49 @@ export function Holdings() {
   const committing = view.phase === 'commit' && shown.seat !== null;
   return (
     <section className="holdings" aria-label="What you hold">
-      <div className="holding house-holding">
-        <SeatChip house={player.house} size={34} />
-        <div>
-          <h3>{house.name}</h3>
-          <p>{view.config.housePowers ? house.short(view.rules, view.players.length) : 'Powers are off in this game.'}</p>
-          <p>
-            {player.grain} grain. In supply: {count(player.steadings, 'steading')}, {count(player.stilthouses, 'stilthouse')}
-            {view.config.pledges ? `, ${count(player.seals, 'seal')}` : ''}.
-          </p>
-        </div>
-      </div>
-      {!committing && (
-        <div className="holding">
-          <h3>Current cards</h3>
-          <HandStacks cards={view.own.hand} />
-        </div>
-      )}
-      {view.own.prophecies.length > 0 && (
-        <div className="holding">
-          <h3>Prophecies</h3>
-          <div className="prophecies">
-            {view.own.prophecies.map((id, i) => (
-              <ProphecyCard key={`${id}-${i + 1}`} id={id} rules={view.rules} />
-            ))}
+      <div className="holding-stack">
+        <div className="holding house-holding">
+          <SeatChip house={player.house} size={34} />
+          <div>
+            <h3>{house.name}</h3>
+            <p>{view.config.housePowers ? house.short(view.rules, view.players.length) : 'Powers are off in this game.'}</p>
+            <p>
+              {player.grain} grain. In supply: {count(player.steadings, 'steading')}, {count(player.stilthouses, 'stilthouse')}
+              {view.config.pledges ? `, ${count(player.seals, 'seal')}` : ''}.
+            </p>
           </div>
         </div>
-      )}
-      {player.guild.length > 0 && (
-        <div className="holding">
-          <h3>Guild cards</h3>
-          <ul className="held-guild">
-            {player.guild.map((id, i) => (
-              <li key={`${id}-${i + 1}`}>
-                <strong>{GUILD[id].name}</strong> {GUILD[id].text(view.rules)}
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
+        {player.guild.length > 0 && (
+          <div className="holding guild-holding">
+            <h3>Guild cards</h3>
+            <ul className="held-guild">
+              {player.guild.map((id, i) => (
+                <li key={`${id}-${i + 1}`}>
+                  <strong>{GUILD[id].name}</strong> {GUILD[id].text(view.rules)}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </div>
+      <div className="holding-stack">
+        {!committing && (
+          <div className="holding">
+            <h3>Current cards</h3>
+            <HandStacks cards={view.own.hand} />
+          </div>
+        )}
+        {view.own.prophecies.length > 0 && (
+          <div className="holding">
+            <h3>Prophecies</h3>
+            <div className="prophecies">
+              {view.own.prophecies.map((id, i) => (
+                <ProphecyCard key={`${id}-${i + 1}`} id={id} rules={view.rules} />
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
     </section>
   );
 }

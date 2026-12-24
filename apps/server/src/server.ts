@@ -2,6 +2,8 @@ import { createServer, type IncomingMessage, type Server, type ServerResponse } 
 import { handleApi } from './api.ts';
 import { sendFile } from './files.ts';
 import { PRINT_KIT } from './paths.ts';
+import { Rooms } from './rooms/rooms.ts';
+import { attachRooms } from './rooms/sockets.ts';
 
 /** Shows the pages: the finished build in production, or Vite while developing. */
 export type Pages = (request: IncomingMessage, response: ServerResponse) => void;
@@ -15,6 +17,7 @@ export function createGameServer(pages: Pages): Server {
       response.end('Something went wrong on the server.');
     });
   });
+  attachRooms(server, new Rooms());
   return server;
 }
 

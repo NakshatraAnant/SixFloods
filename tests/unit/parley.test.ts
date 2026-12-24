@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { act, advance, parley, refused, river, table } from '../helpers.ts';
-import type { GameState } from '@game/engine';
+import type { Action, GameState } from '@game/engine';
 
 const houses = ['yalde', 'maroun', 'suvan', 'ombrel'] as const;
 const talking = () => parley(table({ houses: [...houses] }));
@@ -77,6 +77,16 @@ describe('two-sided offers', () => {
     let s = act(talking(), { type: 'ready', seat: 1, ready: true }).state;
     s = act(s, offer).state;
     expect(s.ready[1]).toBe(false);
+  });
+
+  it('are answered before a player is done talking, so that none is lost unread', () => {
+    let s = talking();
+    for (const seat of [0, 2, 3]) s = act(s, { type: 'ready', seat, ready: true }).state;
+    s = act(s, offer).state;
+    const done: Action = { type: 'ready', seat: 1, ready: true };
+    expect(refused(s, done)).toBe("Answer Mira's offer first.");
+    s = act(s, { type: 'answer', seat: 1, offer: s.offers[0]!.id, accept: false }).state;
+    expect(act(s, done).state.phase).toBe('commit');
   });
 });
 
