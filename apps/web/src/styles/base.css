@@ -1,0 +1,429 @@
+/* Shared by every page. Gold always means "you can do this now". */
+:root {
+  --gold: #f0b429;
+  --gold-wash: #f8e3ae;
+  --water-wash: #d5e7f2;
+  --on-deep: #f4efe3;
+  --radius: 5px;
+  /* The band along the top on a phone. Fixed, so the headline can sit right under it. */
+  --band: 4.7rem;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-padding-top: 6rem;
+}
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--rules);
+  font-size: 1.0625rem;
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+}
+h1,
+h2,
+h3,
+h4,
+p,
+ul,
+ol,
+dl,
+dd,
+figure,
+table,
+fieldset {
+  margin: 0;
+  padding: 0;
+}
+ul,
+ol {
+  list-style: none;
+}
+fieldset {
+  border: 0;
+  min-width: 0;
+}
+legend {
+  padding: 0;
+}
+h1,
+h2,
+h3 {
+  font-family: var(--title);
+  font-weight: 400;
+  font-variant-numeric: lining-nums;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+h1 {
+  font-size: 1.7rem;
+}
+h2 {
+  font-size: 1.45rem;
+}
+h3 {
+  font-size: 1.15rem;
+}
+h4 {
+  font-size: 1rem;
+  font-weight: 600;
+}
+a {
+  color: var(--river-text);
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+button {
+  cursor: pointer;
+}
+svg {
+  display: block;
+}
+:focus-visible {
+  outline: 3px solid var(--river);
+  outline-offset: 2px;
+}
+.unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.reading {
+  font-family: var(--reading);
+  font-size: 1.06rem;
+  line-height: 1.55;
+  max-width: 68ch;
+}
+.reading li {
+  margin: 0.35rem 0 0 1.2rem;
+  list-style: disc;
+}
+.note {
+  color: var(--soft-ink);
+  font-size: 0.95rem;
+  max-width: 62ch;
+}
+.why {
+  color: var(--clay-text);
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+.prompt {
+  font-weight: 500;
+}
+
+/* ------------------------------------------------------------ Buttons */
+
+.button {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: 0.45rem 1.1rem;
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius);
+  background: var(--land);
+  color: var(--ink);
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+}
+.button-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.button:hover {
+  background: #fff;
+}
+.button.main {
+  background: var(--deep);
+  border-color: var(--deep);
+  color: #fff;
+}
+.button.main:hover {
+  background: #17405c;
+}
+.button.quiet {
+  border-color: transparent;
+  background: transparent;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  padding-inline: 0.7rem;
+}
+.button[aria-disabled="true"],
+.button.main[aria-disabled="true"]:hover {
+  background: transparent;
+  border-color: var(--line);
+  color: var(--soft-ink);
+  cursor: not-allowed;
+}
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+.button-row.end {
+  justify-content: flex-end;
+}
+.icon-button {
+  display: inline-grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+}
+.icon-button:hover {
+  background: rgb(23 33 43 / 0.09);
+}
+.icon-button.on-deep:hover {
+  background: rgb(255 255 255 / 0.14);
+}
+.on-deep:focus-visible {
+  outline-color: #fff;
+}
+.link-button {
+  border: 0;
+  padding: 0 0.15rem;
+  background: none;
+  color: var(--river-text);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+/* ------------------------------------------------------------ Form fields */
+
+.field > legend,
+.field-name {
+  font-weight: 600;
+  margin-bottom: 0.35rem;
+}
+input[type="text"],
+input[type="email"],
+input[type="number"],
+input[type="date"],
+input[type="password"],
+input[type="search"],
+select,
+textarea {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.45rem 0.7rem;
+  border: 1.5px solid #7d7765;
+  border-radius: var(--radius);
+  background: #fff;
+}
+::placeholder {
+  color: #6b6f73;
+  opacity: 1;
+}
+.choice-row {
+  display: flex;
+  flex-wrap: wrap;
+}
+.choice {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: 1 1 auto;
+  min-height: 2.75rem;
+  padding: 0.35rem 0.85rem;
+  border: 1.5px solid var(--ink);
+  margin: 0 -1.5px -1.5px 0;
+  background: var(--land);
+  font-weight: 500;
+  text-align: center;
+  cursor: pointer;
+}
+.choice:first-child {
+  border-radius: var(--radius) 0 0 var(--radius);
+}
+.choice:last-child {
+  border-radius: 0 var(--radius) var(--radius) 0;
+}
+.choice.on {
+  background: var(--deep);
+  color: #fff;
+}
+.choice input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.choice:has(:focus-visible) {
+  outline: 3px solid var(--river);
+  outline-offset: 2px;
+  z-index: 1;
+}
+.choices .note {
+  margin-top: 0.45rem;
+}
+.tick-field {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  min-height: 2.75rem;
+  padding: 0.55rem 0;
+  font-weight: 500;
+  cursor: pointer;
+}
+.tick-field input {
+  flex: none;
+  width: 1.35rem;
+  height: 1.35rem;
+  margin: 0.05rem 0 0;
+  accent-color: var(--deep);
+}
+.tick-field .note {
+  display: block;
+  font-weight: 400;
+}
+.tick-field.off {
+  color: var(--soft-ink);
+  cursor: not-allowed;
+}
+.stepper {
+  display: inline-flex;
+  align-items: stretch;
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius);
+  background: var(--land);
+}
+.stepper button {
+  width: 2.75rem;
+  min-height: 2.6rem;
+  border: 0;
+  background: none;
+  font-size: 1.35rem;
+  font-weight: 500;
+}
+.stepper button:disabled {
+  color: #8b8b84;
+  cursor: not-allowed;
+}
+.stepper output {
+  display: grid;
+  grid-auto-flow: column;
+  align-items: center;
+  gap: 0.25rem;
+  min-width: 2.6rem;
+  justify-content: center;
+  font-weight: 700;
+}
+.stepper .unit {
+  font-weight: 400;
+}
+
+/* ------------------------------------------------------------ Dialogs and tables */
+
+.dialog {
+  width: min(34rem, calc(100vw - 1.5rem));
+  max-height: calc(100dvh - 2rem);
+  padding: 0;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius);
+  background: var(--sheet);
+  color: var(--ink);
+}
+.dialog.wide {
+  width: min(52rem, calc(100vw - 1.5rem));
+}
+.dialog::backdrop {
+  background: rgb(15 42 61 / 0.62);
+}
+.dialog-body {
+  display: grid;
+  gap: 1rem;
+  padding: 0.9rem 1.1rem 1.2rem;
+}
+.dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.facts {
+  display: grid;
+  grid-template-columns: minmax(6.5rem, auto) 1fr;
+  gap: 0.3rem 1rem;
+}
+.facts dt {
+  color: var(--soft-ink);
+}
+.facts dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.15rem 0.6rem;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+}
+th,
+td {
+  padding: 0.32rem 0.4rem;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--line);
+}
+th[scope="row"] {
+  font-weight: 500;
+}
+caption {
+  text-align: left;
+  font-family: var(--title);
+  font-size: 1.15rem;
+  padding-bottom: 0.3rem;
+}
+.sources td,
+.reckoning td {
+  text-align: right;
+  width: 3rem;
+}
+tr.total th,
+tr.total td {
+  font-weight: 700;
+  border-bottom: 0;
+  border-top: 2px solid var(--ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    /* biome-ignore lint/complexity/noImportantStyles: a person's wish for less motion outranks every other rule */
+    animation-duration: 0.01ms !important;
+    /* biome-ignore lint/complexity/noImportantStyles: a person's wish for less motion outranks every other rule */
+    animation-iteration-count: 1 !important;
+    /* biome-ignore lint/complexity/noImportantStyles: a person's wish for less motion outranks every other rule */
+    transition-duration: 0.01ms !important;
+    /* biome-ignore lint/complexity/noImportantStyles: a person's wish for less motion outranks every other rule */
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,0 +1,51 @@
+import { ACTION_LIST } from '@game/data';
+import { useState } from 'react';
+import { Button } from '../parts/Button.tsx';
+import { Dialog } from '../parts/Dialog.tsx';
+import { usePlay } from './context.tsx';
+import { SpeedPicker } from './TopBand.tsx';
+
+export function GameMenu({ onClose, onLeave }: { onClose: () => void; onLeave: () => void }) {
+  const { shown } = usePlay();
+  const { rules, config, phase } = shown.view;
+  const [leaving, setLeaving] = useState(false);
+  const actions = ACTION_LIST.filter((action) => action.id !== 'commission' || config.guildCards);
+  return (
+    <Dialog title="Menu" onClose={onClose}>
+      <SpeedPicker />
+      <h3>Actions in Works</h3>
+      <table className="reference">
+        <tbody>
+          {actions.map((action) => (
+            <tr key={action.id}>
+              <th scope="row">
+                {action.name}
+                <span className="cost">{action.cost(rules)}</span>
+              </th>
+              <td>{action.text(rules)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="note">
+        Rules version {rules.version}. {config.mode === 'first-flood' ? 'First Flood, the learning game.' : 'The full game.'} The list of
+        players runs clockwise. “First” marks First Voice, the player who acts first.
+      </p>
+      <div className="button-row end">
+        {leaving ? (
+          <>
+            <p className="prompt">{phase === 'finished' ? 'Leave this game?' : 'Leave this game? It cannot be picked up again.'}</p>
+            <Button tone="quiet" onClick={() => setLeaving(false)}>
+              Stay
+            </Button>
+            <Button tone="main" onClick={onLeave}>
+              Leave
+            </Button>
+          </>
+        ) : (
+          <Button onClick={() => setLeaving(true)}>Leave the game</Button>
+        )}
+      </div>
+    </Dialog>
+  );
+}

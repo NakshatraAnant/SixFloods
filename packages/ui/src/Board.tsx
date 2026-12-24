@@ -1,6 +1,6 @@
 import { districtName, HEAD_NAME, TIER_COUNT, TIER_NUMERALS, type DistrictId, type HouseId, type Side } from '@game/data';
 import type { District, PieceKind, Seat } from '@game/engine';
-import { memo, useId, useMemo, useRef, type KeyboardEvent } from 'react';
+import { memo, useMemo, useRef, type KeyboardEvent } from 'react';
 import {
   boardGeometry,
   branches,
@@ -61,6 +61,8 @@ export interface BoardProps {
   wind?: Side | null;
   describe?: (district: DistrictId) => string;
   onSelect?: (district: DistrictId) => void;
+  /** Lays every earlier course over the land, for the end of the game. */
+  history?: boolean;
   /** Hides names on very small copies. */
   names?: boolean;
   label?: string;
@@ -93,11 +95,11 @@ export const Board = memo(function Board(props: BoardProps) {
     wind = null,
     describe,
     onSelect,
+    history = false,
     names = true,
     label = 'The delta',
   } = props;
   const g = useMemo(() => boardGeometry(width, height), [width, height]);
-  const clip = useId();
   const root = useRef<SVGSVGElement>(null);
   const flooded = new Set(course.map((position, i) => plateAt(g, i + 1, position).district));
   const wasFlooded = new Set((oldBed ?? []).map((position, i) => plateAt(g, i + 1, position).district));
@@ -134,116 +136,115 @@ export const Board = memo(function Board(props: BoardProps) {
       role="group"
       aria-label={label}
     >
-      <defs>
-        <clipPath id={clip}>
-          <rect x={0} y={0} width={width} height={height} />
-        </clipPath>
-      </defs>
-      <g clipPath={`url(#${clip})`}>
-        <Sheet g={g} wind={wind} />
-        {earlier.map((old, i) => (
-          <path
-            key={i}
-            className="channel"
-            d={courseLine(g, old)}
-            strokeWidth={g.riverWidth * 0.9}
-            opacity={0.16 + (0.2 * (i + 1)) / earlier.length}
-          />
-        ))}
-        {oldBed && <path className="channel old" d={courseLine(g, oldBed)} strokeWidth={g.riverWidth} />}
-        {g.plates.map((plate) => (
-          <PlateBase
-            key={plate.district}
-            plate={plate}
-            silt={districts[plate.district]!.silt}
-            wet={flooded.has(plate.district)}
-            wasWet={wasFlooded.has(plate.district)}
-            beside={beside.has(plate.district)}
-            dim={harvest && !flooded.has(plate.district) && !beside.has(plate.district)}
-          />
-        ))}
-        {projection && <Projection g={g} course={projection} />}
-        {turning && <TurningRiver g={g} turning={turning} />}
-        <River g={g} course={course} growing={turning?.won ? turning.tier : null} />
-        {g.plates.map((plate) => {
-          const place = districts[plate.district]!;
-          const centres = slotCentres(plate, slots);
-          const here = ghost?.district === plate.district ? ghost : null;
-          const raising = here?.kind === 'stilthouse';
+      <Sheet g={g} wind={wind} />
+      {!history && <Earlier g={g} courses={earlier} />}
+      {oldBed && <path className="channel old" d={courseLine(g, oldBed)} strokeWidth={g.riverWidth} />}
+      {g.plates.map((plate) => (
+        <PlateBase
+          key={plate.district}
+          plate={plate}
+          silt={districts[plate.district]!.silt}
+          wet={flooded.has(plate.district)}
+          wasWet={wasFlooded.has(plate.district)}
+          beside={beside.has(plate.district)}
+          dim={harvest && !flooded.has(plate.district) && !beside.has(plate.district)}
+        />
+      ))}
+      {history && <Earlier g={g} courses={earlier} strong />}
+      <circle className="spring" cx={g.head.x} cy={g.head.y} r={g.riverWidth * 0.95} />
+      {projection && <Projection g={g} course={projection} />}
+      {turning && <TurningRiver g={g} turning={turning} />}
+      <River g={g} course={course} growing={turning?.won ? turning.tier : null} />
+      {g.plates.map((plate) => {
+        const place = districts[plate.district]!;
+        const centres = slotCentres(plate, slots);
+        const here = ghost?.district === plate.district ? ghost : null;
+        const raising = here?.kind === 'stilthouse';
+        return (
+          <g key={plate.district}>
+            {centres.map((slot, i) => {
+              const piece = place.pieces[i];
+              if (piece && !(raising && piece.owner === here.seat)) {
+                const Shape = piece.kind === 'steading' ? Steading : Stilthouse;
+                return <Shape key={`${piece.owner}-${piece.kind}`} house={houses[piece.owner]!} {...slot} className="piece" />;
+              }
+              const ghostHere =
+                here && here.kind !== 'levee' && (piece ? piece.owner === here.seat : i === place.pieces.length && !raising);
+              if (ghostHere) {
+                const Shape = here.kind === 'steading' ? Steading : Stilthouse;
+                return <Shape key="ghost" house={houses[here.seat]!} {...slot} className="piece ghost" />;
+              }
+              return <circle key={`empty-${i}`} className="slot" cx={slot.x} cy={slot.y} r={Math.max(1.4, slot.size * 0.075)} />;
+            })}
+            {place.levee !== null && <Bank plate={plate} house={houses[place.levee]!} strength={leveeStrengths[plate.district] ?? null} />}
+            {here?.kind === 'levee' && <Bank plate={plate} house={houses[here.seat]!} strength={null} ghost />}
+          </g>
+        );
+      })}
+      {names && g.plates.map((plate) => <Name key={plate.district} g={g} plate={plate} silt={districts[plate.district]!.silt} />)}
+      {g.plates.map((plate) => {
+        const id = plate.district;
+        const can = legal?.has(id) ?? false;
+        const state = [can && 'legal', selected === id && 'selected', noticed.has(id) && 'noticed'].filter(Boolean).join(' ');
+        if (!onSelect) {
+          return state ? <Outline key={id} plate={plate} className={state} /> : null;
+        }
+        return (
+          // biome-ignore lint/a11y/useSemanticElements: an SVG cannot hold a real button
+          <g
+            key={id}
+            data-district={id}
+            data-legal={can || undefined}
+            className={`district ${state}`}
+            role="button"
+            tabIndex={id === home ? 0 : -1}
+            aria-label={describe?.(id) ?? districtName(id)}
+            aria-pressed={selected === id}
+            onClick={() => onSelect(id)}
+            onKeyDown={(event) => onKeyDown(event, id)}
+          >
+            <rect className="touch" x={plate.x - g.dx / 2} y={plate.top - g.dy * 0.08} width={g.dx} height={g.dy * 0.98} />
+            <Outline plate={plate} />
+          </g>
+        );
+      })}
+      <g className="gains">
+        {gains.map((gain) => {
+          const plate = g.plates[gain.district]!;
+          const stack = gains.filter((other) => other.district === gain.district);
+          const at = stack.indexOf(gain);
+          const size = Math.max(13, Math.min(21, g.dx * 0.17));
           return (
-            <g key={plate.district}>
-              {centres.map((slot, i) => {
-                const piece = place.pieces[i];
-                if (piece && !(raising && piece.owner === here.seat)) {
-                  const Shape = piece.kind === 'steading' ? Steading : Stilthouse;
-                  return <Shape key={`${piece.owner}-${piece.kind}`} house={houses[piece.owner]!} {...slot} className="piece" />;
-                }
-                const ghostHere =
-                  here && here.kind !== 'levee' && (piece ? piece.owner === here.seat : i === place.pieces.length && !raising);
-                if (ghostHere) {
-                  const Shape = here.kind === 'steading' ? Steading : Stilthouse;
-                  return <Shape key="ghost" house={houses[here.seat]!} {...slot} className="piece ghost" />;
-                }
-                return <circle key={`empty-${i}`} className="slot" cx={slot.x} cy={slot.y} r={Math.max(1.4, slot.size * 0.075)} />;
-              })}
-              {place.levee !== null && (
-                <Bank plate={plate} house={houses[place.levee]!} strength={leveeStrengths[plate.district] ?? null} />
-              )}
-              {here?.kind === 'levee' && <Bank plate={plate} house={houses[here.seat]!} strength={null} ghost />}
-            </g>
-          );
-        })}
-        {names && g.plates.map((plate) => <Name key={plate.district} g={g} plate={plate} silt={districts[plate.district]!.silt} />)}
-        {g.plates.map((plate) => {
-          const id = plate.district;
-          const can = legal?.has(id) ?? false;
-          const state = [can && 'legal', selected === id && 'selected', noticed.has(id) && 'noticed'].filter(Boolean).join(' ');
-          if (!onSelect) {
-            return state ? <Outline key={id} plate={plate} className={state} /> : null;
-          }
-          return (
-            // biome-ignore lint/a11y/useSemanticElements: an SVG cannot hold a real button
-            <g
-              key={id}
-              data-district={id}
-              data-legal={can || undefined}
-              className={`district ${state}`}
-              role="button"
-              tabIndex={id === home ? 0 : -1}
-              aria-label={describe?.(id) ?? districtName(id)}
-              aria-pressed={selected === id}
-              onClick={() => onSelect(id)}
-              onKeyDown={(event) => onKeyDown(event, id)}
+            <text
+              key={gain.key}
+              className={`gain ${gain.kind}`}
+              x={plate.x + (at - (stack.length - 1) / 2) * size * 1.9}
+              y={plate.top - size * 0.1}
+              fontSize={size}
+              textAnchor="middle"
             >
-              <rect className="touch" x={plate.x - g.dx / 2} y={plate.top - g.dy * 0.08} width={g.dx} height={g.dy * 0.98} />
-              <Outline plate={plate} />
-            </g>
+              {gain.text}
+            </text>
           );
         })}
-        <g className="gains" role="presentation">
-          {gains.map((gain) => {
-            const plate = g.plates[gain.district]!;
-            const stack = gains.filter((other) => other.district === gain.district);
-            const at = stack.indexOf(gain);
-            const size = Math.max(13, Math.min(21, g.dx * 0.17));
-            return (
-              <text
-                key={gain.key}
-                className={`gain ${gain.kind}`}
-                x={plate.x + (at - (stack.length - 1) / 2) * size * 1.9}
-                y={plate.top - size * 0.1}
-                fontSize={size}
-                textAnchor="middle"
-              >
-                {gain.text}
-              </text>
-            );
-          })}
-        </g>
       </g>
     </svg>
   );
 });
+
+/** Courses of past floods, the most recent the clearest. */
+function Earlier({ g, courses, strong = false }: { g: Geometry; courses: number[][]; strong?: boolean }) {
+  const [least, more] = strong ? [0.3, 0.4] : [0.16, 0.2];
+  return courses.map((course, i) => (
+    <path
+      key={i}
+      className="channel"
+      d={courseLine(g, course)}
+      strokeWidth={g.riverWidth * 0.9}
+      opacity={least + (more * (i + 1)) / courses.length}
+    />
+  ));
+}
 
 function Outline({ plate, className = '' }: { plate: Plate; className?: string }) {
   const r = plate.width * CORNER;
@@ -263,7 +264,9 @@ function Sheet({ g, wind }: { g: Geometry; wind: Side | null }) {
   const rows = 16;
   const ticks: string[] = [];
   for (let i = 1; i < columns; i++) ticks.push(`M${(i * w) / columns},0v${i % 4 ? 4 : 8}`);
-  for (let i = 1; i < rows; i++) ticks.push(`M0,${(i * h) / rows}h${i % 4 ? 4 : 8}M${w},${(i * h) / rows}h${i % 4 ? -4 : -8}`);
+  // On a phone the tier numerals need the edge to themselves.
+  const sides = w >= 560;
+  for (let i = 1; sides && i < rows; i++) ticks.push(`M0,${(i * h) / rows}h${i % 4 ? 4 : 8}M${w},${(i * h) / rows}h${i % 4 ? -4 : -8}`);
   const waves = [0.62, 0.86].map((at) => {
     const y = g.seaY + (h - g.seaY) * at;
     const length = g.dx * 0.34;
@@ -282,17 +285,16 @@ function Sheet({ g, wind }: { g: Geometry; wind: Side | null }) {
           <text
             key={numeral}
             className="numeral"
-            x={Math.max(small * 0.85, w * 0.022)}
-            y={plate.y}
+            x={sides ? w * 0.022 : small * 0.75}
+            y={plate.y - (sides ? 0 : plate.height * 0.5 + small * 0.75)}
             fontSize={small * 1.15}
-            textAnchor="middle"
+            textAnchor={sides ? 'middle' : 'start'}
             dominantBaseline="central"
           >
             {numeral}
           </text>
         );
       })}
-      <circle className="spring" cx={g.head.x} cy={g.head.y} r={g.riverWidth * 0.95} />
       <text className="place" x={g.head.x + g.riverWidth * 1.6} y={g.head.y} fontSize={small} dominantBaseline="central">
         {HEAD_NAME}
       </text>

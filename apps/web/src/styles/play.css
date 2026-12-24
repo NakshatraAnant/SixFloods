@@ -1,0 +1,1486 @@
+/* The game table: a sheet of paper held between two dark bands. */
+
+/* ------------------------------------------------------------ The band along the top */
+
+.top-band {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-rows: 2.75rem 1fr;
+  align-items: center;
+  height: var(--band);
+  padding: 0 0.4rem 0 0.9rem;
+  background: var(--deep);
+  color: var(--on-deep);
+}
+.flood-count {
+  font-family: var(--title);
+  font-size: 1.2rem;
+  font-variant-numeric: lining-nums;
+  white-space: nowrap;
+}
+.band-tools {
+  display: flex;
+  align-items: center;
+  grid-area: 1 / 2;
+}
+.band-tools .speed {
+  display: none;
+}
+.speed {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-weight: 600;
+}
+.speed select {
+  width: auto;
+}
+.steps {
+  grid-area: 2 / 1 / 3 / 3;
+  align-self: start;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 3px;
+  padding-right: 0.5rem;
+}
+.steps li {
+  padding-top: 0.15rem;
+  border-top: 4px solid rgb(255 255 255 / 0.24);
+  color: #b9c6d0;
+  font-size: 0.86rem;
+  line-height: 1.2;
+}
+.steps .past {
+  border-color: var(--river);
+}
+.steps .now {
+  border-color: var(--pale-river);
+  color: #fff;
+  font-weight: 700;
+}
+
+/* ------------------------------------------------------------ Layout */
+
+.game {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+.table-top {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 58rem;
+  margin: 0 auto;
+}
+/* On a phone everything runs down one column: headline, players, board, then the rest. */
+.play-side,
+.board-side,
+.status {
+  display: contents;
+}
+.status > * {
+  order: 1;
+  padding: 0 0.9rem 0.4rem;
+}
+.players {
+  order: 2;
+}
+.stage {
+  order: 3;
+}
+.panel {
+  order: 4;
+}
+.holdings {
+  order: 5;
+}
+.log {
+  order: 6;
+}
+.over .stage {
+  order: 5;
+}
+
+/* The headline stays in sight under the band. */
+.status h1 {
+  position: sticky;
+  top: var(--band);
+  z-index: 3;
+  padding-block: 0.45rem 0.35rem;
+  background: var(--paper);
+  font-size: 1.3rem;
+}
+.status.yours > * {
+  background: var(--gold-wash);
+  box-shadow: inset 6px 0 0 var(--gold);
+  padding-left: 1.15rem;
+}
+.omen-line {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  font-size: 0.96rem;
+}
+.omen-line .icon {
+  flex: none;
+}
+.lookers {
+  display: flex;
+  flex-wrap: wrap;
+}
+.lookers .button {
+  padding-inline: 0 0.9rem;
+}
+
+/* What must stay in reach on a phone. */
+.dock {
+  position: sticky;
+  bottom: 0;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  max-height: calc(100dvh - var(--band) - 7rem);
+  overflow-y: auto;
+  padding: 0.6rem 0.7rem 0.7rem;
+  background: var(--paper);
+  border-top: 2px solid var(--ink);
+}
+.dock:empty {
+  display: none;
+}
+.next-step {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem 0.9rem;
+}
+.next-step > p {
+  flex: 1 1 9rem;
+}
+
+/* ------------------------------------------------------------ Players */
+
+.seat-chip {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  border-radius: 3px;
+  vertical-align: -0.3em;
+}
+.players {
+  display: grid;
+  grid-template-columns: repeat(var(--across, 3), minmax(0, 1fr));
+  background: var(--sheet);
+  border-top: 1px solid var(--line);
+}
+.players[data-seats="4"] {
+  --across: 2;
+}
+.players[data-seats="7"],
+.players[data-seats="8"] {
+  --across: 4;
+}
+.players li {
+  display: grid;
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.player {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto auto auto 1fr;
+  align-items: center;
+  gap: 0.1rem 0.45rem;
+  width: 100%;
+  padding: 0.35rem 0.45rem;
+  border: 0;
+  background: var(--sheet);
+  text-align: left;
+  line-height: 1.15;
+}
+.player:hover {
+  background: #fff;
+}
+.player .seat-chip {
+  grid-row: 1;
+}
+.player .who {
+  grid-column: 2 / -1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+.player .points {
+  grid-row: 2;
+  font-size: 1.2rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  min-width: 22px;
+}
+.player .stock {
+  grid-row: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.12rem;
+  font-variant-numeric: tabular-nums;
+}
+.player.turn {
+  background: #fff;
+  box-shadow: inset 0 0 0 2.5px var(--ink);
+}
+.player .done,
+.player .first {
+  position: absolute;
+  top: 0.3rem;
+  right: 0.35rem;
+}
+.player .first {
+  top: auto;
+  bottom: 0.4rem;
+  font-size: 0.8rem;
+  color: var(--soft-ink);
+}
+.players[data-seats="7"] .player,
+.players[data-seats="8"] .player {
+  grid-template-columns: auto auto minmax(0, 1fr);
+  gap: 0.1rem 0.22rem;
+  padding-inline: 0.25rem;
+  font-size: 0.92rem;
+}
+.players[data-seats="7"] .player .points,
+.players[data-seats="8"] .player .points {
+  min-width: 0;
+}
+.players[data-seats="7"] .stock .icon,
+.players[data-seats="8"] .stock .icon {
+  width: 13px;
+  height: 13px;
+}
+
+/* ------------------------------------------------------------ Panel */
+
+.stage {
+  width: 100%;
+}
+.panel {
+  display: grid;
+  align-content: start;
+  gap: 0.85rem;
+  padding: 0.9rem;
+}
+.panel:empty {
+  display: none;
+}
+.actions {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.4rem;
+}
+.action {
+  display: grid;
+  align-content: center;
+  gap: 0.05rem;
+  min-height: 3.2rem;
+  padding: 0.3rem 0.55rem;
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius);
+  background: var(--land);
+  text-align: left;
+  line-height: 1.2;
+}
+.action:hover {
+  background: #fff;
+}
+.action strong {
+  font-size: 1.08rem;
+}
+.action .cost,
+.action .why {
+  font-size: 0.86rem;
+}
+.action .cost {
+  color: var(--soft-ink);
+}
+.action.on {
+  background: var(--deep);
+  color: #fff;
+}
+.action.on .cost {
+  color: #d6e2ea;
+}
+.action[aria-disabled="true"] {
+  background: transparent;
+  border-color: var(--line);
+  color: var(--soft-ink);
+  cursor: not-allowed;
+}
+.district-sheet {
+  display: grid;
+  gap: 0.5rem;
+}
+.district-sheet header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.district-sheet .icon-button {
+  margin: -0.5rem -0.4rem -0.4rem 0;
+}
+.panel .district-sheet {
+  padding: 0.8rem 0.9rem;
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius);
+  background: var(--sheet);
+}
+.of-tier {
+  font-family: var(--rules);
+  font-size: 0.95rem;
+  color: var(--soft-ink);
+}
+.tenant {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+.guild-row {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.5rem;
+}
+.guild-row li {
+  display: grid;
+}
+.guild-card {
+  display: grid;
+  align-content: start;
+  gap: 0.2rem;
+  width: 100%;
+  padding: 0.6rem 0.7rem;
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius);
+  background: var(--land);
+  text-align: left;
+  line-height: 1.25;
+}
+button.guild-card:hover {
+  background: #fff;
+}
+.guild-card.on {
+  box-shadow: 0 0 0 4px var(--gold);
+}
+.guild-card[aria-disabled="true"] {
+  background: transparent;
+  color: var(--soft-ink);
+  cursor: not-allowed;
+}
+.guild-gap {
+  place-items: center;
+  border: 1.5px dashed var(--line);
+  border-radius: var(--radius);
+  color: var(--soft-ink);
+  min-height: 5rem;
+}
+.card-title {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.4rem;
+  font-family: var(--title);
+  font-size: 1.02rem;
+  line-height: 1.15;
+}
+.card-cost {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.1rem;
+  font-family: var(--rules);
+  font-weight: 700;
+}
+.card-when {
+  font-size: 0.86rem;
+  color: var(--soft-ink);
+}
+.card-text {
+  font-size: 0.94rem;
+}
+.confirm-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 4;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  padding: 0.65rem 0.9rem;
+  background: var(--deep);
+  color: var(--on-deep);
+}
+.dock .confirm-bar {
+  position: static;
+  order: 1;
+  margin: 0 -0.7rem -0.7rem;
+}
+.confirm-bar p {
+  flex: 1 1 12rem;
+  font-weight: 500;
+}
+.confirm-bar .button-row {
+  margin-left: auto;
+}
+.confirm-bar .button.quiet {
+  color: #fff;
+}
+.confirm-bar .button.quiet:hover {
+  background: rgb(255 255 255 / 0.14);
+}
+.confirm-bar .button.main {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: var(--ink);
+}
+.confirm-bar :focus-visible {
+  outline-color: #fff;
+}
+
+/* ------------------------------------------------------------ Cards */
+
+.current-card {
+  height: auto;
+}
+.current-card:not([width]) {
+  width: 100%;
+}
+.current-card .numeral-card,
+.current-card .numeral-print {
+  font-family: var(--rules);
+  font-weight: 700;
+}
+.hand {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+.stack {
+  position: relative;
+  width: 3.9rem;
+}
+.hand-card {
+  display: block;
+  position: relative;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  border-radius: 4px;
+}
+.hand-card.held {
+  box-shadow: 0 0 0 4px var(--gold);
+  translate: 0 -5px;
+}
+.copies {
+  position: absolute;
+  right: -0.25rem;
+  top: -0.4rem;
+  padding: 0 0.3rem;
+  border-radius: 3px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 0.84rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+.prophecies {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.prophecy-card {
+  display: grid;
+  align-content: start;
+  gap: 0.3rem;
+  width: 10.4rem;
+  padding: 0.5rem 0.6rem;
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius);
+  background: var(--land);
+  color: var(--ink);
+}
+.prophecy-card .card-points {
+  font-family: var(--rules);
+  font-weight: 700;
+}
+.prophecy-card .card-text {
+  font-size: 0.88rem;
+  line-height: 1.25;
+}
+.prophecy-card.fulfilled {
+  background: var(--gold-wash);
+}
+.prophecy-card.missed {
+  background: transparent;
+}
+.mouth-map {
+  height: auto;
+}
+
+/* ------------------------------------------------------------ Commit */
+
+.commit {
+  display: grid;
+  gap: 0.75rem;
+}
+.commit-rows {
+  display: grid;
+  gap: 0.4rem;
+}
+.commit-row {
+  display: grid;
+  grid-template-columns: 1.25rem 1fr 4.4rem 1fr 5.4rem;
+  align-items: center;
+  gap: 0.4rem;
+}
+.tier-numeral {
+  font-family: var(--title);
+  text-align: center;
+}
+.push {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-content: center;
+  min-height: 3.15rem;
+  padding: 0.2rem 0.4rem 0.2rem 1.05rem;
+  border: 0;
+  border-radius: 3px;
+  background: none;
+  line-height: 1.12;
+  text-align: left;
+}
+.push.east {
+  padding: 0.2rem 1.05rem 0.2rem 0.4rem;
+  text-align: right;
+}
+.push::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--land);
+  clip-path: polygon(0.8rem 0, 100% 0, 100% 100%, 0.8rem 100%, 0 50%);
+}
+.push.east::before {
+  clip-path: polygon(0 0, calc(100% - 0.8rem) 0, 100% 50%, calc(100% - 0.8rem) 100%, 0 100%);
+}
+.push:hover::before {
+  background: #fff;
+}
+.push.lit::before {
+  background: var(--gold);
+}
+.push.on {
+  color: #fff;
+}
+.push.on::before {
+  background: var(--deep);
+}
+.push .pull {
+  min-height: 1em;
+  font-size: 0.86rem;
+}
+.slot-card {
+  position: relative;
+  padding: 0;
+  border: 0;
+  background: none;
+  border-radius: 4px;
+}
+.slot-empty {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 88 / 63;
+  border: 1.5px dashed #8d8670;
+  border-radius: 4px;
+  color: var(--soft-ink);
+  font-size: 0.86rem;
+}
+.pull-strip {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  justify-content: center;
+  gap: 1px;
+  max-width: 100%;
+}
+.junction {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 1.02rem;
+  height: 1.75rem;
+  border-radius: 2px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  line-height: 1;
+}
+.junction:empty::after {
+  content: "";
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #8d8670;
+}
+.junction.w::before,
+.junction.e::before {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  width: 0.7rem;
+  height: 0.34rem;
+  background: var(--river);
+}
+.junction.w::before {
+  clip-path: polygon(0 50%, 45% 0, 45% 30%, 100% 30%, 100% 70%, 45% 70%, 45% 100%);
+}
+.junction.e::before {
+  clip-path: polygon(100% 50%, 55% 0, 55% 30%, 0 30%, 0 70%, 55% 70%, 55% 100%);
+}
+.junction.here {
+  box-shadow: 0 0 0 2px var(--ink);
+}
+.sluice-picker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.8rem;
+}
+.sluice-picker legend {
+  float: left;
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-weight: 600;
+}
+.sluice-picker .choice {
+  min-width: 2.6rem;
+  padding-inline: 0.4rem;
+}
+.sluice-picker .choice.on {
+  background: #7a4b8f;
+}
+.sluice-picker .choice.off {
+  color: #77766c;
+  background: transparent;
+  cursor: not-allowed;
+}
+.commit-head {
+  display: grid;
+  grid-template-columns: 1.25rem 1fr 4.4rem 1fr 5.4rem;
+  align-items: end;
+  gap: 0.4rem;
+  margin-bottom: -0.4rem;
+  font-size: 0.86rem;
+  line-height: 1.1;
+  text-align: center;
+  color: var(--soft-ink);
+}
+.sluice-mark {
+  padding: 0 0.25rem;
+  border-radius: 3px;
+  background: #7a4b8f;
+  color: #fff;
+  font-weight: 700;
+}
+.hand-bar {
+  display: grid;
+  gap: 0.5rem;
+}
+.hand-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+.hand-row .hand {
+  flex-wrap: nowrap;
+  min-width: 0;
+}
+.hand-row .stack {
+  flex: 0 1 3.9rem;
+  min-width: 2.3rem;
+}
+.hand-row .button {
+  flex: none;
+}
+.slot-card .sluice-mark {
+  position: absolute;
+  right: -0.3rem;
+  top: -0.4rem;
+}
+.more-help summary {
+  min-height: 2.2rem;
+  padding: 0.3rem 0;
+  color: var(--river-text);
+  cursor: pointer;
+}
+.more-help p {
+  font-size: 0.95rem;
+  max-width: 60ch;
+}
+.projection-text {
+  font-size: 0.95rem;
+}
+.locked-plan {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0.5rem;
+}
+.locked-plan li {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 0.2rem;
+}
+.locked-plan .slot-empty {
+  width: 100%;
+}
+
+/* ------------------------------------------------------------ Parley */
+
+.offer {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.5rem 0.7rem;
+  padding: 0.75rem 0.8rem;
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius);
+  background: var(--gold-wash);
+}
+.offer .button-row {
+  grid-column: 1 / -1;
+  justify-content: flex-end;
+}
+.pledges {
+  display: grid;
+  gap: 0.3rem;
+}
+.pledges li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.pledges .icon {
+  flex: none;
+}
+.open-offers li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.deal {
+  display: grid;
+  gap: 0.8rem;
+}
+.seat-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.seat-picker legend {
+  font-weight: 600;
+  margin-bottom: 0.3rem;
+}
+.seat {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.75rem;
+  padding: 0.3rem 0.7rem 0.3rem 0.5rem;
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius);
+  background: var(--land);
+  font-weight: 500;
+}
+.seat.on {
+  background: var(--deep);
+  color: #fff;
+}
+.deal-sides {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.9rem;
+}
+.bundle {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 0.35rem;
+}
+.bundle legend {
+  font-weight: 600;
+  margin-bottom: 0.3rem;
+}
+.bundle .choice {
+  padding-inline: 0.5rem;
+  min-width: 1.9rem;
+}
+.table-clock {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 0.2rem 1rem;
+}
+.table-clock .button-row {
+  grid-column: 1 / -1;
+  margin-left: -0.7rem;
+}
+.clock {
+  font-size: 2.4rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+/* ------------------------------------------------------------ The river runs */
+
+.sides {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
+  background: var(--ink);
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.side-show {
+  display: grid;
+  align-content: start;
+  gap: 0.35rem;
+  min-height: 9.4rem;
+  padding: 0.45rem 0.6rem 0.6rem;
+  background: var(--sheet);
+}
+.side-show.east {
+  text-align: right;
+  justify-items: end;
+}
+.side-name {
+  font-family: var(--title);
+  font-size: 1.1rem;
+  line-height: 1.15;
+}
+.side-name span {
+  display: block;
+  font-family: var(--rules);
+  font-size: 0.95rem;
+}
+.side-total {
+  font-size: 2.5rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 0.95;
+}
+.side-show.won {
+  background: var(--water-wash);
+}
+.side-show.won .side-total {
+  color: var(--river-text);
+}
+.side-show.lost .side-total {
+  color: var(--soft-ink);
+}
+.side-show ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+.side-show.east ul {
+  justify-content: flex-end;
+}
+.part {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 0.15rem;
+  font-size: 0.93rem;
+  line-height: 1.15;
+}
+.card-part {
+  width: 3.5rem;
+}
+.part-name {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem;
+}
+.turning-card {
+  width: 100%;
+  animation: turn-over 0.34s ease-out;
+}
+@keyframes turn-over {
+  from {
+    transform: perspective(300px) rotateX(92deg);
+  }
+}
+.standing-part {
+  max-width: 6.2rem;
+  padding: 0.3rem 0.45rem;
+  border: 1.5px solid var(--ink);
+  border-radius: 3px;
+  background: var(--paper);
+  text-align: center;
+}
+.standing-part strong {
+  font-size: 1.15rem;
+}
+.face-down-row {
+  position: absolute;
+  inset: auto 0 1.1rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.3rem;
+}
+.face-down-row p {
+  padding: 0.2rem 0.6rem;
+  background: var(--sheet);
+}
+.tier-show {
+  display: grid;
+  gap: 0.5rem;
+}
+.outcome {
+  display: grid;
+  align-content: start;
+  gap: 0.25rem;
+  min-height: 3.4rem;
+  line-height: 1.25;
+}
+.outcome .reason {
+  font-weight: 600;
+}
+.judged {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 500;
+}
+.judged .icon {
+  flex: none;
+}
+.show-controls {
+  display: flex;
+  gap: 0.5rem;
+}
+.show-controls .button {
+  flex: 1;
+  padding-inline: 0.5rem;
+}
+.tiers-so-far {
+  display: grid;
+  gap: 1px;
+  border-block: 1px solid var(--line);
+  background: var(--line);
+}
+.why-button {
+  display: grid;
+  grid-template-columns: 1.6rem minmax(6rem, 1fr) auto;
+  align-items: center;
+  gap: 0.4rem;
+  width: 100%;
+  min-height: 2.6rem;
+  padding: 0.2rem 0.2rem;
+  border: 0;
+  background: var(--paper);
+  text-align: left;
+}
+.why-button:hover {
+  background: var(--sheet);
+}
+.why-button .to {
+  font-weight: 600;
+}
+.why-button .ask {
+  color: var(--river-text);
+  font-size: 0.93rem;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+.face-down td {
+  padding: 0.25rem;
+  width: 17%;
+}
+.face-down td .sluice-mark {
+  display: inline-block;
+  font-size: 0.85rem;
+}
+.face-down thead th {
+  font-family: var(--title);
+  font-weight: 400;
+}
+.reckonings {
+  display: grid;
+  gap: 1rem;
+}
+
+.reckoning th,
+.harvest th[scope="row"] {
+  line-height: 1.5;
+}
+.house-line {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+.reference th {
+  width: 8.5rem;
+}
+.reference .cost {
+  display: block;
+  font-weight: 400;
+  color: var(--soft-ink);
+}
+
+/* ------------------------------------------------------------ Harvest and final scores */
+
+.harvest td,
+.harvest th:not(:first-child) {
+  text-align: right;
+  width: 4rem;
+}
+.harvest .gained {
+  font-weight: 700;
+}
+.harvest .none {
+  color: var(--soft-ink);
+}
+.harvest-lines summary,
+.log summary,
+.more summary {
+  min-height: 2.75rem;
+  padding: 0.55rem 0;
+  font-weight: 600;
+  cursor: pointer;
+}
+.harvest-lines li {
+  padding: 0.2rem 0;
+}
+.final {
+  display: grid;
+  gap: 1rem;
+}
+.ranking li {
+  display: grid;
+  grid-template-columns: 1.6rem auto 1fr auto;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.35rem 0.6rem;
+  border-bottom: 1px solid var(--line);
+}
+.ranking .place,
+.ranking .points {
+  font-weight: 700;
+}
+.ranking .winner {
+  background: var(--gold-wash);
+  font-size: 1.2rem;
+}
+.score-table {
+  table-layout: fixed;
+}
+.score-table th:first-child {
+  width: 34%;
+}
+.score-table td,
+.score-table th:not(:first-child) {
+  text-align: center;
+  padding-inline: 0.1rem;
+}
+.final-prophecies {
+  display: grid;
+  gap: 0.8rem;
+}
+.final-prophecies li > p {
+  font-weight: 600;
+  margin-bottom: 0.3rem;
+}
+.courses li {
+  padding: 0.25rem 0;
+}
+.turn-cards {
+  display: grid;
+  gap: 0.5rem;
+}
+.turn-card {
+  display: grid;
+  grid-template-columns: 5rem 1fr;
+  align-items: center;
+  gap: 0.8rem;
+  width: 100%;
+  padding: 0.5rem 0.6rem;
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius);
+  background: var(--land);
+  text-align: left;
+  font-weight: 600;
+}
+
+/* ------------------------------------------------------------ What you hold */
+
+.holdings {
+  display: grid;
+  gap: 0.9rem;
+  padding: 0.9rem;
+  background: var(--deep);
+  color: var(--on-deep);
+}
+.holding {
+  display: grid;
+  align-content: start;
+  gap: 0.4rem;
+}
+.holding h3 {
+  font-size: 1.05rem;
+}
+.house-holding {
+  grid-template-columns: auto 1fr;
+  gap: 0.7rem;
+}
+.holdings .note {
+  color: #c6d2da;
+}
+.held-guild {
+  display: grid;
+  gap: 0.25rem;
+}
+.holdings .copies {
+  background: var(--gold);
+  color: var(--ink);
+}
+
+/* ------------------------------------------------------------ Log */
+
+.log {
+  padding: 0.2rem 0.9rem 1rem;
+}
+.log-lines {
+  max-height: 60dvh;
+  overflow-y: auto;
+  padding-right: 0.4rem;
+  font-size: 0.98rem;
+}
+.log-lines h4 {
+  position: sticky;
+  top: 0;
+  padding: 0.3rem 0;
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+}
+.log-lines li {
+  padding: 0.18rem 0;
+}
+
+/* ------------------------------------------------------------ Passing the device */
+
+.cover,
+.looking {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 1.1rem;
+  min-height: 100dvh;
+  padding: 1.5rem;
+  background: var(--deep);
+  color: var(--on-deep);
+  text-align: center;
+}
+.cover-mark {
+  display: grid;
+  place-items: center;
+  width: 8rem;
+  height: 8rem;
+  border-radius: 10px;
+}
+.cover h1 {
+  font-size: 2.3rem;
+}
+.cover p {
+  max-width: 28rem;
+  font-family: var(--reading);
+  font-size: 1.1rem;
+}
+.cover .button.main,
+.looking > .button.main {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: var(--ink);
+  min-width: 12rem;
+}
+.cover :focus-visible,
+.looking > :focus-visible {
+  outline-color: #fff;
+}
+.looking {
+  align-content: start;
+}
+.looking .holdings {
+  width: min(34rem, 100%);
+  text-align: left;
+  padding: 0;
+}
+
+/* ------------------------------------------------------------ New game */
+
+.new-game {
+  width: min(40rem, 100%);
+  margin: 0 auto;
+  padding: 1.2rem 1rem 3rem;
+}
+.new-game h1 {
+  font-size: 2.1rem;
+  margin-bottom: 1.1rem;
+}
+.new-game form {
+  display: grid;
+  gap: 1.4rem;
+}
+.new-game .start {
+  min-height: 3.3rem;
+  font-size: 1.15rem;
+}
+.new-game .field-name {
+  display: block;
+}
+.seat-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: end;
+  gap: 0.6rem;
+  padding-bottom: 0.6rem;
+}
+.seat-row:has(.tick-field) {
+  grid-template-columns: 1fr 1fr auto;
+}
+.seats:has(.tick-field) .seat-row:not(:has(.tick-field)) {
+  grid-template-columns: 1fr 1fr 6.6rem;
+}
+.seat-row .tick-field {
+  width: 6.6rem;
+}
+.more {
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+/* ------------------------------------------------------------ Wider screens */
+
+@media (min-width: 640px) {
+  .dock .actions {
+    grid-template-columns: repeat(6, 1fr);
+  }
+  .guild-row {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .players {
+    --across: 6;
+  }
+  .players[data-seats="4"],
+  .players[data-seats="7"],
+  .players[data-seats="8"] {
+    --across: 4;
+  }
+  .players[data-seats="5"] {
+    --across: 5;
+  }
+  .panel {
+    width: 100%;
+    max-width: 44rem;
+    margin: 0 auto;
+  }
+  .dock {
+    padding-inline: max(0.9rem, 50vw - 22rem);
+  }
+  .dock .confirm-bar {
+    margin-inline: calc(-1 * max(0.9rem, 50vw - 22rem));
+    padding-inline: max(0.9rem, 50vw - 22rem);
+  }
+  .reckonings {
+    grid-template-columns: 1fr 1fr;
+  }
+  .top-band {
+    --band: 3.4rem;
+    grid-template-columns: auto 1fr auto;
+    grid-template-rows: none;
+    gap: 1.4rem;
+    padding: 0 0.7rem 0 1.1rem;
+  }
+  .steps {
+    grid-area: 1 / 2;
+    align-self: center;
+  }
+  .band-tools {
+    grid-area: 1 / 3;
+  }
+  .band-tools .speed {
+    display: flex;
+    font-weight: 400;
+    margin-right: 0.4rem;
+  }
+  .band-tools .speed select {
+    min-height: 2.2rem;
+    padding: 0.2rem 0.4rem;
+    border-color: rgb(255 255 255 / 0.45);
+    background: var(--deep);
+    color: var(--on-deep);
+  }
+  .band-tools .speed select:focus-visible {
+    outline-color: #fff;
+  }
+  .status h1 {
+    --band: 3.4rem;
+    font-size: 1.45rem;
+  }
+  .part {
+    font-size: 0.96rem;
+  }
+}
+
+/* On a desk the board stays put on the left and everything else runs down the right. */
+@media (min-width: 1100px) {
+  .game {
+    height: 100dvh;
+    min-height: 36rem;
+  }
+  .table-top {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr 27.5rem;
+    grid-template-areas: "board side";
+    max-width: none;
+    min-height: 0;
+  }
+  .play-side {
+    grid-area: side;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow-y: auto;
+    border-left: 2px solid var(--ink);
+  }
+  .board-side {
+    grid-area: board;
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    min-height: 0;
+  }
+  .play-side > .players,
+  .board-side > .stage,
+  .play-side > .panel,
+  .board-side > .holdings,
+  .play-side > .log {
+    order: 0;
+  }
+  .status {
+    display: grid;
+    gap: 0.35rem;
+    padding: 0.7rem 0.9rem;
+  }
+  .status > *,
+  .status.yours > * {
+    order: 0;
+    position: static;
+    padding: 0;
+    background: none;
+    box-shadow: none;
+  }
+  .status.yours {
+    background: var(--gold-wash);
+    box-shadow: inset 6px 0 0 var(--gold);
+    padding-left: 1.15rem;
+  }
+  .stage {
+    min-height: 0;
+    overflow: hidden;
+    background: var(--sheet);
+  }
+  .players {
+    --across: 3;
+  }
+  .players[data-seats="5"] {
+    --across: 3;
+  }
+  .panel {
+    margin: 0;
+  }
+  .actions,
+  .guild-row {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.5rem;
+  }
+  .action {
+    min-height: 3.6rem;
+    padding: 0.45rem 0.7rem;
+  }
+  .action .cost,
+  .action .why {
+    font-size: 0.93rem;
+  }
+  .side-show {
+    min-height: 12.6rem;
+    padding: 0.55rem 0.7rem 0.7rem;
+  }
+  .side-total {
+    font-size: 3rem;
+  }
+  .card-part {
+    width: 4.3rem;
+  }
+  .outcome {
+    min-height: 4.6rem;
+    gap: 0.35rem;
+  }
+  .hand-bar {
+    padding-top: 0.7rem;
+    border-top: 2px solid var(--ink);
+  }
+  .holdings {
+    grid-auto-flow: column;
+    grid-auto-columns: auto;
+    justify-content: start;
+    gap: 1.8rem;
+    padding: 0.7rem 1.1rem 0.8rem;
+  }
+  .house-holding {
+    max-width: 20rem;
+  }
+  .held-guild {
+    grid-template-columns: repeat(2, minmax(10rem, 15rem));
+    font-size: 0.94rem;
+  }
+  .log {
+    flex: 1 0 auto;
+    border-top: 1px solid var(--line);
+  }
+  .log-lines {
+    max-height: none;
+    overflow: visible;
+  }
+  .confirm-bar {
+    margin-top: auto;
+    padding: 0.9rem;
+  }
+  .looking .holdings {
+    grid-auto-flow: row;
+  }
+}

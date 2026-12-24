@@ -46,6 +46,34 @@ Grain for grain alone is a strange trade. "Two grain for your pledge on tier III
 ## Balance
 
 **D14. The simulator does not match the blueprint's table, and nothing was tuned to make it. Review.**
-Results are in `BUILD_STATUS.md` under C, with the explanation in `output/balance-1.0-two-actions.html`. The main finding is that Varrun's free levee is too strong when players use it well. The brief says levees come from no limited supply, so none is applied. If the blueprint gives Varrun a limited number of levees, tell me: that would change this result.
+Results are in `BUILD_STATUS.md` under C, with the explanation in `output/balance-1.0-two-actions.html`. The main finding is that Varrun's free levee is too strong when players use it well. The brief sets no limit on levees, so none is applied. If the blueprint gives Varrun a limited number of levees, tell me: that would change this result.
 
 **D15. A default report uses 10,000 games.** At six players that takes about half a minute and gives win rates to within about one point.
+
+## Web game
+
+**D16. The game rests after every flood.** It waits for "Begin flood 2" so there is time to read what the river brought. Everything else moves by itself.
+
+**D17. Every Works action is confirmed.** Until then it can be undone. After it, it cannot, because rivals may already have answered it.
+
+**D18. Computer players lock their cards while you are still thinking.** On a table everyone chooses at once. They cannot see your choice, and you cannot see theirs.
+
+**D19. The clock in pass-and-play Parley reminds, but never cuts anyone off.** The host ends Parley with "Everyone is done".
+
+**D20. With several people round one screen, the log leaves out private things.** It never says which cards someone drew.
+
+**D21. House powers can be switched off only in First Flood.** The full game is balanced around them.
+
+**D22. Leaving a game deletes it.** The menu says so and asks first. A closed page or a refresh keeps it.
+
+**D23. In First Flood with powers on, Maroun's power does nothing,** because there are no prophecies to draw.
+
+**D24. Gathering cards is allowed even with an empty deck.** The rules say to stop drawing when both piles are empty, so it draws what there is.
+
+## How it is built
+
+**D25. This folder is the repository.** The brief shows a folder called `six-floods`. The folder you gave me plays that part, so there is one folder fewer to open.
+
+**D26. Saved history carries a neutral name.** Commits are signed "Six Floods", not with your email address, so nothing personal is in the history if you ever share it.
+
+**D27. Small tools.** Biome checks the code instead of ESLint and Prettier: one tool, no plugins. The server is plain Node `http` and `ws` on one port. Storage is Node's built-in SQLite, with a JSON file behind the same interface for Node versions that lack it.

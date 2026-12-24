@@ -18,6 +18,8 @@ function whom(t: Telling, seat: Seat): string {
 }
 
 /** "You take" or "Asha takes". */
+const price = (cost: number) => (cost === 0 ? 'for free' : `for ${cost} grain`);
+
 function does(t: Telling, seat: Seat, verb: string, verbs = `${verb}s`): string {
   return `${who(t, seat)} ${seat === t.you ? verb : verbs}`;
 }
@@ -101,7 +103,7 @@ export function describeEvent(event: GameEvent, t: Telling): string | null {
         ? `${does(t, event.seat, 'get')} First Voice, sitting nearest clockwise among those tied for fewest points.`
         : `${does(t, event.seat, 'get')} First Voice with the fewest points.`;
     case 'settled':
-      return `${does(t, event.seat, 'settle')} in ${districtName(event.district)} for ${event.cost} grain.`;
+      return `${does(t, event.seat, 'settle')} in ${districtName(event.district)} ${price(event.cost)}.`;
     case 'raised':
       return `${does(t, event.seat, 'raise')} a stilthouse in ${districtName(event.district)} for ${event.cost} grain.`;
     case 'embanked':
@@ -109,7 +111,7 @@ export function describeEvent(event: GameEvent, t: Telling): string | null {
         ? `${does(t, event.seat, 'place')} a free levee in ${districtName(event.district)}.`
         : `${does(t, event.seat, 'build')} a levee in ${districtName(event.district)} for ${event.cost} grain.`;
     case 'commissioned':
-      return `${does(t, event.seat, 'commission')} ${GUILD[event.card].name} for ${event.cost} grain.`;
+      return `${does(t, event.seat, 'commission')} ${GUILD[event.card].name} ${price(event.cost)}.`;
     case 'tithed':
       return `${does(t, event.seat, 'tithe')} ${event.cost} grain and ${event.seat === t.you ? 'score' : 'scores'} ${event.points}.`;
     case 'slid':

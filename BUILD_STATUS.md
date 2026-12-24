@@ -7,8 +7,8 @@ To resume after an interruption: read `CLAUDE.md`, then this file, then carry on
 | A | Rules engine | **Done** |
 | B | Bots | **Done** |
 | C | Balance simulator | **Done** |
-| D | Web game, single device | Next |
-| E | Print-and-play kit | |
+| D | Web game, single device | **Done** |
+| E | Print-and-play kit | Next |
 | F | Online rooms | |
 | G | Tutorial and rulebook | |
 | H | Public site | |
@@ -73,3 +73,25 @@ Setup, six floods, House powers, omens, guild cards, trades, two-sided offers, p
 - **Scores follow skill.** With six players the same rules average 21 points for random players, 57 for easy bots and 73 for normal bots.
 - **Varrun is strongest at 7 and 8 players with Short Works**, the usual rule: 47 and 43 percent. With one action a flood, a free levee is worth nearly a second action.
 - **1.1-candidate helps, but not enough.** Varrun falls from 47 to 39 percent at 7 players and from 43 to 34 at 8. Tiska rises by about one point.
+
+## D. Web game, single device
+
+**Works:** `npm run dev`, then open the address it prints and choose Play.
+Solo against 3 to 7 computer players, or several people round one screen. First Flood is the default; the full game has House powers, guild cards, prophecies and pledges. The river is revealed one tier at a time with pause, step and skip. There is a plain-English log, a "Why did the river go there?" button for every tier, sounds (off by default), and a save after every step.
+
+**Prove it:** `npx playwright test` (it makes the production build and plays in a headless browser)
+
+| Test | What it shows |
+|---|---|
+| `solo.test.ts` | A First Flood game and a six-flood game with five computer players, clicked through to the final scores |
+| `pass-and-play.test.ts` | Every cover screen holds nothing but the cover, in a four-player flood |
+| `refresh.test.ts` | A refresh in Works, half way through committing, during the reveal and after the flood |
+| `keyboard.test.ts` | A turn played with the keyboard alone, and "You need 3 grain, you have 2" |
+| `sound-page.test.ts` | No sideways scrolling and no serious accessibility failure at 360, 820 and 1440 pixels, on every kind of screen, with eight players |
+
+**How it fits together**
+
+- `apps/web/src/game/session.ts`: `GameSession` turns engine events into a show with beats. `local.ts` runs a game on this device. Online play is another `GameSession`.
+- `apps/web/src/play`: the screen. It only sees a `PlayerView`, and asks the session why something is not allowed.
+- On a phone, what must stay in reach goes into a dock at the foot of the screen (`Foot.tsx`). From 1100 pixels wide the board stays put on the left.
+- `apps/server`: one Node process on one port (4600, or `PORT`). `dev.ts` builds pages on the fly; `main.ts` serves the production build.

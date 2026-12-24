@@ -1,0 +1,32 @@
+/* The public pages around the game. */
+.site-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.6rem 1rem;
+  background: var(--deep);
+  color: var(--on-deep);
+}
+.site-header a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  color: var(--on-deep);
+  text-decoration: none;
+}
+.site-header a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+.site-header a:focus-visible {
+  outline-color: #fff;
+}
+.site-header nav {
+  display: flex;
+  gap: 1.2rem;
+}
+.wordmark {
+  font-family: var(--title);
+  font-size: 1.3rem;
+}
