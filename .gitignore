@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.env
+.cache/
+storage/
+test-results/
+playwright-report/
+output/*
+!output/print/
+output/print/*.html
+output/print/pages/
+*.log
+.venv/

@@ -1,0 +1,60 @@
+import type { Rules } from './rules.ts';
+
+export const WORKS_ACTIONS = ['settle', 'raise', 'embank', 'commission', 'tithe', 'gather'] as const;
+export type WorksActionId = (typeof WORKS_ACTIONS)[number];
+
+export interface WorksActionText {
+  id: WorksActionId;
+  name: string;
+  cost: (rules: Rules) => string;
+  text: (rules: Rules) => string;
+  /** One line for reference cards. */
+  short: (rules: Rules) => string;
+}
+
+export const ACTION_TEXT: Record<WorksActionId, WorksActionText> = {
+  settle: {
+    id: 'settle',
+    name: 'Settle',
+    cost: (r) => `${r.settleBaseCost} grain + the district's silt`,
+    text: () => 'Place a steading from your supply in a free slot where you have no piece.',
+    short: () => 'Place a steading in a free slot',
+  },
+  raise: {
+    id: 'raise',
+    name: 'Raise',
+    cost: (r) => `${r.raiseCost} grain`,
+    text: () => 'Replace one of your steadings with a stilthouse. The steading returns to your supply.',
+    short: () => 'Turn a steading into a stilthouse',
+  },
+  embank: {
+    id: 'embank',
+    name: 'Embank',
+    cost: (r) => `${r.embankCost} grain`,
+    text: () => 'Place a levee where you have a steading and there is no levee.',
+    short: () => 'Place a levee beside your steading',
+  },
+  commission: {
+    id: 'commission',
+    name: 'Commission',
+    cost: () => 'The cost on the card',
+    text: (r) => `Take a face-up guild card and refill the row. You may hold ${r.guildLimit} at most.`,
+    short: () => 'Take a guild card from the row',
+  },
+  tithe: {
+    id: 'tithe',
+    name: 'Tithe',
+    cost: (r) => `${r.titheCost} grain`,
+    text: (r) => `Score ${r.tithePoints}. Once per flood.`,
+    short: (r) => `Score ${r.tithePoints}, once per flood`,
+  },
+  gather: {
+    id: 'gather',
+    name: 'Gather',
+    cost: () => 'Free',
+    text: (r) => `Take ${r.gatherGrain} grain, or draw ${r.gatherCards} Current cards.`,
+    short: (r) => `Take ${r.gatherGrain} grain or draw ${r.gatherCards} cards`,
+  },
+};
+
+export const ACTION_LIST: WorksActionText[] = WORKS_ACTIONS.map((id) => ACTION_TEXT[id]);
