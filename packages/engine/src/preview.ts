@@ -1,6 +1,8 @@
-import { districtAt, neighbours, type DistrictId, step, TIER_COUNT, tierOf, positionOf } from '@game/data';
+import { districtAt, neighbours, positionOf, step, TIER_COUNT, tierOf, type DistrictId, type Side } from '@game/data';
 import {
   besideGrain,
+  cardPart,
+  decideTier,
   districtOf,
   leveeFloodPoints,
   lostSteadingPoints,
@@ -11,8 +13,9 @@ import {
   standingPull,
   stilthouseFlood,
   totalStrength,
+  windOf,
 } from './helpers.ts';
-import type { PieceKind, PlayerView, PublicState, Seat, TierReveal } from './types.ts';
+import type { Commit, PieceKind, PlayerView, PublicState, PushSide, Seat, TierReveal } from './types.ts';
 
 export interface DistrictPreview {
   district: DistrictId;
@@ -85,6 +88,45 @@ export function tierPulls(s: PublicState, tier: number): JunctionPull[] {
 /** For the "Why did the river go there?" button. */
 export function revealFor(s: PublicState, tier: number): TierReveal | null {
   return s.reveals.find((reveal) => reveal.tier === tier) ?? null;
+}
+
+/** What one tier would do if a single player's cards were the only ones pushing. */
+export interface ProjectedTier {
+  tier: number;
+  /** Position in the tier above. */
+  above: number;
+  west: PushSide;
+  east: PushSide;
+  side: Side;
+  position: number;
+}
+
+/**
+ * Where the river would run if nobody else pushed: the old bed, levees, wind and one player's own cards.
+ * Starts from wherever the river has reached.
+ */
+export function projectCourse(s: PublicState, seat: Seat, commit: Commit): ProjectedTier[] {
+  const result: ProjectedTier[] = [];
+  let above = s.course[s.course.length - 1] ?? 0;
+  for (let tier = s.course.length + 1; tier <= TIER_COUNT; tier++) {
+    const pull = standingPull(s, tier, above);
+    const own = cardPart(s, seat, commit, tier);
+    const pointsWest = commit.cards[tier - 1]?.side === 'W';
+    const west = own && pointsWest ? [own, ...pull.west] : pull.west;
+    const east = own && !pointsWest ? [own, ...pull.east] : pull.east;
+    const { side } = decideTier(totalStrength(west), totalStrength(east), pull.oldBedSide, windOf(s));
+    const position = step(above, side);
+    result.push({
+      tier,
+      above,
+      west: { district: pull.westDistrict, total: totalStrength(west), parts: west },
+      east: { district: pull.eastDistrict, total: totalStrength(east), parts: east },
+      side,
+      position,
+    });
+    above = position;
+  }
+  return result;
 }
 
 /** Grain and points one seat would get from a finished course, before silt is added. */

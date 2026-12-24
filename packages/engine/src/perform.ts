@@ -18,6 +18,8 @@ import {
 } from '@game/data';
 import { emptyCommit, nextGuildCard, noPoints } from './create.ts';
 import {
+  cardPart,
+  decideTier,
   besideGrain,
   commissionCost,
   districtOf,
@@ -507,10 +509,8 @@ function resolveTier(s: GameState, ev: EventSink): void {
   const west: PushPart[] = [];
   const east: PushPart[] = [];
   s.secret.commits.forEach((commit, seat) => {
-    const card = commit.cards[tier - 1];
-    if (!card) return;
-    const sluice = commit.sluice === tier ? s.rules.keshSluice : 0;
-    (card.side === 'W' ? west : east).push({ kind: 'card', seat, strength: card.strength, sluice });
+    const part = cardPart(s, seat, commit, tier);
+    if (part) (commit.cards[tier - 1]?.side === 'W' ? west : east).push(part);
   });
   west.push(...pull.west);
   east.push(...pull.east);
@@ -518,18 +518,7 @@ function resolveTier(s: GameState, ev: EventSink): void {
   const eastTotal = totalStrength(east);
   const wind = windOf(s);
 
-  let side: Side;
-  let decidedBy: TierReveal['decidedBy'];
-  if (westTotal !== eastTotal) {
-    side = westTotal > eastTotal ? 'W' : 'E';
-    decidedBy = 'strength';
-  } else if (pull.oldBedSide) {
-    side = pull.oldBedSide;
-    decidedBy = 'oldBed';
-  } else {
-    side = wind;
-    decidedBy = 'wind';
-  }
+  const { side, decidedBy } = decideTier(westTotal, eastTotal, pull.oldBedSide, wind);
 
   const spent: Seat[] = [];
   const kept: Seat[] = [];

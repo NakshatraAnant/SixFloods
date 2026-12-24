@@ -1,0 +1,266 @@
+/* A working river survey: ink lines and flat colour on paper. The river is the only large blue. */
+:root {
+  color-scheme: light;
+  --ink: #17212b;
+  --deep: #0f2a3d;
+  --river: #1f6aa5;
+  --pale-river: #8cc5e8;
+  --paper: #e9e1cf;
+  --silt: #c99312;
+  --clay: #d9622b;
+  --reed: #12977f;
+  --plum: #9a4f8c;
+
+  /* Lighter and darker steps of the same paper and ink. */
+  --sheet: #f4efe3;
+  --land: #fbf8f1;
+  --line: #c8bea6;
+  --soft-ink: #4a5560;
+  --river-text: #17598c;
+  --clay-text: #a8420f;
+  --silt-1: #f4e4b9;
+  --silt-2: #ecd18a;
+  --silt-3: #e2bb58;
+
+  --title: "Young Serif", Georgia, serif;
+  --reading: "Source Serif 4", Georgia, serif;
+  --rules: "IBM Plex Sans Condensed", "Arial Narrow", sans-serif;
+}
+
+/* ------------------------------------------------------------ The board */
+
+.board {
+  display: block;
+  font-family: var(--rules);
+}
+.board .paper {
+  fill: var(--sheet);
+}
+.board .sea {
+  fill: #bcdcee;
+}
+.board .wave {
+  fill: none;
+  stroke: var(--river);
+  stroke-width: 1;
+  opacity: 0.55;
+}
+.board .tick {
+  stroke: var(--ink);
+  stroke-width: 1;
+  opacity: 0.45;
+}
+.board .numeral {
+  font-family: var(--title);
+  fill: var(--soft-ink);
+}
+.board .place {
+  font-family: var(--title);
+  fill: var(--ink);
+}
+.board .spring {
+  fill: var(--river);
+  stroke: var(--ink);
+  stroke-width: 1.2;
+}
+.board .wind path {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.board .wind text {
+  fill: var(--ink);
+}
+.board .channel {
+  fill: none;
+  stroke: var(--pale-river);
+  stroke-linejoin: round;
+}
+.board .channel.old {
+  opacity: 0.85;
+}
+.board .land {
+  fill: var(--land);
+}
+.board .silt-1 .land {
+  fill: var(--silt-1);
+}
+.board .silt-2 .land {
+  fill: var(--silt-2);
+}
+.board .silt-3 .land {
+  fill: var(--silt-3);
+}
+.board .strip {
+  fill: var(--sheet);
+}
+.board .strip.was-wet {
+  fill: var(--pale-river);
+}
+.board .bank {
+  stroke: var(--ink);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+  opacity: 0.55;
+}
+.board .edge {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.25;
+}
+.board .wet .edge {
+  stroke: var(--river);
+  stroke-width: 2.5;
+}
+.board .beside .edge {
+  stroke: var(--ink);
+  stroke-width: 2.5;
+}
+.board .plate.dim {
+  opacity: 0.55;
+}
+.board .slot {
+  fill: var(--ink);
+  opacity: 0.28;
+}
+.board .banks {
+  fill: none;
+  stroke: var(--ink);
+  stroke-linejoin: round;
+}
+.board .water {
+  fill: none;
+  stroke: var(--river);
+  stroke-linejoin: round;
+}
+.board .mouth,
+.board .channel {
+  stroke-linecap: round;
+}
+.board .pool {
+  fill: var(--river);
+  stroke: var(--ink);
+  stroke-width: 1;
+}
+.board .current {
+  fill: none;
+  stroke: var(--pale-river);
+  stroke-dasharray: 9 15;
+  stroke-linecap: round;
+  animation: drift 1.6s linear infinite;
+}
+.board .trickle {
+  fill: none;
+  stroke: var(--river);
+  stroke-linejoin: round;
+  transition: stroke-width 0.35s ease-out;
+}
+.board .projection {
+  fill: none;
+  stroke: var(--river);
+  stroke-dasharray: 2 5;
+  stroke-linecap: round;
+}
+.board .name text {
+  fill: var(--ink);
+  font-weight: 500;
+}
+.board .pip {
+  fill: var(--silt);
+  stroke: var(--ink);
+  stroke-width: 1;
+}
+.board .initial {
+  font-family: var(--rules);
+}
+.board .ghost {
+  opacity: 0.62;
+}
+.board .halo,
+.board .ring {
+  fill: none;
+  stroke: none;
+}
+.board .touch {
+  fill: transparent;
+}
+.board .district {
+  outline: none;
+  cursor: pointer;
+}
+.board .legal .halo {
+  stroke: #f0b429;
+  stroke-width: 9;
+  opacity: 0.75;
+  animation: glow 1.8s ease-in-out infinite;
+}
+.board .legal .ring {
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+.board .noticed .halo {
+  stroke: var(--ink);
+  stroke-width: 7;
+  opacity: 0.28;
+}
+.board .selected .halo {
+  stroke: #f0b429;
+  stroke-width: 10;
+  opacity: 1;
+  animation: none;
+}
+.board .selected .ring {
+  stroke: var(--ink);
+  stroke-width: 3;
+}
+.board .district:hover .ring {
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+.board .district:focus-visible .ring {
+  stroke: var(--ink);
+  stroke-width: 4;
+}
+.board .district:focus-visible .halo {
+  stroke: #ffffff;
+  stroke-width: 9;
+  opacity: 1;
+  animation: none;
+}
+.board .gain {
+  font-weight: 700;
+  fill: var(--ink);
+  stroke: var(--sheet);
+  stroke-width: 5;
+  paint-order: stroke;
+  stroke-linejoin: round;
+}
+.board .gain.points {
+  fill: var(--river-text);
+}
+.board .gain.lost {
+  fill: var(--clay-text);
+}
+
+.house-mark {
+  flex: none;
+}
+
+@keyframes drift {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+@keyframes glow {
+  50% {
+    opacity: 0.35;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .board .current,
+  .board .legal .halo {
+    animation: none;
+  }
+}

@@ -1,5 +1,5 @@
 import { districtAt, forTable, GUILD, OMENS, step, type DistrictId, type GuildId, type HouseId, type Side } from '@game/data';
-import type { District, Player, PublicState, PushPart, Seat } from './types.ts';
+import type { Commit, District, Player, PublicState, PushPart, Seat, TierReveal } from './types.ts';
 
 /** Reads a list entry that the rules guarantee is there. */
 export function must<T>(value: T | null | undefined, what: string): T {
@@ -128,6 +128,20 @@ export function totalStrength(parts: PushPart[]): number {
   let total = 0;
   for (const part of parts) total += partStrength(part);
   return total;
+}
+
+/** Which way the river turns: the stronger side, or in a tie the old bed, or failing that the wind. */
+export function decideTier(west: number, east: number, bed: Side | null, wind: Side): Pick<TierReveal, 'side' | 'decidedBy'> {
+  if (west !== east) return { side: west > east ? 'W' : 'E', decidedBy: 'strength' };
+  if (bed) return { side: bed, decidedBy: 'oldBed' };
+  return { side: wind, decidedBy: 'wind' };
+}
+
+/** A committed card as it pushes, with the Sluice marker if it is there. */
+export function cardPart(s: PublicState, seat: Seat, commit: Commit, tier: number): PushPart | null {
+  const card = commit.cards[tier - 1];
+  if (!card) return null;
+  return { kind: 'card', seat, strength: card.strength, sluice: commit.sluice === tier ? s.rules.keshSluice : 0 };
 }
 
 // ---------------------------------------------------------------- Harvest values

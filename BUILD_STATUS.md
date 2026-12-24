@@ -6,8 +6,8 @@ To resume after an interruption: read `CLAUDE.md`, then this file, then carry on
 |---|---|---|
 | A | Rules engine | **Done** |
 | B | Bots | **Done** |
-| C | Balance simulator | Next |
-| D | Web game, single device | |
+| C | Balance simulator | **Done** |
+| D | Web game, single device | Next |
 | E | Print-and-play kit | |
 | F | Online rooms | |
 | G | Tutorial and rulebook | |
@@ -41,3 +41,35 @@ Setup, six floods, House powers, omens, guild cards, trades, two-sided offers, p
 - In 240 mixed six-player games: easy won 7, normal 106, hard 127.
 
 **Not a port:** the C source was missing, so these were written from the brief's description. See `DECISIONS.md` D3.
+
+## C. Balance simulator
+
+**Works:** `npm run sim` plays thousands of games on worker threads and writes a plain-English report and the raw numbers into `output/`. Any number in the rules can be changed from the command line, and the report then shows version 1.0 beside the change.
+
+| Command | Report |
+|---|---|
+| `npm run sim -- --players 4,5,6,7,8` | `output/balance-1.0.html`: the game as it is played |
+| `npm run sim -- --two-actions` | `output/balance-1.0-two-actions.html`: the blueprint's setup beside its table, with an explanation |
+| `npm run sim -- --preset 1.1-candidate` | `output/balance-1.1-candidate.html`: 7 and 8 players |
+| `npm run sim -- --set raiseCost=4` | `output/balance-1.0-changed.html` |
+| `npm run sim -- --list` | every number that can be changed |
+
+**Prove it:** `npx vitest run tests/unit/sim.test.ts`
+
+**Results** (10,000 games at each size; win rate in percent):
+
+| | Varrun | Ishel | Ombrel | Tiska | Kesh | Maroun | Suvan | Yalde | Mean score |
+|---|---|---|---|---|---|---|---|---|---|
+| 4 players, blueprint | 25.7 | 27.5 | 24.0 | 22.6 | 24.9 | 26.0 | 24.6 | 24.6 | 43.2 |
+| 4 players, these bots | 45.2 | 26.9 | 21.5 | 19.5 | 24.3 | 21.3 | 17.8 | 23.5 | 81.1 |
+| 6 players, blueprint | 16.7 | 17.2 | 15.7 | 14.7 | 17.3 | 17.2 | 17.1 | 17.4 | 48.7 |
+| 6 players, these bots | 30.7 | 14.4 | 11.8 | 10.6 | 17.6 | 15.3 | 14.9 | 18.0 | 72.8 |
+| 8 players, blueprint | 15.0 | 12.8 | 11.4 | 10.4 | 12.7 | 12.7 | 12.6 | 12.3 | 49.4 |
+| 8 players, these bots | 28.3 | 10.3 | 8.4 | 7.2 | 12.3 | 11.6 | 9.7 | 12.3 | 74.3 |
+
+- **The targets are not met.** Mean scores are 50 to 90 percent higher, and Varrun is far above its target at every size.
+- **No rule error was found.** The worked example, a test for every rule, 2,100 random games and a line-by-line reading of a full game all agree with section 5 of the brief.
+- **Varrun's free levee is the cause.** Take away only that and Varrun wins 20.8, 17.5 and 11.8 percent at 4, 6 and 8 players.
+- **Scores follow skill.** With six players the same rules average 21 points for random players, 57 for easy bots and 73 for normal bots.
+- **Varrun is strongest at 7 and 8 players with Short Works**, the usual rule: 47 and 43 percent. With one action a flood, a free levee is worth nearly a second action.
+- **1.1-candidate helps, but not enough.** Varrun falls from 47 to 39 percent at 7 players and from 43 to 34 at 8. Tiska rises by about one point.

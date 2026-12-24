@@ -46,10 +46,12 @@ export {
   courseValue,
   nextDistricts,
   previewDistrict,
+  projectCourse,
   revealFor,
   tierPulls,
   type DistrictPreview,
   type JunctionPull,
+  type ProjectedTier,
 } from './preview.ts';
 export {
   describeBundle,

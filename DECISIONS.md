@@ -42,3 +42,10 @@ Grain for grain alone is a strange trade. "Two grain for your pledge on tier III
 **D12. Tiska's two slides in 1.1-candidate move two different steadings.**
 
 **D13. Flood 1 gives First Voice to the random first player.** From flood 2 it goes to the fewest points.
+
+## Balance
+
+**D14. The simulator does not match the blueprint's table, and nothing was tuned to make it. Review.**
+Results are in `BUILD_STATUS.md` under C, with the explanation in `output/balance-1.0-two-actions.html`. The main finding is that Varrun's free levee is too strong when players use it well. The brief says levees come from no limited supply, so none is applied. If the blueprint gives Varrun a limited number of levees, tell me: that would change this result.
+
+**D15. A default report uses 10,000 games.** At six players that takes about half a minute and gives win rates to within about one point.
