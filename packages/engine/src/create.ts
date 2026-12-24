@@ -90,6 +90,7 @@ export function createGame(setup: GameSetup, seed: string | number): GameState {
     pledges: [],
     nextId: 1,
     slid: [],
+    freeLevees: 0,
     result: null,
     secret: {
       rng,

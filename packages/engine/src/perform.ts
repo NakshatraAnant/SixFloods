@@ -84,8 +84,9 @@ export function perform(s: GameState, action: Action, ev: EventSink): void {
       return;
     case 'freeLevee':
       districtOf(s, action.district).levee = action.seat;
+      s.freeLevees++;
       ev?.push({ type: 'embanked', seat: action.seat, district: action.district, cost: 0, free: true });
-      beginParley(s, ev);
+      beginFreeLevee(s, ev);
       return;
     case 'skip':
       skip(s, action.seat, ev);
@@ -269,6 +270,7 @@ function beginFlood(s: GameState, ev: EventSink): void {
 
   if (s.flood > 1) passFirstVoice(s, ev);
   s.slid = [];
+  s.freeLevees = 0;
   s.phase = 'works';
   s.turnCount = 0;
   s.turn = s.firstVoice;
@@ -387,7 +389,7 @@ function slide(s: GameState, seat: Seat, from: DistrictId, to: DistrictId, ev: E
 
 function beginFreeLevee(s: GameState, ev: EventSink): void {
   const varrun = seatWithPower(s, 'varrun');
-  if (varrun !== null && possibleFreeLevees(s, varrun).length > 0) {
+  if (varrun !== null && s.freeLevees < s.rules.varrunFreeLevees && possibleFreeLevees(s, varrun).length > 0) {
     s.phase = 'freeLevee';
     s.turn = varrun;
     return;

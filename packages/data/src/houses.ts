@@ -1,5 +1,5 @@
 import type { Rules } from './rules.ts';
-import { number, plural } from './words.ts';
+import { capital, number, plural } from './words.ts';
 
 export const HOUSE_IDS = ['varrun', 'ishel', 'ombrel', 'tiska', 'kesh', 'maroun', 'suvan', 'yalde'] as const;
 export type HouseId = (typeof HOUSE_IDS)[number];
@@ -36,9 +36,9 @@ export const HOUSES: Record<HouseId, House> = {
     mark: 'M6,28.4h28M8.8,20h22.4M11.6,11.6h16.8',
     markName: 'three courses of stone',
     power: (r, n) =>
-      `Your levees push with strength ${r.varrunLeveeStrength}. After Works, place one free levee in a district where you have any piece and there is no levee. Score ${byTable(r, n, r.varrunLeveePoints, r.varrunLeveePointsLargeTable)} when your levee takes a flood.`,
+      `Your levees push with strength ${r.varrunLeveeStrength}. After Works, place ${number(r.varrunFreeLevees)} free ${plural(r.varrunFreeLevees, 'levee')} in a district where you have any piece and there is no levee. Score ${byTable(r, n, r.varrunLeveePoints, r.varrunLeveePointsLargeTable)} when your levee takes a flood.`,
     short: (r, n) =>
-      `Levees push ${r.varrunLeveeStrength}. One free levee after Works. Score ${byTable(r, n, r.varrunLeveePoints, r.varrunLeveePointsLargeTable)} when one takes a flood.`,
+      `Levees push ${r.varrunLeveeStrength}. ${capital(number(r.varrunFreeLevees))} free ${plural(r.varrunFreeLevees, 'levee')} after Works. Score ${byTable(r, n, r.varrunLeveePoints, r.varrunLeveePointsLargeTable)} when one takes a flood.`,
   },
   ishel: {
     id: 'ishel',

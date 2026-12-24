@@ -96,6 +96,7 @@ export interface Rules {
   varrunLeveeStrength: number;
   varrunLeveePoints: number;
   varrunLeveePointsLargeTable: number;
+  varrunFreeLevees: number;
   ishelDiscount: number;
   ombrelGrain: number;
   tiskaSlides: number;
@@ -202,6 +203,7 @@ export const RULES_1_0: Rules = {
   varrunLeveeStrength: 3,
   varrunLeveePoints: 2,
   varrunLeveePointsLargeTable: 2,
+  varrunFreeLevees: 1,
   ishelDiscount: 1,
   ombrelGrain: 1,
   tiskaSlides: 1,

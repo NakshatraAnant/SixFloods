@@ -190,6 +190,8 @@ export interface PublicState {
   nextId: number;
   /** Districts holding a steading Tiska has already slid this flood. */
   slid: DistrictId[];
+  /** Free levees Varrun has placed this flood. */
+  freeLevees: number;
   result: GameResult | null;
 }
 
