@@ -129,6 +129,18 @@ Whoever buys Spring Tide needs a strength 4 card with a Current back. The kit ad
 
 **D52. Opening a rule pauses the show.** The game waits while someone reads. In an online game only their own screen waits, not the shared clock.
 
+## The public site
+
+**D53. On the front page the visitor only pushes the river.** Between floods the computer builds for everyone, the visitor included. It is a real First Flood game under the real rules, but pushing is the part nobody has to read about first.
+
+**D54. Deleting details needs only the email address. Review.** Asking for proof would mean sending an email, which you ruled out. So anyone who knows an address could delete its sign-up, though nobody can read it that way. The answer is the same whether or not the address was known, so the page cannot be used to find out who signed up.
+
+**D55. Two sign-ups with one address are both kept.** The second may be a correction, and the page cannot say "you are already on the list" without telling a stranger the same. Deleting takes both.
+
+**D56. Group size is a choice from 1 to 3, 4, 5, 6, 7, and 8 or more.** The game needs four, so the smallest choice tells you who still has to find players. Nothing is chosen in advance.
+
+**D57. The exact words someone agreed to are kept with their details,** so it stays clear what they said yes to, even if you change the words later.
+
 ## How it is built
 
 **D25. This folder is the repository.** The brief shows a folder called `six-floods`. The folder you gave me plays that part, so there is one folder fewer to open.

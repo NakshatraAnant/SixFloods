@@ -12,6 +12,7 @@ The founder is not a programmer. Write everything they read in plain English.
 | `packages/bots` | Computer players. They only ever receive a `PlayerView`. |
 | `packages/ui` | Board, cards, pieces and theme, shared by the web app and the print kit. |
 | `packages/online` | What browsers and the server say to each other in online rooms. |
+| `packages/records` | What is written down about people and tests: sign-ups, playtests, results, gates, finance. |
 | `apps/web` | Game, tutorial, rulebook, public site, founder studio. |
 | `apps/server` | Online rooms, sign-ups, playtest storage. One Node process, one port. |
 | `tools/sim`, `tools/print`, `tools/verify` | Balance report, PDFs, the full check. |

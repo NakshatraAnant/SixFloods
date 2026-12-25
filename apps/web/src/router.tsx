@@ -22,9 +22,15 @@ export function navigate(to: string, options: { replace?: boolean } = {}): void 
   if (options.replace) window.history.replaceState(null, '', to);
   else window.history.pushState(null, '', to);
   tell();
-  const id = to.split('#')[1];
-  if (id) requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView());
+  if (to.includes('#')) requestAnimationFrame(goToPart);
   else window.scrollTo(0, 0);
+}
+
+/** Goes to the part of the page that the address names, if it names one. The keyboard carries on from there. */
+export function goToPart(): void {
+  const part = document.getElementById(window.location.hash.slice(1));
+  part?.scrollIntoView();
+  part?.focus({ preventScroll: true });
 }
 
 /** A link inside the site: no page reload, but still a real link that can be opened in a new tab. */

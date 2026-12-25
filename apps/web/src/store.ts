@@ -24,3 +24,12 @@ export function forget(key: string): void {
     // Nothing was saved, so there is nothing to forget.
   }
 }
+
+/** Everything this site has saved in the browser. */
+export function forgetEverything(): void {
+  try {
+    localStorage.clear();
+  } catch {
+    // Nothing can be saved here, so there is nothing to forget.
+  }
+}

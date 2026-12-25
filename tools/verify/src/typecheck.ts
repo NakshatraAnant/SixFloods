@@ -7,6 +7,7 @@ const PROJECTS = [
   'packages/bots',
   'packages/ui',
   'packages/online',
+  'packages/records',
   'apps/web',
   'apps/server',
   'tools',

@@ -3,6 +3,7 @@ export * from './board.ts';
 export * from './cards.ts';
 export * from './example.ts';
 export * from './houses.ts';
+export * from './kit.ts';
 export * from './parts.ts';
 export * from './playtest.ts';
 export * from './product.ts';

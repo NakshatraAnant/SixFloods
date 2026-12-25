@@ -1,5 +1,5 @@
 /* The public pages around the game. */
-/* The name and the links stay on one line each. On a narrow phone the links go below. */
+/* The name and the links share one line, down to the narrowest phone. */
 .site-header {
   display: flex;
   flex-wrap: wrap;
@@ -32,4 +32,507 @@
 .wordmark {
   font-family: var(--title);
   font-size: 1.3rem;
+}
+@media (max-width: 380px) {
+  .site-header {
+    gap: 0 0.5rem;
+    padding-inline: 0.8rem;
+  }
+  .site-header nav {
+    gap: 0.65rem;
+    font-size: 0.95rem;
+  }
+  .wordmark {
+    font-size: 1.1rem;
+  }
+}
+
+/* On a short page the footer still ends at the bottom of the screen. */
+#root:has(> .site-footer) {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 100dvh;
+}
+
+.site-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.4rem 2rem;
+  padding: 1.4rem max(1rem, calc((100vw - 74rem) / 2)) 2rem;
+  background: var(--deep);
+  color: var(--on-deep);
+}
+.site-footer nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.4rem;
+}
+.site-footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  color: var(--on-deep);
+}
+.site-footer p {
+  align-self: center;
+}
+.site-footer a:focus-visible {
+  outline-color: #fff;
+}
+
+/* ------------------------------------------------------------ Pushing the river, on the first screen */
+
+.demo {
+  background: var(--sheet);
+}
+.demo-head {
+  display: grid;
+  gap: 0.35rem 2rem;
+  padding: 0.8rem 1rem 0.5rem;
+}
+.demo-head h1 {
+  font-size: 1.9rem;
+}
+.demo-lead {
+  max-width: 46rem;
+  text-wrap: balance;
+}
+.demo-title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.demo-players {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.9rem;
+}
+.demo-players li {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+.demo-players .you {
+  font-weight: 600;
+}
+.demo .stage {
+  order: 0;
+  height: 27rem;
+}
+.levers {
+  display: grid;
+  gap: 0.35rem;
+  padding: 0.6rem 1rem 0.8rem;
+}
+.lever {
+  display: grid;
+  grid-template-columns: 1.25rem 1fr 4.2rem 1fr;
+  align-items: center;
+  gap: 0.5rem;
+}
+.lever svg {
+  width: 100%;
+  height: auto;
+}
+.lever .seat-chip svg {
+  width: auto;
+}
+.lever.next .slot-empty {
+  border: 2px solid var(--ink);
+  background: var(--gold);
+  color: var(--ink);
+}
+.lever .slot-empty {
+  color: var(--soft-ink);
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+.demo .push {
+  min-height: 3rem;
+}
+.demo .pull:empty {
+  display: none;
+}
+.demo .push:not(.on, .won)::before {
+  background: #e3dac4;
+}
+.demo button.push:not(.on):hover::before {
+  background: #d9ceb2;
+}
+/* After the push: a readout where the buttons were. */
+.demo .push.shown {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.demo .push.shown.east {
+  flex-direction: row-reverse;
+}
+.demo .push.won {
+  color: #fff;
+}
+.demo .push.won::before {
+  background: var(--river);
+}
+.demo .push.lost {
+  color: var(--soft-ink);
+}
+.lever-total {
+  font-size: 1.55rem;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.lever-parts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.1rem 0.5rem;
+  font-size: 0.9rem;
+  line-height: 1.25;
+}
+.east .lever-parts {
+  justify-content: flex-end;
+}
+.lever-parts > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  white-space: nowrap;
+}
+.demo-foot {
+  position: sticky;
+  bottom: -1px;
+  z-index: 2;
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.6rem 1rem 0.8rem;
+  background: var(--paper);
+  border-top: 2px solid var(--ink);
+}
+.demo-foot p {
+  min-height: 2.8em;
+  max-width: 62rem;
+}
+.demo-foot .button {
+  flex: 1 0 auto;
+}
+
+/* ------------------------------------------------------------ The rest of the page */
+
+.home h2 {
+  font-size: 1.75rem;
+}
+/* As wide as the parts below it. */
+.idea {
+  padding: 3rem max(1rem, calc((100vw - 74rem) / 2));
+  background: var(--deep);
+  color: var(--on-deep);
+}
+.idea p {
+  max-width: 36ch;
+  font-family: var(--title);
+  font-size: clamp(1.45rem, 1rem + 1.9vw, 2.3rem);
+  line-height: 1.3;
+}
+.page-part {
+  max-width: 76rem;
+  margin-inline: auto;
+  padding: 2.6rem 1rem 1rem;
+}
+.moments {
+  display: grid;
+  gap: 2rem;
+  margin-top: 1.2rem;
+  counter-reset: moment;
+}
+.moments li {
+  display: grid;
+  align-content: start;
+  gap: 0.35rem;
+  counter-increment: moment;
+}
+.moments h3::before {
+  content: counter(moment) ". ";
+}
+.moments h3 {
+  margin-top: 0.4rem;
+  font-size: 1.35rem;
+}
+.moments p,
+.ways p,
+.host-words,
+.plain-page p {
+  font-family: var(--reading);
+  font-size: 1.06rem;
+  line-height: 1.5;
+}
+.moment-picture {
+  position: relative;
+  border: 1.5px solid var(--ink);
+}
+.moment-picture > svg {
+  width: 100%;
+  height: auto;
+}
+/* The house the river takes. */
+.moment-picture .ghost {
+  opacity: 0.35;
+}
+/* The rivals' cards on one side of the river, the reader's own on the other. */
+.moment-cards {
+  position: absolute;
+  inset: 5% 3% auto;
+  display: flex;
+  justify-content: space-between;
+}
+.moment-cards > span {
+  width: 25%;
+}
+.moment-cards svg + svg {
+  margin: -36% 0 0 18%;
+}
+.after-moments {
+  margin-top: 1.4rem;
+  font-family: var(--reading);
+  font-size: 1.06rem;
+  max-width: 60ch;
+}
+.ways {
+  display: grid;
+  gap: 2.6rem;
+  padding-block: 2.6rem 3.2rem;
+}
+.ways-list {
+  margin-top: 0.8rem;
+}
+.ways-list li {
+  padding: 0.8rem 0 0.9rem;
+  border-top: 1.5px solid var(--ink);
+}
+.ways-list li:last-child {
+  border-bottom: 1.5px solid var(--ink);
+}
+.ways-list a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.2rem;
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+.print-it {
+  display: grid;
+  align-content: start;
+  gap: 0.9rem;
+}
+.print-it .note {
+  font-family: var(--rules);
+  font-size: 0.95rem;
+}
+.kit summary {
+  min-height: 2.75rem;
+  padding: 0.6rem 0;
+  color: var(--river-text);
+  font-weight: 600;
+  cursor: pointer;
+}
+.kit li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 0 1rem;
+  padding: 0.35rem 0 0.6rem;
+  border-top: 1px solid var(--line);
+}
+.kit li a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.2rem;
+  font-weight: 600;
+}
+.kit li p {
+  grid-column: 1 / -1;
+}
+.kit .button {
+  margin-top: 0.8rem;
+}
+.host {
+  outline: none;
+  display: grid;
+  gap: 1.8rem;
+  padding: 2.8rem max(1rem, calc((100vw - 74rem) / 2)) 3rem;
+  background: var(--deep);
+  color: var(--on-deep);
+}
+.host-words {
+  display: grid;
+  align-content: start;
+  gap: 0.9rem;
+  max-width: 38rem;
+}
+.host-words ol {
+  display: grid;
+  gap: 0.35rem;
+  padding-left: 1.3rem;
+  list-style: decimal;
+}
+.host-form {
+  display: grid;
+  align-content: start;
+  gap: 1.1rem;
+  padding: 1.2rem 1rem 1.3rem;
+  background: var(--sheet);
+  color: var(--ink);
+  border-radius: var(--radius);
+}
+.host-form.thanks {
+  align-content: start;
+  outline: none;
+}
+.thanks p:not(.why) {
+  font-family: var(--reading);
+  font-size: 1.06rem;
+  line-height: 1.5;
+}
+.host-form h3 {
+  font-size: 1.5rem;
+}
+.question,
+.question-pair {
+  display: grid;
+  align-content: start;
+  gap: 0.3rem;
+}
+.question-pair {
+  gap: 1.1rem;
+}
+.question .field-name {
+  margin-bottom: 0;
+}
+.question textarea {
+  resize: vertical;
+}
+[aria-invalid="true"]:not([type="radio"], [type="checkbox"]) {
+  border-color: var(--clay-text);
+  border-width: 2px;
+}
+.plain-page {
+  display: grid;
+  align-content: start;
+  gap: 2.2rem;
+  width: 100%;
+  max-width: 42rem;
+  margin-inline: auto;
+  padding: 2rem 1rem 3rem;
+}
+.plain-page section,
+.plain-page form {
+  display: grid;
+  justify-items: start;
+  gap: 0.8rem;
+}
+.plain-page form {
+  width: 100%;
+}
+.plain-page .question {
+  width: 100%;
+  max-width: 26rem;
+}
+
+@media (min-width: 640px) {
+  .demo .stage {
+    height: 32rem;
+  }
+  .levers {
+    max-width: 40rem;
+    margin-inline: auto;
+  }
+  .demo-foot {
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 1.5rem;
+    padding-inline: 1.5rem;
+  }
+  .moments li {
+    grid-template: auto 1fr / 21rem 1fr;
+    column-gap: 1.6rem;
+  }
+  .moment-picture {
+    grid-row: 1 / 3;
+  }
+  .host-form {
+    padding: 1.6rem 1.6rem 1.7rem;
+  }
+  .question-pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.1rem;
+  }
+}
+
+/* Beside the board, every lever sits level with the tier it pushes. */
+@media (min-width: 1000px) {
+  .demo {
+    --height: clamp(29rem, calc(100dvh - 15.2rem), 38.75rem);
+    /* The distance between two tiers, as the board itself works it out. */
+    --tier-step: calc((var(--height) - 110px) / 5.02);
+  }
+  .demo-head {
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    padding: 0.9rem 1.5rem 0.7rem;
+    border-bottom: 1.5px solid var(--ink);
+  }
+  .demo-head h1 {
+    font-size: 2.3rem;
+  }
+  .demo-title {
+    gap: 1.4rem;
+  }
+  .demo-table {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 25rem;
+  }
+  .demo .stage {
+    height: var(--height);
+  }
+  .levers {
+    grid-auto-rows: var(--tier-step);
+    align-content: start;
+    gap: 0;
+    width: 100%;
+    max-width: none;
+    padding: calc(64px + 0.08 * var(--tier-step)) 1.5rem 0 0.8rem;
+    border-left: 1.5px solid var(--ink);
+  }
+  .demo .push {
+    min-height: 3.3rem;
+  }
+  .demo-foot {
+    position: static;
+    min-height: 4.6rem;
+  }
+  .demo-foot p {
+    min-height: 0;
+  }
+  .idea {
+    padding-block: 4.2rem;
+  }
+  .moments {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.8rem;
+  }
+  .moments li {
+    display: block;
+  }
+  .ways {
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+  }
+  .host {
+    grid-template-columns: 1fr minmax(0, 32rem);
+    gap: 4rem;
+    padding-block: 4rem 4.5rem;
+  }
 }

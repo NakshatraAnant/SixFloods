@@ -2,8 +2,9 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { printAddresses } from './addresses.ts';
 import { sendFile } from './files.ts';
-import { WEB_BUILD } from './paths.ts';
+import { STORAGE, WEB_BUILD } from './paths.ts';
 import { chosenPort, createGameServer, listen, type Pages } from './server.ts';
+import { openStore } from './store.ts';
 
 /** Production: serves the finished build. */
 if (!existsSync(join(WEB_BUILD, 'index.html'))) {
@@ -34,4 +35,4 @@ const pages: Pages = (request, response) => {
   sendFile(WEB_BUILD, 'index.html', request, response, SAFE_PAGE);
 };
 
-printAddresses(await listen(createGameServer(pages), chosenPort()));
+printAddresses(await listen(createGameServer(pages, await openStore(STORAGE)), chosenPort()));

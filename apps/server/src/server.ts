@@ -1,40 +1,39 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
-import { handleApi } from './api.ts';
-import { sendFile } from './files.ts';
-import { PRINT_KIT } from './paths.ts';
+import { createApi } from './api.ts';
+import { sendKit } from './kit.ts';
 import { Rooms } from './rooms/rooms.ts';
 import { attachRooms } from './rooms/sockets.ts';
+import type { Store } from './store.ts';
 
 /** Shows the pages: the finished build in production, or Vite while developing. */
 export type Pages = (request: IncomingMessage, response: ServerResponse) => void;
 
 /** One server on one port: pages, the print kit, the interface for sign-ups and playtests, and online rooms. */
-export function createGameServer(pages: Pages): Server {
+export function createGameServer(pages: Pages, store: Store): Server {
+  const api = createApi(store);
   const server = createServer((request, response) => {
-    void answer(request, response, pages).catch((error: unknown) => {
+    void answer(request, response, pages, api).catch((error: unknown) => {
       console.error(error);
       if (!response.headersSent) response.writeHead(500, { 'content-type': 'text/plain; charset=utf-8' });
       response.end('Something went wrong on the server.');
     });
   });
   attachRooms(server, new Rooms());
+  server.on('close', () => store.close());
   return server;
 }
 
-async function answer(request: IncomingMessage, response: ServerResponse, pages: Pages): Promise<void> {
+async function answer(request: IncomingMessage, response: ServerResponse, pages: Pages, api: ReturnType<typeof createApi>): Promise<void> {
   response.setHeader('x-content-type-options', 'nosniff');
   response.setHeader('referrer-policy', 'same-origin');
   response.setHeader('x-frame-options', 'DENY');
   const { pathname } = new URL(request.url ?? '/', 'http://localhost');
   if (pathname.startsWith('/api/')) {
-    await handleApi(pathname, request, response);
+    await api(pathname, request, response);
     return;
   }
   if (pathname.startsWith('/kit/')) {
-    if (!sendFile(PRINT_KIT, pathname.slice('/kit/'.length), request, response, { 'cache-control': 'no-cache' })) {
-      response.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' });
-      response.end('That file has not been made yet. Run: npm run print');
-    }
+    sendKit(pathname.slice('/kit/'.length), request, response);
     return;
   }
   pages(request, response);

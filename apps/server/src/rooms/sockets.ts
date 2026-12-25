@@ -3,7 +3,7 @@ import type { ClientMessage, ServerMessage } from '@game/online';
 import { type WebSocket, WebSocketServer } from 'ws';
 import { networkAddresses } from '../addresses.ts';
 import { Allowance, Allowances } from '../allowance.ts';
-import { visitorOf } from '../visitor.ts';
+import { sameSite, visitorOf } from '../visitor.ts';
 import { readMessage } from './checks.ts';
 import type { Line, Room } from './room.ts';
 import type { Rooms } from './rooms.ts';
@@ -153,17 +153,6 @@ export function attachRooms(server: Server, rooms: Rooms): void {
       clearInterval(heartbeat);
       place?.room.dropped(place.person, line);
     });
-  }
-}
-
-/** Only this site's own pages may open a connection. Programs that are not browsers send no origin. */
-function sameSite(request: IncomingMessage): boolean {
-  const { origin, host } = request.headers;
-  if (!origin) return true;
-  try {
-    return new URL(origin).host === host;
-  } catch {
-    return false;
   }
 }
 

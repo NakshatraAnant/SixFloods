@@ -11,8 +11,8 @@ To resume after an interruption: read `CLAUDE.md`, then this file, then carry on
 | E | Print-and-play kit | **Done** |
 | F | Online rooms | **Done** |
 | G | Tutorial and rulebook | **Done** |
-| H | Public site | Next |
-| I | Founder studio | |
+| H | Public site | **Done** |
+| I | Founder studio | Next |
 | | Finish: clean install, full verify, play-through, README | |
 
 ## Known gaps
@@ -152,3 +152,21 @@ The host sets the number of players, computer players in empty seats, First Floo
 **How it fits together:** the script of the lessons is `apps/web/src/learn/lessons.ts` (words, moves, what the rivals do). `lessonGame.ts` runs it, `LessonScreen.tsx` draws it with the same panels as a game. A word that opens a rule is `<Term rule="section-id">`; a test checks that every id exists.
 
 **Not done:** nobody has been watched taking the lessons yet, so "about 8 minutes" is an estimate.
+
+## H. Public site
+
+**Works:** `npm run dev`, then open the address it prints.
+
+- The first screen is a small game on the real board with the real rules engine and three computer rivals. The visitor pushes the river for four floods, by tapping the golden land or with the west and east buttons. The computer does the building for everyone.
+- Below it: the idea in one sentence, a flood in three steps, three ways to play now, the print kit (each file, or all in one zip), and the form for hosting a test.
+- A sign-up is checked by the server, saved in SQLite, and answered with an honest thank-you: no email is sent. `/delete-my-data` deletes everything kept under an address, and can clear this browser too.
+- The page says that the game is in development and looking for testers. It names no player numbers, prices or dates, and calls simulated games simulated.
+
+**Prove it:** `npx vitest run tests/unit/demo.test.ts tests/unit/signups.test.ts tests/unit/storage.test.ts` and `npx playwright test home`
+
+**How it fits together**
+
+- `apps/web/src/site`: `demoGame.ts` is a `GameSession` like every other game; `PushDemo.tsx` draws it. `HostForm.tsx` shows what the server says about each answer.
+- `packages/data/src/kit.ts` lists the files of the print kit, for the site and for `npm run print`. Only files that exist are offered.
+- `apps/server/src`: `store.ts` keeps everything in `storage/studio.db` (never committed), `hosts.ts` checks and deletes sign-ups, `api.ts` is the list of addresses under `/api`.
+- `packages/records`: the shape of what is kept, shared by the pages and the server.
