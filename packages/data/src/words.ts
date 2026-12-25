@@ -9,9 +9,9 @@ export function plural(count: number, word: string, many = `${word}s`): string {
   return count === 1 ? word : many;
 }
 
-/** "1 card", "3 cards". */
+/** "1 card", "3 cards", "10,000 games". */
 export function count(value: number, word: string, many?: string): string {
-  return `${value} ${plural(value, word, many)}`;
+  return `${value.toLocaleString('en-IN')} ${plural(value, word, many)}`;
 }
 
 /** "Asha", "Asha and Ben", "Asha, Ben and Mira". */

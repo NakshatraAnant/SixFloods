@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { type Bot, chooseStyles, createBot, type Difficulty } from '@game/bots';
 import {
   type Action,
@@ -15,6 +16,7 @@ import {
   waitingFor,
 } from '@game/engine';
 import type { Step } from '@game/online';
+import { type Playtest, recordOf, type ScreenFacts } from '@game/records';
 
 interface Played {
   number: number;
@@ -29,6 +31,8 @@ interface Played {
  * and nothing leaves it except through `viewFor` and `viewEvents`.
  */
 export class Table {
+  /** The name of this game's record. It is not the seed, which could be used to work out the cards. */
+  readonly id = randomUUID();
   private state: GameState;
   private readonly bots: Bot[];
   private readonly history: { flood: number; events: GameEvent[] }[] = [];
@@ -39,11 +43,11 @@ export class Table {
 
   constructor(
     setup: GameSetup,
-    seed: string,
     difficulty: Difficulty,
     /** Whether the computer plays a seat at this moment. */
     private readonly isBot: (seat: Seat) => boolean,
   ) {
+    const seed = randomUUID();
     this.state = createGame(setup, seed);
     // Every seat has one, ready to step in for a player who drops out.
     this.bots = chooseStyles(setup.players.length, difficulty, seed).map((style, seat) =>
@@ -57,6 +61,10 @@ export class Table {
 
   get flood(): number {
     return this.state.flood;
+  }
+
+  get seats(): Seat[] {
+    return this.state.players.map((_, seat) => seat);
   }
 
   /** Counts decisions, so that a clock can tell one turn from the next. */
@@ -78,6 +86,11 @@ export class Table {
       const seen = viewEvents(events, seat);
       return seen.length > 0 ? [{ flood, events: seen }] : [];
     });
+  }
+
+  /** What is written down about the finished game: what anyone at the table could see, without names. */
+  record(facts: ScreenFacts): Playtest {
+    return recordOf(viewFor(this.state, null), facts);
   }
 
   /** Does what a player asked, or says why it cannot be done. */

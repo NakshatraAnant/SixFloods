@@ -137,6 +137,9 @@
   min-height: 3.3rem;
   font-size: 1.15rem;
 }
+.lobby-game > .note {
+  margin-bottom: 0.9rem;
+}
 .lobby-talk .note {
   margin-bottom: 0.6rem;
 }

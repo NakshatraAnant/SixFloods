@@ -16,6 +16,8 @@ export interface Extras {
   menu?: ReactNode;
   /** Instead of "Play again" under the final scores. */
   ending?: ReactNode;
+  /** Under the final scores: what players thought, and what has been kept about the game. */
+  afterwards?: ReactNode;
   /** What leaving the game means. */
   leaving?: string;
   /** Seats whose player has lost the connection. */

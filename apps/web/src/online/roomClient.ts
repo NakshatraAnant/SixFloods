@@ -11,6 +11,7 @@ import {
   type ServerMessage,
   tidyText,
 } from '@game/online';
+import type { Answers } from '@game/records';
 import { useSyncExternalStore } from 'react';
 import { Connection, type LinkState } from './connection.ts';
 import { OnlineGame } from './onlineGame.ts';
@@ -69,6 +70,8 @@ export class RoomClient {
   private readonly listeners = new Set<() => void>();
   private readonly connection: Connection;
   private notices = 0;
+  /** This player's answers about the last game have been sent. */
+  answered = false;
   /** This player has asked for another game, so the final scores may make way for the lobby. */
   private moveOn = false;
   /** The room as the server last described it. */
@@ -123,6 +126,14 @@ export class RoomClient {
   };
 
   dismiss = (): void => this.change({ notice: null });
+
+  /** Sends what this player thought of the game that has just ended. */
+  answer = (answers: Answers): boolean => {
+    if (!this.send({ type: 'answers', answers })) return false;
+    this.answered = true;
+    this.change({});
+    return true;
+  };
 
   choose = (chosen: Chosen): void => {
     this.chosen = { ...this.chosen, ...chosen };
@@ -235,12 +246,14 @@ export class RoomClient {
     const seat = room?.members.find((member) => member.id === you)?.seat;
     if (!room || seat === null || seat === undefined) return;
     this.shown.game?.close();
+    if (message.step === 0) this.answered = false;
     const game = new OnlineGame(
       message,
       seat,
       botSeats(room, message.view.players.length),
       (action) => this.connection.send({ type: 'act', action }),
       (step) => this.connection.send({ type: 'seen', step }),
+      (report) => this.connection.send({ type: 'report', report }),
     );
     this.change({ game });
   }

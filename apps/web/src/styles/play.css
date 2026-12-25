@@ -1124,6 +1124,28 @@ button.guild-card:hover {
   text-align: center;
   padding-inline: 0.1rem;
 }
+.opinion {
+  display: grid;
+  gap: 0.7rem;
+  padding-top: 1rem;
+  border-top: 1.5px solid var(--ink);
+}
+.opinion > .button {
+  justify-self: start;
+}
+.opinion form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  gap: 1rem;
+}
+.opinion :is(.question, .marks) {
+  width: 100%;
+  max-width: 34rem;
+}
+.opinion .note {
+  max-width: 44rem;
+}
 .final-prophecies {
   display: grid;
   gap: 0.8rem;

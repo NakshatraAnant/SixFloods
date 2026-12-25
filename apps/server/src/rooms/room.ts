@@ -1,4 +1,4 @@
-import { randomBytes, randomUUID } from 'node:crypto';
+import { randomBytes } from 'node:crypto';
 import { spareNames } from '@game/bots';
 import { count, HOUSES, type HouseId, PRESETS, RULES } from '@game/data';
 import type { Seat, SeatAction } from '@game/engine';
@@ -14,7 +14,11 @@ import {
   type ServerMessage,
   tidyText,
 } from '@game/online';
+import { type Answers, type Playtest, type ScreenReport, withAnswers, withReports } from '@game/records';
 import { Table } from './table.ts';
+
+/** Writes down a finished game, or a newer edition of its record. */
+export type Keep = (playtest: Playtest, first: boolean) => void;
 
 /** The way to one browser. */
 export interface Line {
@@ -33,6 +37,14 @@ interface Person {
   /** The last step sent to them, and the last their screen has shown. */
   sent: number;
   seen: number;
+}
+
+/** A finished game as it was written down, and what its players have added since. */
+interface Finished {
+  record: Playtest;
+  seats: Map<number, Seat>;
+  reports: Map<number, ScreenReport>;
+  answers: Map<number, Answers>;
 }
 
 interface Timing extends Pick<RoomClock, 'kind' | 'seats'> {
@@ -74,12 +86,17 @@ export class Room {
   private chats: ChatMessage[] = [];
   private table: Table | null = null;
   private timing: Timing | null = null;
+  /** When the game began. */
+  private begun = 0;
+  /** The last game that came to an end here. Its players may still be reading the final scores. */
+  private finished: Finished | null = null;
   private readonly timers = new Map<string, NodeJS.Timeout>();
 
   constructor(
     readonly code: string,
     /** Called when nobody is left who could come back. */
     private readonly onEmpty: () => void,
+    private readonly keep: Keep = () => {},
   ) {}
 
   // ------------------------------------------------------------ Coming and going
@@ -250,10 +267,10 @@ export class Room {
         ...(shortWorks === null ? {} : { shortWorks }),
         rules: PRESETS[large ? preset : '1.0'].rules,
       },
-      randomUUID(),
       difficulty,
       (seat) => this.isBot(seat),
     );
+    this.begun = Date.now();
     this.tellRoom();
     for (const person of this.people) {
       person.line?.send({ type: 'game', step: 0, view: this.table.viewFor(person.seat!), history: [] });
@@ -308,7 +325,52 @@ export class Room {
     });
     if (table.phase === 'finished' && this.timing) this.setTiming(null);
     else this.checkClock();
-    if (table.phase === 'finished') this.tellRoom();
+    if (table.phase === 'finished') {
+      this.writeDown(table);
+      this.tellRoom();
+    }
+  }
+
+  // ------------------------------------------------------------ The record of the game
+
+  /** Once for each game, the moment it ends. */
+  private writeDown(table: Table): void {
+    if (this.finished && this.finished.record.id === table.id) return;
+    const seats = this.people.flatMap(({ id, seat }): [number, Seat][] => (seat === null ? [] : [[id, seat]]));
+    const record = table.record({
+      id: table.id,
+      ended: new Date(),
+      place: 'online',
+      // Someone who was away at the end, so that the computer finished the game for them, counts as the computer.
+      bots: table.seats.filter((seat) => this.isBot(seat)),
+      level: this.settings.difficulty,
+      times: [],
+      seconds: (Date.now() - this.begun) / 1000,
+      lookedUp: [],
+    });
+    this.finished = { record, seats: new Map(seats), reports: new Map(), answers: new Map() };
+    if (record.players.every((player) => player.bot)) return;
+    this.keep(record, true);
+  }
+
+  /** Adds how long someone's screen spent on each part of the game that has just ended. */
+  report(id: number, report: ScreenReport): void {
+    if (!this.finished?.seats.has(id)) return;
+    this.finished.reports.set(id, report);
+    this.keepAgain(this.finished);
+  }
+
+  /** Adds what a player says about the game that has just ended. */
+  answer(id: number, answers: Answers): void {
+    if (!this.finished?.seats.has(id)) return;
+    this.finished.answers.set(id, answers);
+    this.keepAgain(this.finished);
+  }
+
+  private keepAgain({ record, seats, reports, answers }: Finished): void {
+    let newer = withReports(record, [...reports.values()]);
+    for (const [id, said] of answers) newer = withAnswers(newer, seats.get(id)!, said);
+    this.keep(newer, false);
   }
 
   // ------------------------------------------------------------ Clocks

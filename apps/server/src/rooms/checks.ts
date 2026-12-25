@@ -3,6 +3,7 @@ import { DISTRICT_COUNT, GUILD, type GuildId, HOUSES, type HouseId, PRESETS, typ
 import type { SeatAction } from '@game/engine';
 import { CHAT_LENGTH, type ClientMessage, PARLEY_TIMES, TURN_TIMES } from '@game/online';
 import { z } from 'zod';
+import { answers, report } from '../playtests.ts';
 
 /** Every message from a browser is checked here before anything else sees it. */
 
@@ -85,6 +86,8 @@ const message = z.discriminatedUnion('type', [
   z.strictObject({ type: z.literal('act'), action }),
   z.strictObject({ type: z.literal('seen'), step: id }),
   z.strictObject({ type: z.literal('chat'), to: id.nullable(), text: z.string().max(CHAT_LENGTH * 2) }),
+  z.strictObject({ type: z.literal('report'), report }),
+  z.strictObject({ type: z.literal('answers'), answers }),
 ]) satisfies z.ZodType<ClientMessage>;
 
 /** Reads one message, or returns null if it is not exactly what it should be. */

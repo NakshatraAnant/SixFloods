@@ -19,6 +19,10 @@ export class Allowance {
     return true;
   }
 
+  get spent(): boolean {
+    return this.left + ((Date.now() - this.last) / 1000) * this.perSecond < 1;
+  }
+
   /** Full again, so it can be forgotten. */
   get rested(): boolean {
     return this.left + ((Date.now() - this.last) / 1000) * this.perSecond >= this.most;
@@ -33,6 +37,11 @@ export class Allowances {
     private readonly most: number,
     private readonly perSecond: number,
   ) {}
+
+  /** True if nothing is left just now. */
+  spent(who: string): boolean {
+    return this.each.get(who)?.spent ?? false;
+  }
 
   take(who: string): boolean {
     let allowance = this.each.get(who);

@@ -1,5 +1,5 @@
 import { existsSync } from 'node:fs';
-import { report, run } from './run.ts';
+import { report, runAll } from './run.ts';
 
 const PROJECTS = [
   'packages/data',
@@ -14,8 +14,14 @@ const PROJECTS = [
   'tests',
 ];
 
-const outcomes = await Promise.all(
-  PROJECTS.filter((project) => existsSync(`${project}/tsconfig.json`)).map((project) => run(project, `npx tsc -p ${project}`)),
+const AT_ONCE = 3;
+
+const outcomes = await runAll(
+  PROJECTS.filter((project) => existsSync(`${project}/tsconfig.json`)).map((project) => ({
+    name: project,
+    command: `npx tsc -p ${project}`,
+  })),
+  AT_ONCE,
 );
 for (const outcome of outcomes) report(outcome);
 process.exitCode = outcomes.every((outcome) => outcome.ok) ? 0 : 1;

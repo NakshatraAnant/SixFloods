@@ -1,27 +1,8 @@
 import { randomUUID } from 'node:crypto';
-import { tidyText } from '@game/online';
 import { CONSENT_WORDS, GROUP_SIZES, HOST_LENGTHS, type HostProblems, type HostSignUp, type StoredHost } from '@game/records';
 import { z } from 'zod';
 import type { Store } from './store.ts';
-
-/** One line of text that must say something. */
-const line = (longest: number, missing: string) =>
-  z
-    .string(missing)
-    .transform((text) => tidyText(text, longest))
-    .pipe(z.string().min(1, missing));
-
-/** Several lines, with the invisible characters of each taken out. */
-const paragraphs = (longest: number) =>
-  z.string().transform((text) =>
-    text
-      .slice(0, longest * 2)
-      .split(/\r?\n/)
-      .map((each) => tidyText(each, longest))
-      .join('\n')
-      .trim()
-      .slice(0, longest),
-  );
+import { line, paragraphs } from './texts.ts';
 
 const EMAIL_NEEDED = 'Write an email address, like name@example.com.';
 const form = z.strictObject({

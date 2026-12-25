@@ -1,0 +1,1016 @@
+/* The founder's field book: ink on paper, divided by rules. Only the gauges of Gate 1 are drawn large. */
+#root:has(> .studio) {
+  display: grid;
+  min-height: 100dvh;
+}
+.studio {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto 1fr auto;
+  align-content: start;
+}
+.studio-head {
+  padding: 0.7rem max(1rem, calc((100vw - 74rem) / 2)) 0;
+  background: var(--deep);
+  color: var(--on-deep);
+}
+.studio-head p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.7rem;
+}
+.studio-head a {
+  color: var(--on-deep);
+  text-decoration: none;
+}
+.studio-head a:focus-visible {
+  outline-color: #fff;
+}
+.studio-head nav {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin-inline: -0.6rem;
+}
+.studio-head nav a {
+  display: grid;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 0.6rem;
+  border-bottom: 4px solid transparent;
+}
+.studio-head nav a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+.studio-head nav a[aria-current] {
+  border-color: var(--pale-river);
+  font-weight: 600;
+}
+.studio-head nav a[aria-current]:hover {
+  text-decoration: none;
+}
+.demo-band {
+  grid-row: 2;
+  padding: 0.6rem max(1rem, calc((100vw - 74rem) / 2));
+  border-bottom: 1.5px solid var(--ink);
+  background: repeating-linear-gradient(135deg, var(--silt-2) 0 14px, var(--silt-1) 14px 28px);
+}
+.studio main {
+  grid-row: 3;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 1.3rem;
+  width: 100%;
+  max-width: 76rem;
+  margin-inline: auto;
+  padding: 1.4rem 1rem 3rem;
+}
+.studio-foot {
+  grid-row: 4;
+  padding: 0.6rem max(1rem, calc((100vw - 74rem) / 2)) 1rem;
+  border-top: 1.5px solid var(--ink);
+}
+.studio main > p,
+.studio main section > p {
+  max-width: 68ch;
+}
+/* A quiet button has room around its words. It moves out by as much, to line up with the text above it. */
+.studio-foot .button,
+.studio .button-row > .button.quiet:first-child {
+  margin-left: -0.7rem;
+}
+.show-all {
+  margin-top: 1rem;
+}
+.studio code {
+  padding: 0.05rem 0.3rem;
+  background: var(--land);
+  font-size: 0.95em;
+}
+.studio-notice {
+  padding: 0.7rem 0.9rem;
+  border-left: 5px solid var(--clay);
+  background: var(--sheet);
+}
+.part-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.7rem 1.5rem;
+}
+.part-head h1 {
+  font-size: 2rem;
+}
+.key-form {
+  display: grid;
+  justify-items: start;
+  gap: 0.9rem;
+  max-width: 34rem;
+}
+.key-form label {
+  display: grid;
+  width: 100%;
+  max-width: 22rem;
+}
+.key-form .why:empty {
+  display: none;
+}
+
+/* ------------------------------------------------------------ Lists of records */
+
+.studio section > h2 {
+  margin-bottom: 0.5rem;
+}
+.log-list > li {
+  display: grid;
+  gap: 0.35rem;
+  padding: 0.8rem 0 0.9rem;
+  border-top: 1.5px solid var(--ink);
+}
+.log-list > li:last-child {
+  border-bottom: 1.5px solid var(--ink);
+}
+.log-list h3 span {
+  display: block;
+  margin-top: 0.2rem;
+  color: var(--soft-ink);
+  font-family: var(--rules);
+  font-size: 1rem;
+}
+.log-list > li > .button {
+  justify-self: start;
+}
+.log-list blockquote {
+  margin: 0;
+  padding-left: 0.9rem;
+  border-left: 3px solid var(--line);
+  font-family: var(--reading);
+}
+.log-list a:not(.button) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.2rem;
+  overflow-wrap: anywhere;
+}
+.delete-ask {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.6rem;
+}
+/* Holds its own hidden labels, which would otherwise widen the page. */
+.scroll-table {
+  position: relative;
+  max-width: 100%;
+  overflow-x: auto;
+}
+.scroll-table table {
+  min-width: max-content;
+}
+.studio thead th {
+  border-bottom: 1.5px solid var(--ink);
+  font-weight: 600;
+  vertical-align: bottom;
+}
+.studio td .button.quiet {
+  min-height: 2.2rem;
+  padding-block: 0;
+}
+.in-short {
+  font-weight: 600;
+}
+
+/* ------------------------------------------------------------ Logging a playtest */
+
+.log-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+  width: 100%;
+  max-width: 48rem;
+}
+.log-form h1 {
+  font-size: 1.6rem;
+}
+.form-parts {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-bottom: 1.5px solid var(--ink);
+}
+.form-parts button {
+  min-height: 2.9rem;
+  border: 0;
+  border-bottom: 5px solid transparent;
+  background: none;
+  font-weight: 500;
+}
+.form-parts button[aria-current] {
+  border-color: var(--river);
+  font-weight: 700;
+}
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  align-items: end;
+  gap: 1rem 1.2rem;
+}
+.form-grid > label,
+.remarks > label,
+.troubles > label,
+.edition,
+.gate-notes > label:not(.tick-field) {
+  display: grid;
+}
+.form-block {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+main > .form-block,
+.log-form > .form-block {
+  padding-top: 1.1rem;
+  border-top: 1.5px solid var(--ink);
+}
+.studio .form-block > h2 {
+  margin-bottom: 0;
+}
+.studio .choices {
+  justify-self: start;
+  max-width: 100%;
+}
+.studio select {
+  max-width: 100%;
+}
+.edition {
+  max-width: 24rem;
+}
+.seats > li {
+  padding: 0.7rem 0 0.4rem;
+  border-top: 1px solid var(--line);
+}
+.seats fieldset {
+  display: grid;
+  gap: 0.6rem 1rem;
+}
+.seats legend {
+  float: left;
+  font-family: var(--title);
+  font-size: 1.1rem;
+}
+.seats label > span:first-child {
+  color: var(--soft-ink);
+  font-size: 0.95rem;
+}
+.seats .tick-field > span {
+  color: var(--ink);
+  font-size: 1rem;
+}
+.house-choice {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.house-choice svg {
+  flex: none;
+}
+.form-end {
+  display: grid;
+  gap: 0.7rem;
+  padding-top: 1.1rem;
+  border-top: 1.5px solid var(--ink);
+}
+
+/* The clock is read from across a table, so it is the largest thing on the page. */
+.stopwatch {
+  display: grid;
+  justify-items: start;
+  gap: 0.8rem;
+  padding: 1.1rem 1rem 1.2rem;
+  border-radius: var(--radius);
+  background: var(--sheet);
+}
+.studio .stopwatch p {
+  max-width: none;
+}
+.stopwatch.running {
+  justify-items: stretch;
+  background: var(--deep);
+  color: var(--on-deep);
+  text-align: center;
+}
+.stopwatch.running h2 {
+  margin: 0;
+}
+.clock-face {
+  font-size: clamp(4.6rem, 25vw, 8rem);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 0.95;
+}
+.paused .clock-face {
+  color: var(--pale-river);
+}
+.stopwatch.running .button.main {
+  min-height: 4rem;
+  background: var(--on-deep);
+  border-color: var(--on-deep);
+  color: var(--ink);
+  font-size: 1.25rem;
+}
+.stopwatch.running .button.main:hover {
+  background: #fff;
+}
+.stopwatch.running .button-row {
+  justify-content: center;
+}
+.stopwatch.running .button:not(.main) {
+  border-color: var(--on-deep);
+  background: transparent;
+  color: var(--on-deep);
+}
+.stopwatch.running .button.quiet:not(.main) {
+  border-color: transparent;
+}
+.stopwatch.running .button:focus-visible {
+  outline-color: #fff;
+}
+.stopwatch.running .why {
+  color: var(--pale-river);
+}
+
+.counter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.7rem;
+}
+.counter legend {
+  margin-bottom: 0.3rem;
+  font-weight: 600;
+}
+.count-button {
+  width: 3.4rem;
+  min-height: 3.2rem;
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius);
+  background: var(--land);
+  font-size: 1.6rem;
+  line-height: 1;
+}
+.count-button:hover {
+  background: #fff;
+}
+.counter output {
+  min-width: 2.6rem;
+  font-size: 1.7rem;
+  font-weight: 600;
+  text-align: center;
+}
+.troubles,
+.remarks {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  gap: 0.7rem;
+}
+.troubles > label,
+.remarks > label {
+  width: 100%;
+}
+.troubles ul,
+.remarks ul {
+  width: 100%;
+}
+.troubles li,
+.remarks li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.35rem 0;
+  border-top: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.studio textarea {
+  resize: vertical;
+}
+.studio details > summary {
+  min-height: 2.75rem;
+  padding: 0.6rem 0;
+  font-weight: 600;
+  cursor: pointer;
+}
+.numbers > summary,
+.times > summary {
+  color: var(--river-text);
+}
+.times td {
+  padding: 0.2rem;
+}
+.times .number-field input {
+  width: 4rem;
+}
+.number-field {
+  display: grid;
+  align-content: end;
+}
+.number-field > label {
+  margin-bottom: 0.3rem;
+  font-weight: 600;
+}
+.number-box {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.number-box input {
+  max-width: 9rem;
+}
+.points-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8.8rem, 1fr));
+  align-items: end;
+  gap: 0.7rem 1rem;
+}
+.points-grid .number-field > label {
+  font-weight: 500;
+}
+.total-line strong {
+  font-size: 1.4rem;
+}
+.player-after {
+  border-top: 1px solid var(--line);
+}
+.player-after:last-of-type {
+  border-bottom: 1px solid var(--line);
+}
+.player-after > summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.1rem 0.5rem;
+}
+/* Browsers draw no triangle on a summary that is laid out as a row, so it gets one. */
+.player-after > summary::before {
+  content: "";
+  width: 0.5rem;
+  height: 0.5rem;
+  margin: 0 0.3rem 0 0.1rem;
+  border: solid var(--ink);
+  border-width: 0 2px 2px 0;
+  transform: rotate(-45deg);
+}
+.player-after[open] > summary::before {
+  transform: rotate(45deg);
+}
+.player-after .so-far {
+  margin-left: auto;
+  color: var(--soft-ink);
+  font-weight: 400;
+}
+.studio .marks .choices {
+  justify-self: stretch;
+}
+.winner-seats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.6rem;
+}
+.player-after > .form-block {
+  padding: 0.4rem 0 1.3rem;
+}
+
+/* ------------------------------------------------------------ Results */
+
+.side-by-side {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 2rem 3rem;
+}
+.studio figcaption {
+  font-family: var(--title);
+  font-size: 1.15rem;
+}
+.rates {
+  display: grid;
+  gap: 0.5rem;
+}
+.rates li {
+  display: grid;
+  grid-template-columns: 6.6rem minmax(0, 1fr) 2.9rem;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2.1rem;
+}
+.rate-name {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+.rate-track {
+  position: relative;
+  height: 1.8rem;
+}
+.rate-track::before {
+  content: "";
+  position: absolute;
+  inset: 50% 0 auto;
+  border-top: 1px solid var(--line);
+}
+.rate-track i {
+  position: absolute;
+}
+.rate-track .range {
+  top: calc(50% - 3px);
+  height: 6px;
+  border-radius: 3px;
+  background: var(--pale-river);
+}
+.rate-track .even {
+  top: 3px;
+  bottom: 3px;
+  border-left: 1.5px solid var(--ink);
+}
+.rate-track .dot {
+  top: calc(50% - 6px);
+  width: 12px;
+  height: 12px;
+  margin-left: -6px;
+  border-radius: 50%;
+  background: var(--river);
+  box-shadow: 0 0 0 2px var(--paper);
+}
+.rate-track .tip {
+  position: absolute;
+  z-index: 2;
+  top: calc(100% + 2px);
+  left: 0;
+  width: 100%;
+  min-width: 13rem;
+  padding: 0.4rem 0.6rem;
+  border-radius: 3px;
+  background: var(--deep);
+  color: #fff;
+  font-size: 0.95rem;
+  opacity: 0;
+  pointer-events: none;
+}
+.rates li:hover .tip {
+  opacity: 1;
+}
+.rate-value {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.too-few {
+  grid-column: 2 / -1;
+  color: var(--soft-ink);
+}
+.rate-axis {
+  display: grid;
+  grid-template-columns: 6.6rem minmax(0, 1fr) 2.9rem;
+  gap: 0.6rem;
+  height: 1.3rem;
+}
+.rate-axis span {
+  grid-column: 2;
+  position: relative;
+}
+.rate-axis b {
+  position: absolute;
+  transform: translateX(-50%);
+  color: var(--soft-ink);
+  font-size: 0.85rem;
+  font-weight: 400;
+}
+.answers {
+  display: grid;
+  gap: 0.2rem 1.4rem;
+}
+.answers dt {
+  font-weight: 600;
+}
+.answers dd {
+  margin-bottom: 0.5rem;
+}
+.columns ol {
+  display: grid;
+  grid-template-columns: repeat(11, minmax(0, 1fr));
+  align-items: end;
+  gap: 2px;
+  max-width: 30rem;
+  min-height: 10rem;
+}
+.columns li {
+  display: grid;
+  text-align: center;
+}
+.columns i {
+  border-radius: 4px 4px 0 0;
+  background: var(--river);
+}
+.column-count {
+  font-weight: 600;
+}
+.column-mark {
+  border-top: 1.5px solid var(--ink);
+  color: var(--soft-ink);
+}
+.share-bar {
+  width: 45%;
+}
+.share-bar i {
+  display: block;
+  float: left;
+  height: 0.8rem;
+  margin: 0.32rem 0.5rem 0 0;
+  max-width: calc(100% - 3.2rem);
+  border-radius: 0 4px 4px 0;
+  background: var(--river);
+}
+/* This table may break its lines, so that the notes stay in view. */
+.scroll-table table:has(.happened) {
+  min-width: 0;
+}
+.happened {
+  min-width: 18rem;
+  max-width: 34rem;
+}
+.said ul {
+  display: grid;
+  gap: 0.6rem;
+  margin-top: 0.5rem;
+}
+.said li {
+  max-width: 62ch;
+  padding-left: 0.9rem;
+  border-left: 3px solid var(--line);
+  font-family: var(--reading);
+  overflow-wrap: anywhere;
+}
+
+/* ------------------------------------------------------------ Gate 1 */
+
+.gate {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.gate-line {
+  display: grid;
+  grid-template-columns: 5.4rem minmax(0, 1fr);
+  gap: 1rem;
+  padding: 1.1rem 0;
+  border-top: 1.5px solid var(--ink);
+}
+.gate-line > div {
+  display: grid;
+  align-content: start;
+  gap: 0.45rem;
+}
+.gate-line h2 {
+  font-size: 1.3rem;
+}
+.gate-state svg {
+  display: inline-block;
+  margin: 0 0.35rem 0.1rem 0;
+  vertical-align: middle;
+  fill: currentColor;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.gate-line.met .gate-state svg {
+  color: #0b6b59;
+}
+.gate-line.stop .gate-state svg {
+  color: var(--clay-text);
+}
+.gauge text {
+  fill: var(--ink);
+  font: 600 15px var(--rules);
+}
+.gauge .staff {
+  fill: #fff;
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+.gauge .division {
+  fill: var(--ink);
+}
+.gauge .water {
+  fill: var(--river);
+  fill-opacity: 0.82;
+}
+.gauge .surface {
+  stroke: var(--deep);
+  stroke-width: 3;
+}
+.gauge .range {
+  fill: none;
+  stroke: var(--deep);
+  stroke-width: 1.5;
+}
+.gauge .goal {
+  fill: var(--ink);
+}
+.gauge .stop {
+  stroke: var(--clay);
+  stroke-width: 4;
+}
+.gate-notes {
+  display: grid;
+  justify-items: start;
+  gap: 0.7rem;
+  margin-top: 0.3rem;
+}
+.gate-notes .number-field {
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 0 1rem;
+  width: 100%;
+  max-width: 24rem;
+}
+.gate-notes .number-field > label {
+  margin-bottom: 0;
+  font-weight: 500;
+}
+.gate-notes .number-field > .why {
+  grid-column: 1 / -1;
+}
+/* Two conditions are not measured, so they have no gauge. */
+.no-gauge {
+  display: none;
+}
+.gate-line:has(.no-gauge) {
+  grid-template-columns: minmax(0, 1fr);
+}
+.gate-notes .number-box input {
+  max-width: 5rem;
+}
+
+/* ------------------------------------------------------------ Finance */
+
+.plan-label {
+  padding: 0.5rem 0.9rem;
+  border: 1.5px solid var(--ink);
+  justify-self: start;
+  font-weight: 700;
+}
+.plan {
+  display: grid;
+  gap: 1.2rem 3rem;
+}
+.dials {
+  display: grid;
+  gap: 0.6rem 2rem;
+  justify-items: start;
+}
+.dial {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  width: 100%;
+}
+.dial label {
+  font-weight: 600;
+}
+.dials output {
+  font-variant-numeric: tabular-nums;
+}
+input[type="range"] {
+  grid-column: 1 / -1;
+  width: 100%;
+  height: 2.4rem;
+  margin: 0;
+  accent-color: var(--river);
+  cursor: pointer;
+}
+.outcome {
+  display: grid;
+  align-content: center;
+  gap: 0.6rem;
+  font-family: var(--title);
+  font-size: 1.35rem;
+  font-variant-numeric: lining-nums;
+  line-height: 1.3;
+}
+.outcome strong {
+  font-weight: 400;
+  text-decoration: underline;
+  text-decoration-color: var(--river);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 0.2em;
+}
+.outcome .note {
+  font-family: var(--rules);
+}
+.curve-space {
+  position: relative;
+  min-height: 260px;
+}
+.cash-curve svg {
+  touch-action: pan-y;
+}
+.cash-curve .grid {
+  stroke: var(--line);
+}
+.cash-curve .zero {
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+.cash-curve .tick {
+  fill: var(--soft-ink);
+  font: 13px var(--rules);
+}
+.cash-curve .low {
+  fill: var(--ink);
+  font: 600 14px var(--rules);
+}
+.cash-curve path {
+  fill: none;
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+.cash-curve .now {
+  stroke: var(--river);
+}
+.cash-curve .base {
+  stroke: var(--soft-ink);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 4;
+}
+.cash-curve circle {
+  fill: var(--river);
+  stroke: var(--paper);
+  stroke-width: 2;
+}
+.cash-curve .hair line {
+  stroke: var(--ink);
+}
+.curve-tip {
+  position: absolute;
+  top: 0.4rem;
+  padding: 0.35rem 0.6rem;
+  border-radius: 3px;
+  background: var(--deep);
+  color: #fff;
+  font-size: 0.95rem;
+  pointer-events: none;
+}
+.curve-tip span {
+  display: block;
+}
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 1.4rem;
+}
+.legend span::before {
+  content: "";
+  display: inline-block;
+  width: 1.6rem;
+  margin-right: 0.45rem;
+  vertical-align: middle;
+  border-top: 2.5px solid var(--river);
+}
+.legend .key-base::before {
+  border-top: 1.5px dashed var(--soft-ink);
+}
+.year-bars ol {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.5rem;
+  max-width: 32rem;
+}
+.year-bars li {
+  display: grid;
+  justify-items: center;
+}
+.bar-space {
+  position: relative;
+  width: 100%;
+  height: 9rem;
+  margin-block: 1.7rem;
+}
+.bar-space > * {
+  position: absolute;
+}
+.bar-space .nothing {
+  left: -0.25rem;
+  right: -0.25rem;
+  border-top: 1.5px solid var(--ink);
+}
+.bar-space .bar {
+  left: 22%;
+  right: 22%;
+  border-radius: 4px 4px 0 0;
+  background: var(--river);
+}
+.bar-space .bar.below {
+  border-radius: 0 0 4px 4px;
+}
+.bar-space .base {
+  left: 8%;
+  right: 8%;
+  border-top: 2px solid var(--ink);
+}
+.bar-space b {
+  width: 100%;
+  text-align: center;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.year-name {
+  color: var(--soft-ink);
+  font-size: 0.95rem;
+}
+.year-table td,
+.year-table thead th:not(:first-child) {
+  text-align: right;
+}
+@media (max-width: 639px) {
+  .scroll-table .year-table {
+    min-width: 0;
+    font-size: 0.92rem;
+  }
+  .year-table :is(th, td) {
+    padding-inline: 0.15rem;
+  }
+}
+.year-table .sum > * {
+  border-top: 1.5px solid var(--ink);
+  font-weight: 700;
+}
+.studio .facts dd {
+  display: block;
+}
+
+@media (min-width: 640px) {
+  .studio-head nav {
+    display: flex;
+  }
+  .studio main {
+    padding-inline: 1.5rem;
+  }
+  .studio-head,
+  .demo-band {
+    padding-inline: max(1.5rem, calc((100vw - 73rem) / 2));
+  }
+  .seats fieldset {
+    grid-template-columns: 4.5rem 1fr 1fr;
+    align-items: center;
+  }
+  .seats legend {
+    width: 4.5rem;
+    margin-top: 1.4rem;
+  }
+  .seats fieldset > label:nth-of-type(3) {
+    grid-column: 2;
+  }
+  .log-list > li {
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 2rem;
+  }
+  .log-list > li > :not(.button-row, .button) {
+    grid-column: 1;
+  }
+  .log-list > li > .button-row,
+  .log-list > li > .button {
+    grid-area: 1 / 2 / span 3;
+    align-self: center;
+  }
+  .log-list > li > .button-row {
+    justify-content: flex-end;
+    max-width: 20rem;
+  }
+  .answers {
+    grid-template-columns: max-content minmax(0, 1fr);
+  }
+  .gate-line {
+    grid-template-columns: 7rem minmax(0, 1fr);
+    gap: 1.6rem;
+  }
+  .gauge {
+    width: 7rem;
+    height: auto;
+  }
+}
+@media (min-width: 900px) {
+  .side-by-side {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .plan {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 26rem);
+  }
+  .dials {
+    grid-template-columns: 1fr 1fr;
+  }
+  .gate {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 3rem;
+  }
+}

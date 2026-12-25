@@ -2,6 +2,7 @@ import { PRODUCT_NAME } from '@game/data';
 import { type FormEvent, useState } from 'react';
 import { Button } from '../parts/Button.tsx';
 import { useTitle } from '../parts/hooks.ts';
+import { SendGames } from '../play/SendGames.tsx';
 import { ask, NO_ANSWER } from '../server.ts';
 import { forgetEverything } from '../store.ts';
 import { SiteFooter } from './SiteFooter.tsx';
@@ -54,11 +55,17 @@ export function DeletePage() {
           </p>
         </section>
         <section>
-          <h2>On this device</h2>
+          <h2>If you have finished a game here</h2>
           <p>
-            Your unfinished game, your place in the lessons and your settings are kept in this browser. They never leave it, and we cannot
-            see them.
+            When a game ends, we keep its record: the Houses, the scores, how long each step took and which rules were opened. If you
+            answered the questions afterwards, we keep your answers too. We never keep names or messages, so we cannot tell which record is
+            yours. You can stop your games on this device from being sent.
           </p>
+          <SendGames />
+        </section>
+        <section>
+          <h2>On this device</h2>
+          <p>Your unfinished game, your place in the lessons and your settings are kept in this browser. We cannot see them.</p>
           <Button
             onClick={() => {
               forgetEverything();

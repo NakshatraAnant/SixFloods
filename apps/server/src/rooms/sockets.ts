@@ -116,6 +116,12 @@ export function attachRooms(server: Server, rooms: Rooms): void {
           if (chats.take()) room.chat(person, message.to, message.text);
           else notice('You are writing very fast. Wait a moment.');
           break;
+        case 'report':
+          room.report(person, message.report);
+          break;
+        case 'answers':
+          room.answer(person, message.answers);
+          break;
       }
     };
 

@@ -5,6 +5,7 @@ import { Clock } from './clock.ts';
 import { type LogLine, tellEvents } from './log.ts';
 import { beatsFor } from './pacing.ts';
 import { playFor } from './sound.ts';
+import { PART_OF, Stopwatch } from './stopwatch.ts';
 
 /** What has just happened and how far its show has got. */
 export interface Moment {
@@ -47,6 +48,8 @@ export interface Shown {
 
 export abstract class GameSession {
   protected clock = new Clock();
+  /** Runs only in games that are written down. */
+  protected watch = new Stopwatch();
   protected shown!: Shown;
   private listeners = new Set<() => void>();
   private playing: {
@@ -85,13 +88,21 @@ export abstract class GameSession {
 
   protected change(patch: Partial<Shown>): void {
     this.shown = { ...this.shown, ...patch };
+    const { view, resting } = this.shown;
+    this.watch.at(view.flood, resting ? 'harvest' : (PART_OF[view.phase] ?? null));
     for (const listener of this.listeners) listener();
   }
 
   /** The session is no longer on screen. */
   close(): void {
     this.clock.cancel();
+    this.watch.stop();
     this.playing = null;
+  }
+
+  /** Someone has opened a rule while playing. */
+  lookedUp(rule: string): void {
+    this.watch.lookedUp(rule);
   }
 
   // ------------------------------------------------------------ The show

@@ -1,8 +1,10 @@
 import { type Action, type GameEvent, type PlayerView, type Seat, type SeatAction, whyNotInView } from '@game/engine';
 import type { ServerMessage, Step } from '@game/online';
+import type { ScreenReport } from '@game/records';
 import { type LogLine, tellEvents } from '../game/log.ts';
 import { thinkingTime } from '../game/pacing.ts';
 import { GameSession, harvestAfter, type Shown } from '../game/session.ts';
+import { Stopwatch } from '../game/stopwatch.ts';
 import { pace } from '../settings.ts';
 
 /** After a flood the game goes on by itself, so that one person still reading does not hold up the table. */
@@ -39,9 +41,12 @@ export class OnlineGame extends GameSession {
     bots: Seat[],
     private readonly send: (action: SeatAction) => boolean,
     private readonly onSeen: (step: number) => void,
+    private readonly onOver: (report: ScreenReport) => void,
   ) {
     super();
     const { view, history } = start;
+    this.watch = new Stopwatch(undefined, start.step > 0 ? Math.max(1, view.flood) : 0);
+    if (view.phase !== 'finished') this.watch.start();
     this.latest = view;
     this.lastStep = start.step;
     const telling = { names: view.players.map((p) => p.name), rules: view.rules, you: seat };
@@ -148,6 +153,10 @@ export class OnlineGame extends GameSession {
         this.busy = false;
         this.stopHere({ moment: null });
         this.onSeen(this.lastStep);
+        if (view.phase === 'finished') {
+          this.watch.stop();
+          this.onOver(this.watch.report());
+        }
         return;
       }
       this.lastStep = step.number;

@@ -118,6 +118,7 @@ export function FinalPanel({ onAgain, onLeave }: { onAgain: () => void; onLeave:
           <Button onClick={onLeave}>Leave the table</Button>
         </div>
       )}
+      {extras.afterwards}
       <h3>Where the points came from</h3>
       <table className="score-table">
         <thead>

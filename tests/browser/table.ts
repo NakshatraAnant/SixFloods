@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { errors, expect, type Locator, type Page } from '@playwright/test';
 
 /** Notes anything that goes wrong inside the page, so a test fails even if the screen looks fine. */
@@ -9,6 +10,10 @@ export function watchForErrors(page: Page): string[] {
   });
   return errors;
 }
+
+/** The key the test server made for itself on its first start, read from where a founder would find it. */
+export const studioKey = () =>
+  /ADMIN_TOKEN=(\S+)/.exec(readFileSync(`${process.env.TEST_STORAGE ?? '.cache/browser-tests'}/.env`, 'utf8'))![1]!;
 
 export async function chooseSpeed(page: Page, speed: 'normal' | 'quick' | 'instant', sound = false): Promise<void> {
   await page.addInitScript((settings) => localStorage.setItem('settings', JSON.stringify(settings)), { speed, sound });

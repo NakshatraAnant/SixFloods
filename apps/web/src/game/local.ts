@@ -15,11 +15,15 @@ import {
   type PlayerView,
   type Seat,
 } from '@game/engine';
-import { pace } from '../settings.ts';
+import { type Answers, type Playtest, recordOf, withAnswers } from '@game/records';
+import { newId } from '../ids.ts';
+import { post } from '../outbox.ts';
+import { getSettings, pace } from '../settings.ts';
 import { forget, readSaved, save } from '../store.ts';
 import type { LogLine } from './log.ts';
 import { thinkingTime } from './pacing.ts';
 import { GameSession, type Cover, type Shown } from './session.ts';
+import { Stopwatch, type WatchNotes } from './stopwatch.ts';
 
 export interface LocalSetup {
   seats: { name: string; bot: boolean; house?: HouseId }[];
@@ -39,6 +43,10 @@ interface SavedGame {
   state: GameState;
   log: LogLine[];
   harvest: GameEvent[];
+  watch?: WatchNotes;
+  /** Once the game is over: what is written down about it, and what each player has said since. */
+  written?: Playtest | null;
+  said?: Record<Seat, Answers>;
 }
 
 const KEY = 'game';
@@ -67,9 +75,14 @@ export class LocalGame extends GameSession {
   /** Pass-and-play: someone has asked to look at their cards. */
   private asking: Seat | null = null;
   private restedAfter = 0;
+  private written: Playtest | null;
+  private said: Record<Seat, Answers>;
 
   constructor(setup: LocalSetup, seed: string, saved?: SavedGame) {
     super();
+    this.watch = new Stopwatch(saved?.watch);
+    this.written = saved?.written ?? null;
+    this.said = saved?.said ?? {};
     this.setup = setup;
     this.seed = seed;
     this.state =
@@ -113,6 +126,7 @@ export class LocalGame extends GameSession {
 
   /** Begins, or carries on after the page was closed. */
   start(): void {
+    if (!this.written) this.watch.start();
     this.save();
     this.clock.run(200, this.carryOn);
   }
@@ -243,6 +257,7 @@ export class LocalGame extends GameSession {
     const s = this.state;
     if (s.phase === 'finished') {
       this.stopHere();
+      this.writeDown();
       this.save();
       return;
     }
@@ -286,16 +301,49 @@ export class LocalGame extends GameSession {
     this.carryOn();
   };
 
+  // ------------------------------------------------------------ The record of the game
+
+  /** Once, when the final scores are on screen. */
+  private writeDown(): void {
+    if (this.written) return;
+    this.watch.stop();
+    const { times, seconds, lookedUp } = this.watch.report();
+    const { bots } = this.shown;
+    const facts = { id: newId(), ended: new Date(), place: 'screen', level: this.setup.difficulty } as const;
+    this.written = recordOf(viewFor(this.state, null), { ...facts, bots, times, seconds: seconds ?? 0, lookedUp });
+    this.send();
+  }
+
+  /** The record as it stands, or null while the game goes on. */
+  record(): Playtest | null {
+    if (!this.written) return null;
+    return Object.entries(this.said).reduce((record, [seat, said]) => withAnswers(record, Number(seat), said), this.written);
+  }
+
+  /** Seats that have said what they thought. */
+  answered(): Seat[] {
+    return Object.keys(this.said).map(Number);
+  }
+
+  answer(seat: Seat, answers: Answers): void {
+    this.said = { ...this.said, [seat]: answers };
+    this.save();
+    this.send();
+    this.change({});
+  }
+
+  /** Sends the record, unless this browser has been asked not to. */
+  send(): void {
+    const record = this.record();
+    if (record && getSettings().sendGames) post('games', record);
+  }
+
   // ------------------------------------------------------------ Saving
 
   private save(): void {
     const { setup, seed, state } = this;
     const { log, harvest } = this.ahead;
-    save(KEY, { format: 1, setup, seed, state, log, harvest } satisfies SavedGame);
-  }
-
-  /** The whole game as it stands, for the final screen and the playtest record. Only for finished games. */
-  finalState(): GameState | null {
-    return this.state.phase === 'finished' ? this.state : null;
+    const { written, said } = this;
+    save(KEY, { format: 1, setup, seed, state, log, harvest, watch: this.watch.notes, written, said } satisfies SavedGame);
   }
 }

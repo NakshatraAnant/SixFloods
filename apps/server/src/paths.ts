@@ -17,7 +17,8 @@ function findRoot(): string {
 export const ROOT = findRoot();
 export const WEB = join(ROOT, 'apps/web');
 export const WEB_BUILD = join(WEB, 'dist');
-export const PRINT_KIT = join(ROOT, 'output/print');
+export const OUTPUT = join(ROOT, 'output');
+export const PRINT_KIT = join(OUTPUT, 'print');
 /** Sign-ups and playtests. Never committed. */
 export const STORAGE = resolve(ROOT, process.env.STORAGE_DIR ?? 'storage');
 export const ENV_FILE = resolve(ROOT, process.env.ENV_FILE ?? '.env');

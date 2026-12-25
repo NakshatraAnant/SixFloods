@@ -18,7 +18,7 @@ let home: string;
 beforeEach(async () => {
   folder = mkdtempSync(join(tmpdir(), 'signups-'));
   store = await openStore(folder);
-  server = createGameServer((_, response) => response.end('a page'), store);
+  server = createGameServer((_, response) => response.end('a page'), { store, key: 'a key for these tests' });
   await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
   home = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
 });

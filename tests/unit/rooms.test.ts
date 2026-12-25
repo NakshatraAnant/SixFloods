@@ -1,6 +1,7 @@
 import type { Action, PlayerView, SeatAction } from '@game/engine';
 import { legalInView } from '@game/engine';
 import type { Member, RoomInfo, RoomSettings, ServerMessage } from '@game/online';
+import { noTimes, type Playtest, type ScreenReport } from '@game/records';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Room } from '../../apps/server/src/rooms/room.ts';
 import { Rooms } from '../../apps/server/src/rooms/rooms.ts';
@@ -67,8 +68,14 @@ const SETTINGS: RoomSettings = {
 const MINUTE = 60_000;
 
 let emptied = 0;
+/** What the room has written down, the newest edition last. */
+let written: { playtest: Playtest; first: boolean }[] = [];
 function gather(names: string[], settings: Partial<RoomSettings> = {}): { room: Room; guests: Guest[] } {
-  const room = new Room('BCDFGH', () => emptied++);
+  const room = new Room(
+    'BCDFGH',
+    () => emptied++,
+    (playtest, first) => void written.push({ playtest, first }),
+  );
   const guests = names.map((name) => new Guest(name));
   for (const guest of guests) expect(guest.join(room)).toBeNull();
   room.changeSettings(guests[0]!.id, { ...SETTINGS, ...settings });
@@ -98,6 +105,7 @@ function playUntil(room: Room, guests: Guest[], done: (view: PlayerView) => bool
 beforeEach(() => {
   vi.useFakeTimers();
   emptied = 0;
+  written = [];
 });
 afterEach(() => vi.useRealTimers());
 
@@ -314,6 +322,92 @@ describe('playing', () => {
     expect(ben.room.stage).toBe('lobby');
     room.start(asha.id);
     expect(ben.view.flood).toBe(0);
+  });
+});
+
+describe('the record of a finished game', () => {
+  const over = (view: PlayerView) => view.phase === 'finished';
+  const report = (works: number, seconds: number, ...lookedUp: string[]): ScreenReport => ({
+    times: [{ ...noTimes(), works }],
+    seconds,
+    lookedUp,
+  });
+  const said = { enjoyment: 9, again: true, price: 2000, remove: 'Nothing', quote: 'Lovely.' };
+
+  it('is written down once, by the server, without names or anything that was said', () => {
+    const { room, guests } = gather(['Ashalata', 'Benedict'], { mode: 'first-flood' });
+    const [asha, ben] = guests as [Guest, Guest];
+    room.start(asha.id);
+    room.chat(asha.id, null, 'A secret word');
+    vi.advanceTimersByTime(90_000);
+    playUntil(room, guests, over);
+    room.chat(ben.id, null, 'Well played');
+    expect(written).toHaveLength(1);
+    const { playtest, first } = written[0]!;
+    expect(first).toBe(true);
+    expect(playtest).toMatchObject({
+      place: 'online',
+      mode: 'first-flood',
+      level: 'easy',
+      demo: false,
+      winners: asha.view.result!.winners,
+    });
+    expect(playtest.players.map((player) => player.bot)).toEqual([false, false, true, true]);
+    expect(playtest.players.map((player) => player.total)).toEqual(asha.view.players.map((player) => player.points));
+    expect(playtest.minutes).toBeGreaterThanOrEqual(1.5);
+    expect(JSON.stringify(playtest)).not.toMatch(/Ashalata|Benedict|secret|Well played/);
+  });
+
+  it('takes the middle of what the screens measured, and what each player says afterwards', () => {
+    const { room, guests } = gather(['A', 'B', 'C'], { mode: 'first-flood' });
+    const [a, b, c] = guests as [Guest, Guest, Guest];
+    room.report(a.id, report(10, 60));
+    room.start(a.id);
+    room.answer(b.id, said);
+    expect(written).toEqual([]);
+    playUntil(room, guests, over);
+    room.report(a.id, report(60, 600, 'ties'));
+    room.report(b.id, report(90, 660));
+    room.report(c.id, report(300, 1200, 'levees'));
+    room.answer(b.id, { ...said, enjoyment: 2 });
+    room.answer(b.id, said);
+    const { playtest, first } = written.at(-1)!;
+    expect(first).toBe(false);
+    expect(written.every((each) => each.playtest.id === playtest.id)).toBe(true);
+    expect(playtest).toMatchObject({ minutes: 11, remove: ['Nothing'], quotes: ['Lovely.'] });
+    expect(playtest.times[0]!.works).toBe(90);
+    expect(playtest.rules.map((each) => each.rule)).toEqual(['ties', 'levees']);
+    expect(playtest.players[b.me.seat!]).toMatchObject({ enjoyment: 9, again: true, price: 2000 });
+    expect(playtest.players[a.me.seat!]).toMatchObject({ enjoyment: null, again: null, price: null });
+  });
+
+  it('still belongs to its own game when the table has moved on to another', () => {
+    const { room, guests } = gather(['A', 'B'], { mode: 'first-flood' });
+    const [a, b] = guests as [Guest, Guest];
+    room.start(a.id);
+    playUntil(room, guests, over);
+    const seat = b.me.seat!;
+    room.again(a.id);
+    room.answer(b.id, said);
+    expect(written.at(-1)!.playtest.players[seat]!.enjoyment).toBe(9);
+    room.start(a.id);
+    playUntil(room, guests, over);
+    const ids = new Set(written.map((each) => each.playtest.id));
+    expect(ids.size).toBe(2);
+    expect(written.filter((each) => each.first)).toHaveLength(2);
+    expect(written.at(-1)!.playtest.players[seat]!.enjoyment).toBeNull();
+  });
+
+  it('counts a seat as the computer’s when the computer had to finish the game in it', () => {
+    const { room, guests } = gather(['A', 'B'], { mode: 'first-flood' });
+    const [a, b] = guests as [Guest, Guest];
+    room.start(a.id);
+    const seat = b.me.seat!;
+    room.leave(b.id);
+    playUntil(room, [a], over);
+    expect(written[0]!.playtest.players[seat]!.bot).toBe(true);
+    room.answer(b.id, said);
+    expect(written).toHaveLength(1);
   });
 });
 

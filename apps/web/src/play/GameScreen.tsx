@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { type GameSession, useShown } from '../game/session.ts';
 import { Button } from '../parts/Button.tsx';
 import { useMedia, useTitle } from '../parts/hooks.ts';
+import { useOpenedRule } from '../rules/opened.ts';
 import { Term } from '../rules/Term.tsx';
 import { CommitPanel } from './CommitPanel.tsx';
 import { ConfirmBar } from './ConfirmBar.tsx';
@@ -46,6 +47,10 @@ export function GameScreen({ session, you, onAgain, onLeave, sharing, extras = N
   const shown = useShown(session);
   const choice = useChoice(session, shown);
   usePauseToRead(session);
+  const rule = useOpenedRule()?.id;
+  useEffect(() => {
+    if (rule) session.lookedUp(rule);
+  }, [rule, session]);
   const [asked, setAsked] = useState<number | null>(null);
   const wide = useMedia('(min-width: 1100px)');
   const [dock, setDock] = useState<HTMLElement | null>(null);

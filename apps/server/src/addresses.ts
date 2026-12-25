@@ -1,6 +1,8 @@
+import type { Server } from 'node:http';
 import { networkInterfaces } from 'node:os';
 import { PRODUCT_NAME } from '@game/data';
 import { renderUnicodeCompact } from 'uqr';
+import { listen } from './server.ts';
 
 /** Names that belong to virtual machines and tunnels, which phones in the house cannot reach. */
 const NOT_REAL = /vethernet|virtual|vmware|vbox|docker|wsl|loopback|tailscale|zerotier|vpn|tun|tap/i;
@@ -18,8 +20,18 @@ export function networkAddresses(): string[] {
   return found.sort((a, b) => a.doubt - b.doubt).map((entry) => entry.address);
 }
 
+/** Opens the doors and says where they are, or says in one line why it cannot. */
+export async function welcome(server: Server, port: number): Promise<void> {
+  try {
+    printAddresses(await listen(server, port));
+  } catch (error) {
+    console.error(`\n${PRODUCT_NAME} did not start. ${(error as Error).message}\n`);
+    process.exit(1);
+  }
+}
+
 /** What to open, and a code to point a phone at. */
-export function printAddresses(port: number): void {
+function printAddresses(port: number): void {
   const lan = networkAddresses().map((address) => `http://${address}:${port}`);
   console.log(`\n${PRODUCT_NAME} is running.\n`);
   console.log(`  On this computer    http://localhost:${port}`);

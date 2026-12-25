@@ -14,7 +14,7 @@ Even with the PDF, the two commands in the brief would not run here. `npm run re
 The brief says the C players "value a course by looking down the lattice, then assign their strongest cards to the tiers where the result matters most to them". Commitments work exactly that way. How the C players choose what to build, trade and draw is not described, so that part is my own design. The simulator's comparison with the blueprint's table is therefore a comparison between two different sets of players using the same rules.
 
 **D4. The finance model's inputs are reconstructed. Review.**
-See the Finance section below, and `reference/README.md`.
+See D58 below, and `reference/README.md`.
 
 ## Rules readings
 
@@ -140,6 +140,36 @@ Whoever buys Spring Tide needs a strength 4 card with a Current back. The kit ad
 **D56. Group size is a choice from 1 to 3, 4, 5, 6, 7, and 8 or more.** The game needs four, so the smallest choice tells you who still has to find players. Nothing is chosen in advance.
 
 **D57. The exact words someone agreed to are kept with their details,** so it stays clear what they said yes to, even if you change the words later.
+
+## The founder studio
+
+**D58. The numbers that go into the finance plan are worked back from its results. Review.**
+`financial_model.py` was missing, so I had its answers but not its inputs. I built a month-by-month plan and searched for inputs that give exactly the answers in your brief: revenue, EBITDA, peak cash need and value, with a balance sheet that ties. The inputs are 0, 5,984, 10,142, 14,357 and 19,244 copies a year at ₹3,999, of which 70% reaches the company; ₹1,250 to make a copy; 18% of revenue for marketing; overheads from ₹55 lakh to ₹123.4 lakh; ₹18.5 lakh for tools; money worth 30% a year. Other inputs would give the same answers. So the base case matches, but do not trust what a slider does until your real inputs are in `BASE_PLAN` in `packages/records/src/finance.ts`. The page says this too.
+
+**D59. Only games at a real table count towards Gate 1.** The gate is about a printed game that strangers play and would buy. Games on screens have their own results.
+
+**D60. How each condition of the gate is counted. Review.**
+
+- Asking to play again: one answer for each outside group, not for each player.
+- 110 minutes: the middle one of the full games at exactly six players. First Flood games do not count.
+- Would buy: players who name ₹3,999 or more when asked what they would pay.
+- 25 hours a week: the last four whole weeks, each with 25 hours or more. You write the hours down yourself.
+
+**D61. The gate says "too early to tell" until there is enough evidence.** My minimums are 10 outside groups, 5 timed games, 30 players naming a price and 500 cards turned over. They are in one place: `FEWEST` in `packages/records/src/gate.ts`.
+
+**D62. Results are kept in four piles that are never added together:** games at a table, games on screens between people only, games on screens in which the computer had a seat, and simulated games. In the third pile, people and computer players are counted apart. A seat that the computer finished for someone counts as the computer's.
+
+**D63. Finished games on screens are written down without names. Review.** When a game ends, its scores, Houses, length and what each player chose to answer are sent to your studio. No name, no chat and no place is sent. The final screen says so, with a tick box to refuse, and refusing also takes back a game already sent. The box is ticked at first, because these records are what this build is for. If you put the game on the internet, check whether the law where you live wants it unticked.
+
+**D64. A game played in one browser cannot be proved.** The server writes down online games itself. A game played on one device is reported by that device, and someone determined could invent one. It can never replace a game that you or an online room wrote down, and no visitor can send many.
+
+**D65. Time is only counted while someone is there.** A page left out of sight for more than five minutes stops the clock. If a player came back halfway through a flood, that flood has no time rather than a wrong one.
+
+**D66. The studio has one key.** It is made on the first start, kept in `.env`, and printed once. A browser that has used it stays open for half a year. To lock every browser out, delete the line in `.env` and start again: a new key is made. Eight wrong tries, and then one every 20 seconds.
+
+**D67. The form for a playtest works without a connection, within limits.** While the page is open it always works: every answer is saved on the phone at once, and sent when the server is back. *Opening* the page without a connection only works on the computer itself, or once the game is hosted on a proper `https` address. Phones on your Wi-Fi use a plain address, and browsers do not allow it there. So on a phone, open the form before you leave the house and keep the tab open.
+
+**D68. The demo is a separate program with its own records.** `npm run demo-data` starts the site on another port with invented games, marked as invented on every page. It cannot touch your real records.
 
 ## How it is built
 

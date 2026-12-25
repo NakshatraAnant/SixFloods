@@ -13,6 +13,8 @@ export type Speed = keyof typeof SPEEDS;
 export interface Settings {
   speed: Speed;
   sound: boolean;
+  /** Finished games on this device are sent to the people making the game, without names. */
+  sendGames: boolean;
 }
 
 const KEY = 'settings';
@@ -20,6 +22,7 @@ const saved = readSaved<Partial<Settings>>(KEY);
 let settings: Settings = {
   speed: saved?.speed && saved.speed in SPEEDS ? saved.speed : 'normal',
   sound: saved?.sound === true,
+  sendGames: saved?.sendGames !== false,
 };
 const listeners = new Set<() => void>();
 

@@ -41,6 +41,7 @@ npm run print    all PDFs into output/print/
 npm run verify   every check
 npm run build    production build
 npm start        runs the production build
+npm run demo-data  the site with invented games, on its own port and records
 ```
 
 Faster checks while working: `npm run typecheck`, `npm run lint`, `npx vitest run tests/unit`, `npx playwright test tests/browser/<file>`.

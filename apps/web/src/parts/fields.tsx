@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { type ReactNode, useId } from 'react';
 
 /** One choice from a few, as a row of buttons. */
 export function Choices<T extends string | number>({
@@ -15,13 +15,14 @@ export function Choices<T extends string | number>({
   hideLabel?: boolean;
 }) {
   const note = options.find((option) => option.value === value)?.note;
+  const group = useId();
   return (
     <fieldset className="field choices">
       <legend className={hideLabel ? 'unseen' : undefined}>{label}</legend>
       <div className="choice-row">
         {options.map((option) => (
           <label key={option.value} className={option.value === value ? 'choice on' : 'choice'}>
-            <input type="radio" name={label} checked={option.value === value} onChange={() => onChange(option.value)} />
+            <input type="radio" name={group} checked={option.value === value} onChange={() => onChange(option.value)} />
             <span>{option.name}</span>
           </label>
         ))}

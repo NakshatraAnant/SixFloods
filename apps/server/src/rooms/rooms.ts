@@ -1,6 +1,6 @@
 import { randomInt } from 'node:crypto';
 import { CODE_LENGTH, CODE_LETTERS, ROOM_HOURS, readCode } from '@game/online';
-import { type Line, Room } from './room.ts';
+import { type Keep, type Line, Room } from './room.ts';
 
 /** More than one laptop will ever see, and few enough that it cannot be filled up with empty rooms. */
 const MOST_ROOMS = 500;
@@ -14,11 +14,16 @@ export class Rooms {
   private readonly rooms = new Map<string, Room>();
   private readonly sweeper = setInterval(() => this.sweep(), SWEEP).unref();
 
+  constructor(
+    /** Writes down finished games. */
+    private readonly keep: Keep = () => {},
+  ) {}
+
   /** Opens a room with one person in it. */
   create(name: string, line: Line, share: string | null): Entry {
     if (this.rooms.size >= MOST_ROOMS) return { reason: 'There are too many rooms open on this server. Try again later.' };
     const code = this.newCode();
-    const room = new Room(code, () => this.rooms.delete(code));
+    const room = new Room(code, () => this.rooms.delete(code), this.keep);
     const entry = room.join(name, line, share);
     if ('reason' in entry) return entry;
     this.rooms.set(code, room);

@@ -1,6 +1,7 @@
 import type { Difficulty } from '@game/bots';
 import type { HouseId, PresetId } from '@game/data';
 import type { GameEvent, GameMode, PlayerView, Seat, SeatAction } from '@game/engine';
+import type { Answers, ScreenReport } from '@game/records';
 
 /** What the host chooses in the lobby. */
 export interface RoomSettings {
@@ -81,7 +82,11 @@ export type ClientMessage =
   | { type: 'act'; action: SeatAction }
   /** This browser has shown everything up to this step, so a shared clock may start. */
   | { type: 'seen'; step: number }
-  | { type: 'chat'; to: number | null; text: string };
+  | { type: 'chat'; to: number | null; text: string }
+  /** What this screen measured, sent once it has shown the final scores. */
+  | { type: 'report'; report: ScreenReport }
+  /** What this player says about the game afterwards. */
+  | { type: 'answers'; answers: Answers };
 
 /** What the server sends. No message ever holds another player's secrets. */
 export type ServerMessage =

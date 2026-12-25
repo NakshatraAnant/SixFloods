@@ -2,6 +2,7 @@ import type { Member } from '@game/online';
 import { useState } from 'react';
 import { Button } from '../parts/Button.tsx';
 import { GameScreen } from '../play/GameScreen.tsx';
+import { Opinion } from '../play/Opinion.tsx';
 import { navigate } from '../router.tsx';
 import { ParleyClock, TurnClock } from './Clocks.tsx';
 import { RemoveDialog } from './Lobby.tsx';
@@ -44,6 +45,15 @@ export function OnlineTable({ client, game }: { client: RoomClient; game: Online
           talk: <FoldedTalk client={client} />,
           menu: <RoomMenu client={client} />,
           ending: <Ending client={client} />,
+          afterwards: (
+            <Opinion
+              people={[{ seat: game.seat, name: 'You' }]}
+              given={client.answered ? [game.seat] : []}
+              onSend={(_, answers) => client.answer(answers)}
+            >
+              <p>The server has kept the scores and timings of this game, without names and without any messages.</p>
+            </Opinion>
+          ),
           leaving: 'The computer will play on for you, and you cannot come back.',
           away,
         }}

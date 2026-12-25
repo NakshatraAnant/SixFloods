@@ -12,8 +12,8 @@ To resume after an interruption: read `CLAUDE.md`, then this file, then carry on
 | F | Online rooms | **Done** |
 | G | Tutorial and rulebook | **Done** |
 | H | Public site | **Done** |
-| I | Founder studio | Next |
-| | Finish: clean install, full verify, play-through, README | |
+| I | Founder studio | **Done** |
+| | Finish: clean install, full verify, play-through, README | Next |
 
 ## Known gaps
 
@@ -170,3 +170,26 @@ The host sets the number of players, computer players in empty seats, First Floo
 - `packages/data/src/kit.ts` lists the files of the print kit, for the site and for `npm run print`. Only files that exist are offered.
 - `apps/server/src`: `store.ts` keeps everything in `storage/studio.db` (never committed), `hosts.ts` checks and deletes sign-ups, `api.ts` is the list of addresses under `/api`.
 - `packages/records`: the shape of what is kept, shared by the pages and the server.
+
+## I. Founder studio
+
+**Works:** `npm run dev`, then add `/studio` to the address. The key is printed once on the first start and stays in the file `.env`.
+
+- **Playtests.** A form for a phone, in three parts: before, at the table, after. It has a live clock for every phase of every flood, and room for everything the brief asks: date, city, venue, rules version, players and their experience, Houses and seats, rules looked up or played wrongly, cards turned the wrong way, scores by source, pledges, enjoyment, playing again, price, what to take out, and exact quotes. Every answer is saved on the device at once and sent when the server is there. A form can be left and picked up again.
+- **Finished games on screens** write the same record by themselves, without names or chat. Players may add what they thought, or refuse.
+- **Results.** Win rates by House and seat with 95% intervals, and "too few games to tell" below 40 appearances. Minutes per game, flood and action, enjoyment, playing again, price, common errors, quotes. Four piles that are never mixed: at a table, on screens, on screens with the computer, simulated.
+- **Gate 1.** Six gauges against your conditions, with "too early to tell" while there is little evidence.
+- **Finance.** Six sliders, five years of revenue and EBITDA, the cash curve, peak cash need, value and a balance sheet that ties. The base case gives the brief's figures.
+- **Hosts.** Sign-ups with a CSV file and delete. **Files.** Everything as CSV and JSON.
+- The database is empty at first. `npm run demo-data` starts a separate site, on its own port and with its own records, marked as invented on every page.
+
+**Prove it:** `npx vitest run tests/unit/finance.test.ts tests/unit/records.test.ts tests/unit/studio.test.ts tests/unit/studioForm.test.ts tests/unit/keeping.test.ts` and `npx playwright test studio solo`
+
+**How it fits together**
+
+- `packages/records`: the shape of a playtest, how results and the gate are worked out, the finance plan, and the tables for a spreadsheet. No screen and no server in it.
+- `apps/server/src`: `key.ts` makes and checks the key, `playtests.ts` checks every record, `studio.ts` answers the studio's pages, `simulated.ts` reads the simulator's reports from `output/`.
+- `apps/web/src/studio`: one file for each page. `drafts.ts` keeps unfinished forms, `outbox.ts` (one folder up) sends what is waiting, `public/sw.js` lets the form open without a connection.
+- `apps/web/src/game/stopwatch.ts` measures games on screens.
+
+**Limits:** the real inputs of `financial_model.py` are missing (D58). On a phone on your Wi-Fi the form must be opened before the connection is lost (D67).

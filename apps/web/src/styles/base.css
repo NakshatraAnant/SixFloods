@@ -226,6 +226,7 @@ input[type="number"],
 input[type="date"],
 input[type="password"],
 input[type="search"],
+input.short,
 select,
 textarea {
   width: 100%;
@@ -280,6 +281,18 @@ textarea {
   outline: 3px solid var(--river);
   outline-offset: 2px;
   z-index: 1;
+}
+/* Eleven marks in one row, down to the narrowest phone. */
+.marks .choice-row {
+  display: grid;
+  grid-template-columns: repeat(11, minmax(0, 1fr));
+  max-width: 34rem;
+}
+.marks .choice {
+  padding-inline: 0;
+}
+input.short {
+  max-width: 9rem;
 }
 .choices .note {
   margin-top: 0.45rem;

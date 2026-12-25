@@ -2,7 +2,7 @@ import { defineConfig } from '@playwright/test';
 
 /** Browser tests run against the production build, on their own port and with their own storage. */
 const port = Number(process.env.TEST_PORT ?? 4650);
-const storage = '.cache/browser-tests';
+const storage = process.env.TEST_STORAGE ?? '.cache/browser-tests';
 
 export default defineConfig({
   testDir: 'tests/browser',
