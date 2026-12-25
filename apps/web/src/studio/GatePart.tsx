@@ -43,8 +43,8 @@ export function GatePart({ playtests, notes }: { playtests: Playtest[]; notes: G
         <h1>Gate 1</h1>
       </div>
       <p>
-        {met === 0 ? 'None' : met === lines.length ? 'All' : met} of the {lines.length} conditions {met === 1 ? 'is' : 'are'} met. Only
-        games played at a table and logged here count, because this gate is about the boxed game.
+        {met === 0 ? 'None' : met === lines.length ? 'All' : met} of the {lines.length} conditions {met < 2 ? 'is' : 'are'} met. Only games
+        played at a table and logged here count, because this gate is about the boxed game.
       </p>
       <ol className="gate">
         {lines.map((line) => (

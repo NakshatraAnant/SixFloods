@@ -1,6 +1,7 @@
 import { createHash, createHmac, randomInt, timingSafeEqual } from 'node:crypto';
-import { appendFileSync, existsSync, readFileSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdirSync, readFileSync } from 'node:fs';
 import type { IncomingMessage } from 'node:http';
+import { dirname } from 'node:path';
 import { parseEnv } from 'node:util';
 
 const NAME = 'ADMIN_TOKEN';
@@ -29,6 +30,7 @@ export function studioKey(file: string): StudioKey {
   if (known) return { key: known, fresh: false };
   const key = newKey();
   const gap = text === '' || text.endsWith('\n') ? '' : '\n';
+  mkdirSync(dirname(file), { recursive: true });
   appendFileSync(file, `${gap}# Opens the founder's studio. Change it to lock everyone out, and start the server again.\n${NAME}=${key}\n`);
   return { key, fresh: true };
 }

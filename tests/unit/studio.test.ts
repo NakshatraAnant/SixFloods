@@ -105,6 +105,12 @@ describe('The key of the studio', () => {
     expect(studioKey(join(folder, '.env2')).key).not.toBe(first.key);
   });
 
+  it('can be kept in a folder that is not there yet', () => {
+    const deep = join(folder, 'new', 'folder', '.env');
+    expect(studioKey(deep).fresh).toBe(true);
+    expect(studioKey(deep).fresh).toBe(false);
+  });
+
   it('can come from the environment instead', () => {
     vi.stubEnv('ADMIN_TOKEN', 'from-somewhere-else');
     expect(studioKey(file())).toEqual({ key: 'from-somewhere-else', fresh: false });
