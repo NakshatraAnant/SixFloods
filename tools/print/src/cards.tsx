@@ -73,11 +73,11 @@ export function CurrentFront({ strength, house, foot, mono = false }: CurrentPro
       <text x={37.5} y={31} className="numeral-print" fontSize={36} textAnchor="middle" dominantBaseline="central" fill={ink}>
         {strength}
       </text>
-      <Waves strength={strength} x={52} y={31} width={26} gap={8} weight={1.7} stroke={mono ? '#000' : COLOURS.river} />
+      <Waves strength={strength} x={52} y={31} width={26} gap={7.4} weight={1.7} stroke={mono ? '#000' : COLOURS.river} />
       {house && (
         <path
           d={HOUSES[house].mark}
-          transform={`translate(75.500 49.500) scale(${9 / MARK_BOX})`}
+          transform={`translate(75.500 50.400) scale(${9 / MARK_BOX})`}
           fill="none"
           stroke={mono ? '#000' : HOUSES[house].colour}
           strokeWidth={3}
