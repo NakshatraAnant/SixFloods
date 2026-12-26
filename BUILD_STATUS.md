@@ -1,6 +1,6 @@
 # Build status
 
-To resume after an interruption: read `CLAUDE.md`, then this file, then carry on from the first unticked item.
+To resume after an interruption: read `CLAUDE.md`, then this file, then carry on from the first item that is not marked Done. Everything in the brief is done. What nobody could test here is listed at the end, under "Finish".
 
 | | Deliverable | State |
 |---|---|---|
@@ -13,7 +13,7 @@ To resume after an interruption: read `CLAUDE.md`, then this file, then carry on
 | G | Tutorial and rulebook | **Done** |
 | H | Public site | **Done** |
 | I | Founder studio | **Done** |
-| | Finish: clean install, full verify, play-through, README | Next |
+| | Finish: clean install, full verify, play-through, README | **Done** |
 
 ## Known gaps
 
@@ -196,3 +196,27 @@ The host sets the number of players, computer players in empty seats, First Floo
 - `apps/web/src/game/stopwatch.ts` measures games on screens.
 
 **Limits:** the real inputs of `financial_model.py` are missing (D58). On a phone on your Wi-Fi the form must be opened before the connection is lost (D67).
+
+## Finish
+
+**Done on 26 December 2026:**
+
+- Deleted everything that `npm install` brings, and installed it afresh.
+- `npm run verify` on the final code: all 8 checks passed in 3.6 minutes. That is types, lint, 425 unit tests, the finance figures, 2,100 random games, 2,000 simulated games, the print kit, and 48 browser tests.
+- The same 48 browser tests in the engines of Safari and Firefox. All passed. The game with four people passes in Safari's engine only when nothing else runs beside it: four such browsers at once are too much for a small laptop.
+- Played a whole six-flood game by hand and fixed what was confusing, slow or ugly.
+- Looked at every screen at 390, 820 and 1440 pixels, and at all 117 printed pages.
+- Searched the code for unfinished notes and placeholder text, and found none. A test keeps it that way. Went through all 123 buttons and 33 links one by one: each does something.
+- `README.md` for someone who does not program.
+
+**Not tested, because it could not be done here:**
+
+- Nobody has played it yet. The bots only show that the rules hold together.
+- Nothing has been printed on real paper.
+- No real phone, and no second device over Wi-Fi. Phone sizes were tested in browsers on one laptop.
+- "About 8 minutes" for the lessons and "12 minutes" for the host script are estimates.
+- Hosting on the internet, as sketched in the README, was not tried.
+
+**Missing:** `Six_Floods_Blueprint.pdf` and the three files inside it. See `reference/README.md`. So the bots are written from the description, the finance inputs are worked back from the results, and the C program was never run beside the simulator.
+
+**Not pushed:** the GitHub repository is linked as `origin`, and nothing has been sent to it. It is public.
