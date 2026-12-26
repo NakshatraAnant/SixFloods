@@ -23,10 +23,12 @@ To resume after an interruption: read `CLAUDE.md`, then this file, then carry on
 
 **Works:** every rule in version 1.0, in `packages/engine`, reading every number and sentence from `packages/data`.
 Setup, six floods, House powers, omens, guild cards, trades, two-sided offers, pledges, harvest, scoring, tie-breaks, First Flood, and the `1.1-candidate` preset.
+A new version of the rules is one block in `packages/data/src/rules.ts`, and `USUAL_VERSION` in the same file says which one everything follows. The README explains it step by step.
 
 **Prove it:** `npx vitest run tests/unit tests/property`
 
 - `tests/unit/example.test.ts` is the worked example from the brief.
+- `tests/unit/versions.test.ts` guards the numbers of version 1.0. The tests of single rules always use 1.0, whatever the usual version is.
 - `tests/property` plays 2,100 random games at 4 to 8 players and checks: no crash or deadlock, card counts, grain, slots, west/east mirror, replay, and that hidden information never reaches a view.
 
 **How to use it:** `createGame(setup, seed)`, then `applyAction(state, action)`. When `isAutomatic(state.phase)`, send `{ type: 'advance' }`; that is what lets the screen show one step at a time. Never show a `GameState`: call `viewFor(state, seat)`.
@@ -88,7 +90,8 @@ Solo against 3 to 7 computer players, or several people round one screen. First 
 | `pass-and-play.test.ts` | Every cover screen holds nothing but the cover, in a four-player flood |
 | `refresh.test.ts` | A refresh in Works, half way through committing, during the reveal and after the flood |
 | `keyboard.test.ts` | A turn played with the keyboard alone, and "You need 3 grain, you have 2" |
-| `sound-page.test.ts` | No sideways scrolling and no serious accessibility failure at 360, 820 and 1440 pixels, on every kind of screen, with eight players |
+| `sound-page.test.ts`, `sound-shared.test.ts` | No sideways scrolling, nothing cut off at the side and no serious accessibility failure at 360, 820 and 1440 pixels, on every kind of screen, with eight players, online and passing one device round |
+| `tight.test.ts` | Five different cards fit a narrow phone, and the whole board fits a low laptop window |
 
 **How it fits together**
 
