@@ -219,4 +219,4 @@ The host sets the number of players, computer players in empty seats, First Floo
 
 **Missing:** `Six_Floods_Blueprint.pdf` and the three files inside it. See `reference/README.md`. So the bots are written from the description, the finance inputs are worked back from the results, and the C program was never run beside the simulator.
 
-**Not pushed:** the GitHub repository is linked as `origin`, and nothing has been sent to it. It is public.
+**On GitHub:** the founder asked for it on 26 December 2026, and `main` was pushed to the repository linked as `origin`. It is public. Later changes stay on this laptop until the founder asks for another push.
