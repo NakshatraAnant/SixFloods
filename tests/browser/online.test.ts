@@ -53,6 +53,11 @@ class Person {
   }
 }
 
+/** People leave when their test is over, so that nobody sits at a table while the next test runs. */
+test.afterEach(async ({ browser }) => {
+  await Promise.all(browser.contexts().map((context) => context.close()));
+});
+
 test('four people finish an online game with a trade, a pledge kept, a pledge broken and a lost connection', async ({ browser }) => {
   const asha = await Person.sitDown(browser, 'Asha', 1440, 900);
   const ben = await Person.sitDown(browser, 'Ben', 390, 844);

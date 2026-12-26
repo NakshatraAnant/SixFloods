@@ -140,6 +140,7 @@ Please leave the numbers of version 1.0 as they are. Old results would lose thei
 | What you see | What to do |
 |---|---|
 | A phone cannot open the address | Is it on the same Wi-Fi, and not a guest network? Switch off any VPN. In the Windows settings for your Wi-Fi, choose **Private network** |
+| On an old phone the page stays empty or looks broken | Its browser is too old. The game needs one from 2023 or later, or iOS 15.4 on an iPhone. Update it, or use another phone |
 | The address shows a different number at the end | Port 4600 was busy, so the game took the next free one. Use the address in the black window |
 | "There is no build yet" | You ran `npm start`. Run `npm run build` first, or use `npm run dev` |
 | You lost the studio key | Open `.env` in Notepad. It is the part after `ADMIN_TOKEN=` |

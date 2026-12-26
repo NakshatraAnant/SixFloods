@@ -15,7 +15,8 @@ export default defineConfig({
   build: {
     outDir: 'dist',
     emptyOutDir: true,
-    target: 'es2022',
+    // Browsers from 2023 or later, and iPhones from iOS 15.4. Firefox came last to one thing the styles need.
+    target: ['chrome108', 'safari15.4', 'firefox121'],
     // The libraries change less often than the game, so browsers can keep them for longer.
     rolldownOptions: { output: { codeSplitting: { groups: [{ name: 'libraries', test: /node_modules/ }] } } },
   },

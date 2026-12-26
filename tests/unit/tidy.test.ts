@@ -36,4 +36,9 @@ describe('the code as a whole', () => {
     const switched = new RegExp(`\\b(it|test|describe)\\.(${['sk' + 'ip', 'on' + 'ly', 'fix' + 'me', 'to' + 'do'].join('|')})\\b`);
     expect(having(switched)).toEqual([]);
   });
+
+  it('lets nothing on a page move for ever, which would empty the battery of a phone while people think', () => {
+    const endless = new RegExp(['\\binfi' + 'nite\\b', '<ani' + 'mate', 'repeat' + 'Count'].join('|'));
+    expect(having(endless).filter((path) => /^(apps\/web|packages\/ui)\//.test(path))).toEqual([]);
+  });
 });

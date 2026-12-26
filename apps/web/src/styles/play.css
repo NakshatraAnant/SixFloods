@@ -1419,9 +1419,9 @@ button.guild-card:hover {
   }
   .band-tools .speed select {
     min-height: 2.2rem;
-    padding: 0.2rem 0.4rem;
+    padding: 0.2rem 2rem 0.2rem 0.6rem;
     border-color: rgb(255 255 255 / 0.45);
-    background: var(--deep);
+    background-color: var(--deep);
     color: var(--on-deep);
   }
   .band-tools .speed select:focus-visible {

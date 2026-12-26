@@ -78,6 +78,10 @@ Results are in `BUILD_STATUS.md` under C, with the explanation in `output/balanc
 
 **D71. The river often repeats itself. Review.** When I played a whole game against four normal computer players, floods 3 to 6 all took the same course. Everyone builds stilthouses along the old bed and then pushes the river back to them. Between normal computer players the whole course repeats in about a quarter to a half of the later floods at four players, a seventh to two fifths at six, and a tenth at eight. I changed nothing: people may play differently. Watch for it in your first playtests.
 
+**D73. Movement on the board rests after five seconds.** Glowing places and running water used to move for as long as a page was open. That kept a phone at work while people were only thinking, and drained its battery. Now both draw the eye for just under five seconds. Then the glow stays and the movement stops.
+
+**D74. Which browsers it is built for.** Any browser from 2023 or later (for Firefox, from the end of that year), and iPhones and iPads from iOS 15.4. `npm run verify` tests in the engine of Chrome, Edge and most Android phones. I also ran the same 48 tests in the engines of Safari and Firefox on 26 December 2026. All of them passed there, the game with four people only when nothing else ran beside it. No real phone has been used yet.
+
 ## Print kit
 
 **D28. Open design issue: Spring Tide has no card of its own in the blueprint. Review.**

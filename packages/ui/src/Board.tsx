@@ -400,7 +400,8 @@ function River({ g, course, growing }: { g: Geometry; course: number[]; growing:
       {mouths.map((d) => (
         <path key={d} className="water mouth" d={d} strokeWidth={w * 0.62} />
       ))}
-      <path className="current" d={`${legs.join('')}${mouths.join('')}`} strokeWidth={Math.max(1, w * 0.13)} />
+      {/* The key makes the water flow afresh with every tier the river enters. */}
+      <path key={course.join()} className="current" d={`${legs.join('')}${mouths.join('')}`} strokeWidth={Math.max(1, w * 0.13)} />
     </g>
   );
 }

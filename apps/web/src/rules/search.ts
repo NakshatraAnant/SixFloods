@@ -31,10 +31,10 @@ const fold = (text: string) => Array.from(text, (letter) => letter.normalize('NF
 /** Whole words, whatever their ending: "tie" also finds "ties", and "prophecies" finds "prophecy". */
 const wholeWord = (stem: string) => {
   const forms = stem.length > 2 && stem.endsWith('y') ? `${stem.slice(0, -1)}(?:y|ies|ied)` : `${stem}(?:s|es|d|ed)?`;
-  return new RegExp(`(?<![a-z0-9])${forms}(?![a-z0-9])`, 'g');
+  return new RegExp(`\\b${forms}\\b`, 'g');
 };
 /** A word that is still being typed. */
-const beginning = (stem: string) => new RegExp(`(?<![a-z0-9])${stem}[a-z0-9]*`, 'g');
+const beginning = (stem: string) => new RegExp(`\\b${stem}[a-z0-9]*`, 'g');
 
 function patternsFor(query: string, everything: string): RegExp[] {
   const words = fold(query)

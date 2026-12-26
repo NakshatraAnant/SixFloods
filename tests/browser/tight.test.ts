@@ -7,6 +7,8 @@ test('a hand with every strength fits beside its button on a narrow phone', asyn
   await chooseSpeed(page, 'instant');
   await startGame(page, { full: true });
   await new Hand(page).playUntil((offer) => offer === 'commit');
+  // Every computer player that locks its cards saves the game, and would write over the hand set below.
+  await expect(page.locator('.player .mark.done')).toHaveCount(4);
   await page.evaluate(() => {
     const game = JSON.parse(localStorage.getItem('game')!);
     game.state.secret.hands[0] = [1, 1, 2, 2, 3, 3, 4, 5];

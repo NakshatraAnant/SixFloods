@@ -148,8 +148,11 @@
   fill: none;
   stroke: var(--pale-river);
   stroke-dasharray: 9 15;
+  /* Every stretch begins with a gap: a dash there would bend round the corner. */
+  stroke-dashoffset: 12;
   stroke-linecap: round;
-  animation: drift 1.6s linear infinite;
+  /* Movement draws the eye for under five seconds and then rests, which also spares the battery of a phone. */
+  animation: drift 1.6s linear 3;
 }
 .board .trickle {
   fill: none;
@@ -194,7 +197,7 @@
   stroke: #f0b429;
   stroke-width: 9;
   opacity: 0.75;
-  animation: glow 1.8s ease-in-out infinite;
+  animation: glow 1.6s ease-in-out 3;
 }
 .board .legal .ring {
   stroke: var(--ink);
@@ -250,7 +253,7 @@
 
 @keyframes drift {
   to {
-    stroke-dashoffset: -24;
+    stroke-dashoffset: -12;
   }
 }
 @keyframes glow {
