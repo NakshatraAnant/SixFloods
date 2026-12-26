@@ -1,12 +1,13 @@
-import { ACTION_TEXT, count, DISTRICT_COUNT, type WorksActionId } from '@game/data';
+import { ACTION_TEXT, count, DISTRICT_COUNT, uncapital, type WorksActionId } from '@game/data';
 import type { Action } from '@game/engine';
-import type { ReactNode } from 'react';
+import { type ReactNode, useRef } from 'react';
 import { Button } from '../parts/Button.tsx';
 import { GuildFace } from './cards.tsx';
 import type { Mode } from './choice.ts';
 import { useCompact, usePlay } from './context.tsx';
 import { DistrictSheet } from './DistrictSheet.tsx';
 import { Foot } from './Foot.tsx';
+import { useKeepInPanel } from './sight.ts';
 
 const NONE_LEFT: Record<Exclude<Mode, 'gather'>, string> = {
   settle: 'There is no free slot for you.',
@@ -53,6 +54,9 @@ export function WorksPanel() {
   // A phone has room for the actions or for what follows from one, not both.
   const actions = !compact || (mode === null && !draft);
   const sheet = district !== null && <DistrictSheet district={district} actions={!districtMode && !draft} />;
+  // Beside the board the button just pressed still says what it does. On a phone it has made way.
+  const does = (id: WorksActionId) =>
+    compact ? `${ACTION_TEXT[id].name}: ${uncapital(ACTION_TEXT[id].short(view.rules))}.` : `${ACTION_TEXT[id].name}.`;
 
   return (
     <Foot>
@@ -89,7 +93,7 @@ export function WorksPanel() {
       )}
       {mode === 'commission' && !draft && <NextStep prompt="Choose a guild card." compact={compact} />}
       {mode === 'commission' && !(compact && draft) && <GuildRow />}
-      {districtMode && district === null && <NextStep prompt={`${ACTION_TEXT[mode].name}: choose a glowing district.`} compact={compact} />}
+      {districtMode && district === null && <NextStep prompt={`${does(mode)} Choose a glowing district.`} compact={compact} />}
       {!compact && sheet}
     </Foot>
   );
@@ -98,8 +102,10 @@ export function WorksPanel() {
 /** What to do after picking an action, with the way back on small screens. */
 function NextStep({ prompt, compact, children }: { prompt: string; compact: boolean; children?: ReactNode }) {
   const { choice } = usePlay();
+  const step = useRef<HTMLDivElement>(null);
+  useKeepInPanel(step, prompt);
   return (
-    <div className="next-step">
+    <div className="next-step" ref={step}>
       <p className="prompt" role="status">
         {prompt}
       </p>
@@ -118,7 +124,7 @@ function NextStep({ prompt, compact, children }: { prompt: string; compact: bool
 const same = (a: Action | null, b: Action) => a !== null && JSON.stringify(a) === JSON.stringify(b);
 
 function ActionButton({ id, why, on, onClick }: { id: WorksActionId; why: string | null; on: boolean; onClick: () => void }) {
-  const { shown } = usePlay();
+  const { rules } = usePlay().shown.view;
   const compact = useCompact();
   const text = ACTION_TEXT[id];
   return (
@@ -129,11 +135,18 @@ function ActionButton({ id, why, on, onClick }: { id: WorksActionId; why: string
       aria-disabled={why ? true : undefined}
       onClick={() => !why && onClick()}
     >
-      <strong>{text.name}</strong>
-      {why ? (
-        <span className="why">{why}</span>
+      {compact ? (
+        <>
+          <strong>{text.name}</strong>
+          {why ? <span className="why">{why}</span> : <span className="cost">{text.tiny(rules)}</span>}
+        </>
       ) : (
-        <span className="cost">{compact ? text.tiny(shown.view.rules) : text.cost(shown.view.rules)}</span>
+        <>
+          <span className="action-name">
+            <strong>{text.name}</strong> <span className="cost">{text.price(rules)}</span>
+          </span>{' '}
+          <span className="does">{text.short(rules)}</span> {why && <span className="why">{why}</span>}
+        </>
       )}
     </button>
   );
@@ -143,8 +156,10 @@ function ActionButton({ id, why, on, onClick }: { id: WorksActionId; why: string
 export function GuildRow() {
   const { session, shown, choice } = usePlay();
   const { view, seat } = shown;
+  const row = useRef<HTMLUListElement>(null);
+  useKeepInPanel(row, 'offer');
   return (
-    <ul className="guild-row" aria-label="Guild cards on offer">
+    <ul className="guild-row" ref={row} aria-label="Guild cards on offer">
       {view.guildRow.map((card, slot) => {
         const place = `${slot}-${card}`;
         if (!card) {

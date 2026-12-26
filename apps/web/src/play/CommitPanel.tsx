@@ -8,7 +8,7 @@ import { stacks } from './cards.tsx';
 import { usePlay } from './context.tsx';
 import { Foot } from './Foot.tsx';
 import { Pledges } from './ParleyPanel.tsx';
-import { useKeepInSight } from './sight.ts';
+import { useKeepInPanel, useKeepInSight } from './sight.ts';
 
 /** What the player is half way through: a card in the fingers, or a place chosen first. */
 type Aim = { card: number } | { tier: number; side: Side } | null;
@@ -25,6 +25,8 @@ export function CommitPanel() {
   // Once a card is in the fingers, the tiers it could go to must be on the screen.
   const height = rows.current?.getBoundingClientRect().height ?? 300;
   useKeepInSight(() => rows.current, aim ? { from: 0, to: height } : null);
+  const placed = own?.commit.cards.filter(Boolean).length ?? 0;
+  useKeepInPanel(rows, aim || placed > 0 ? `${aim ? 'aiming' : 'placed'} ${placed}` : null);
   if (!own) return null;
   if (seat === null) return <LockedPlan />;
 
@@ -50,7 +52,6 @@ export function CommitPanel() {
     else setAim(aim && 'card' in aim && aim.card === strength ? null : { card: strength });
   };
 
-  const placed = own.commit.cards.filter(Boolean).length;
   const course = plan.map((tier) => tier.position);
   const worth = courseValue(view, seat, course);
   const brings = [worth.grain > 0 ? `${worth.grain} grain` : '', worth.points > 0 ? count(worth.points, 'point') : ''].filter(Boolean);
@@ -63,7 +64,7 @@ export function CommitPanel() {
         ? `Now choose a card to push ${tierName(aim.tier)} ${SIDE_NAMES[aim.side]}.`
         : placed === 0
           ? 'Choose a card, then where it pushes.'
-          : 'Tap the other side to turn a card. Tap the card to take it back.');
+          : 'Tap a card to take it back, the other side to turn it.');
 
   return (
     <div className="commit">

@@ -2,7 +2,7 @@ import { OMENS, PRODUCT_NAME } from '@game/data';
 import { type Seat, type Telling, windOf } from '@game/engine';
 import { WindIcon } from '@game/ui';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { type GameSession, useShown } from '../game/session.ts';
+import { betweenFloods, type GameSession, useShown } from '../game/session.ts';
 import { Button } from '../parts/Button.tsx';
 import { useMedia, useTitle } from '../parts/hooks.ts';
 import { useOpenedRule } from '../rules/opened.ts';
@@ -22,7 +22,7 @@ import { Players } from './Players.tsx';
 import { DiscardPanel, TurnCardPanel } from './PrivatePanels.tsx';
 import { RiverPanel, ShowControls } from './RiverPanel.tsx';
 import { Stage } from './Stage.tsx';
-import { headline, ruleFor } from './status.ts';
+import { headline, omenTurned, omenWords, ruleFor } from './status.ts';
 import { TopBand } from './TopBand.tsx';
 import { usePauseToRead } from './usePauseToRead.ts';
 import { WhyDialog } from './WhyDialog.tsx';
@@ -56,12 +56,16 @@ export function GameScreen({ session, you, onAgain, onLeave, sharing, extras = N
   const [dock, setDock] = useState<HTMLElement | null>(null);
   const { view, cover, open } = shown;
   const side = useRef<HTMLDivElement>(null);
+  const { seat } = shown;
   useEffect(() => {
-    // A new step of the flood is read from its headline, unless someone is in the middle of typing.
     if (view.phase === 'finished') window.scrollTo(0, 0);
+  }, [view.phase]);
+  // A new step, and every new turn, is read from its headline.
+  useEffect(() => {
+    // Not while someone is in the middle of typing.
     const typing = document.activeElement instanceof HTMLInputElement && side.current?.contains(document.activeElement);
     if (!typing) side.current?.scrollTo(0, 0);
-  }, [view.phase]);
+  }, [view.phase, seat]);
   useTitle(`${view.phase === 'finished' ? 'Final scores' : view.flood === 0 ? 'Setting up' : `Flood ${view.flood}`} | ${PRODUCT_NAME}`);
 
   const telling: Telling = useMemo(
@@ -128,17 +132,12 @@ export function GameScreen({ session, you, onAgain, onLeave, sharing, extras = N
 /** Says what is happening, whose turn it is and what can be done. */
 function Status() {
   const { shown, telling, look, extras } = usePlay();
-  const { view, seat, people, resting } = shown;
+  const { view, seat, people } = shown;
   const { title, detail } = headline(shown, telling);
-  const omen = view.omen && !resting && !['scoring', 'finished', 'setup'].includes(view.phase) ? OMENS[view.omen] : null;
-  const lookers =
-    !look || view.phase === 'finished' || resting
-      ? []
-      : view.phase === 'works' && seat !== null
-        ? [seat]
-        : view.phase === 'parley'
-          ? people
-          : [];
+  const over = view.phase === 'finished' || betweenFloods(view);
+  // While the omen is being turned over, the headline says all of this.
+  const omen = over || omenTurned(shown) ? null : view.omen;
+  const lookers = !look || over ? [] : view.phase === 'works' && seat !== null ? [seat] : view.phase === 'parley' ? people : [];
   return (
     <div className={seat !== null ? 'status yours' : 'status'}>
       <h1 aria-live="polite">{title}</h1>
@@ -157,8 +156,7 @@ function Status() {
             label={windOf(view) === 'W' ? 'Wind from the east, blowing west' : 'Wind from the west, blowing east'}
           />
           <span>
-            <strong>{omen.name}.</strong> {omen.text(view.rules)}
-            {omen.kind === 'wind' ? '' : ` Ties go ${omen.wind === 'W' ? 'west' : 'east'}.`} <Term rule="ties">About ties</Term>
+            <strong>{OMENS[omen].name}.</strong> {omenWords(omen, view.rules)} <Term rule="ties">About ties</Term>
           </span>
         </p>
       )}
@@ -177,8 +175,8 @@ function Status() {
 
 function Panel({ onAgain, onLeave }: { onAgain: () => void; onLeave: () => void }) {
   const { shown, extras } = usePlay();
-  const { view, seat, resting } = shown;
-  if (resting) return <HarvestPanel />;
+  const { view, seat } = shown;
+  if (betweenFloods(view)) return <HarvestPanel />;
   switch (view.phase) {
     case 'setup':
       return <SetupPanel />;

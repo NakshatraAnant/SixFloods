@@ -3,7 +3,7 @@ import type { ServerMessage, Step } from '@game/online';
 import type { ScreenReport } from '@game/records';
 import { type LogLine, tellEvents } from '../game/log.ts';
 import { thinkingTime } from '../game/pacing.ts';
-import { GameSession, harvestAfter, type Shown } from '../game/session.ts';
+import { betweenFloods, GameSession, harvestAfter, type Shown } from '../game/session.ts';
 import { Stopwatch } from '../game/stopwatch.ts';
 import { pace } from '../settings.ts';
 
@@ -15,14 +15,12 @@ const MOVING_CARDS: Action['type'][] = ['putCard', 'takeBack', 'sluice'];
 /** A step with nothing to watch, such as a card moved in secret or a rival who is done talking. */
 const isQuiet = (step: Step) => step.events.every((event) => event.type === 'drafted');
 
-const floodIsOver = (view: PlayerView) => (view.phase === 'omen' && view.flood > 0) || view.phase === 'scoring';
+let games = 0;
 
 /**
  * A game whose real state is on the server. Steps arrive as fast as they happen and are shown one after another
  * at this screen's own speed. This player's turn begins when the show has caught up.
  */
-let games = 0;
-
 export class OnlineGame extends GameSession {
   /** Tells one game from the next, so that the screen starts afresh. */
   readonly id = ++games;
@@ -142,7 +140,7 @@ export class OnlineGame extends GameSession {
   private playNext = (): void => {
     for (;;) {
       const { view } = this.shown;
-      if (floodIsOver(view) && this.restedAfter !== view.flood) {
+      if (betweenFloods(view) && this.restedAfter !== view.flood) {
         this.busy = false;
         this.stopHere({ resting: true, moment: null });
         this.clock.run(LONGEST_REST, this.goOn);

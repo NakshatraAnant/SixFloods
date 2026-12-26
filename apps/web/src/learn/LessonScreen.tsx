@@ -2,7 +2,7 @@ import { PRODUCT_NAME } from '@game/data';
 import type { Telling } from '@game/engine';
 import { MenuIcon, SoundIcon } from '@game/ui';
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
-import { useShown } from '../game/session.ts';
+import { betweenFloods, useShown } from '../game/session.ts';
 import { sounds } from '../game/sound.ts';
 import { Button } from '../parts/Button.tsx';
 import { Dialog } from '../parts/Dialog.tsx';
@@ -152,6 +152,7 @@ function Panel({ place }: { place: Place }) {
   const { shown } = usePlay();
   const { view, seat, harvest } = shown;
   if (place.lesson < FIRST_WITH_PANELS) return null;
+  if (betweenFloods(view)) return <HarvestPanel />;
   switch (view.phase) {
     case 'works':
       return seat === null ? <Controls /> : <WorksPanel />;
@@ -165,8 +166,6 @@ function Panel({ place }: { place: Place }) {
     case 'silt':
     case 'discard':
       return <HarvestPanel />;
-    case 'omen':
-      return view.flood > 0 ? <HarvestPanel /> : null;
     default:
       return null;
   }

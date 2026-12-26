@@ -1,5 +1,5 @@
 import { DIFFICULTIES, DIFFICULTY_TEXT, type Difficulty } from '@game/bots';
-import { capital, HOUSE_LIST, type HouseId, number, PRESETS, type PresetId, RULES } from '@game/data';
+import { capital, HOUSE_LIST, HOUSES, type HouseId, number, PRESETS, type PresetId, RULES } from '@game/data';
 import { Choices, Stepper, Tick } from '../parts/fields.tsx';
 
 /** The choices that begin every new game, on one screen or online. */
@@ -38,7 +38,7 @@ export function CountChoice({
   return (
     <div className="field">
       <span className="field-name">How many players?</span>
-      <Stepper label="players" value={value} min={min} max={RULES.maxPlayers} onChange={onChange} />
+      <Stepper label="players" less="Fewer" value={value} min={min} max={RULES.maxPlayers} onChange={onChange} />
     </div>
   );
 }
@@ -96,6 +96,31 @@ export function RulesChoice({ value, players, onChange }: { value: PresetId; pla
       options={(Object.keys(PRESETS) as PresetId[]).map((id) => ({ value: id, name: PRESETS[id].label, note: PRESETS[id].note }))}
       onChange={onChange}
     />
+  );
+}
+
+/** What the House just chosen can do, before anyone has to play it. */
+export function HousePower({
+  house,
+  powers,
+  players,
+  preset,
+}: {
+  house: HouseId | '';
+  powers: boolean;
+  players: number;
+  preset: PresetId;
+}) {
+  if (!house) return null;
+  const { title, power } = HOUSES[house];
+  const { rules } = PRESETS[preset];
+  return (
+    <p className="note house-power">
+      <strong>{title}.</strong>{' '}
+      {powers
+        ? `${power(rules, players)} Starts with ${rules.startingGrain[house]} grain.`
+        : 'House powers are off, so this only chooses a colour and a mark.'}
+    </p>
   );
 }
 

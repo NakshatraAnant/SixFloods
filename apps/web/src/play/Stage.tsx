@@ -2,7 +2,7 @@ import { districtName, listOf, tierName, tierOf, type DistrictId } from '@game/d
 import { leveeStrength, projectCourse, slotLimit, windOf, type GameEvent, type PlayerView } from '@game/engine';
 import { Board, boardGeometry, plateAt, type Gain, type Turning } from '@game/ui';
 import { useCallback, useMemo } from 'react';
-import type { Moment, Shown } from '../game/session.ts';
+import { betweenFloods, type Moment, type Shown } from '../game/session.ts';
 import { TIER_BEATS } from '../game/pacing.ts';
 import { useSize } from '../parts/hooks.ts';
 import { useCompact, usePlay } from './context.tsx';
@@ -66,8 +66,7 @@ function noticedIn(moment: Moment | null, you: number | null): ReadonlySet<Distr
 /** Which river to draw. Between floods the last course still runs. */
 function rivers(shown: Shown): { course: number[]; oldBed: number[] | null; earlier: number[][] } {
   const { view } = shown;
-  const between =
-    view.course.length === 0 && (shown.resting || view.phase === 'omen' || view.phase === 'scoring' || view.phase === 'finished');
+  const between = view.course.length === 0 && (betweenFloods(view) || view.phase === 'finished');
   if (between && view.oldBed) return { course: view.oldBed, oldBed: null, earlier: view.courses.slice(0, -1) };
   return { course: view.course, oldBed: view.oldBed, earlier: view.courses.slice(0, -1) };
 }
@@ -111,7 +110,7 @@ export function Stage() {
   }, [view]);
 
   const { course, oldBed, earlier } = rivers(shown);
-  const harvest = shown.resting || ['beside', 'under', 'silt', 'discard', 'scoring'].includes(view.phase);
+  const harvest = betweenFloods(view) || ['beside', 'under', 'silt', 'discard'].includes(view.phase);
   const projection = useProjection(view, seat);
   const houses = useMemo(() => view.players.map((player) => player.house), [view.players]);
   const turning = useMemo(() => turningOf(moment), [moment]);

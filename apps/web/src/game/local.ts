@@ -22,7 +22,7 @@ import { getSettings, pace } from '../settings.ts';
 import { forget, readSaved, save } from '../store.ts';
 import type { LogLine } from './log.ts';
 import { thinkingTime } from './pacing.ts';
-import { GameSession, type Cover, type Shown } from './session.ts';
+import { betweenFloods, GameSession, type Cover, type Shown } from './session.ts';
 import { Stopwatch, type WatchNotes } from './stopwatch.ts';
 
 export interface LocalSetup {
@@ -261,8 +261,7 @@ export class LocalGame extends GameSession {
       this.save();
       return;
     }
-    const floodIsOver = (s.phase === 'omen' && s.flood > 0) || s.phase === 'scoring';
-    if (floodIsOver && this.restedAfter !== s.flood) {
+    if (betweenFloods(s) && this.restedAfter !== s.flood) {
       this.stopHere({ resting: true, moment: null });
       return;
     }

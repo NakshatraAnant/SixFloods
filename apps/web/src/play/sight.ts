@@ -1,6 +1,6 @@
-import { useEffect } from 'react';
+import { type RefObject, useEffect } from 'react';
 import { useCalm } from '../parts/hooks.ts';
-import { usePlay } from './context.tsx';
+import { useCompact, usePlay } from './context.tsx';
 
 /** A stretch of an element, in pixels from its top. */
 export interface Stretch {
@@ -32,4 +32,28 @@ export function useKeepInSight(box: () => Element | null, stretch: Stretch | nul
     });
     return () => cancelAnimationFrame(frame);
   }, [dock, from, to, calm]);
+}
+
+/**
+ * On a desk, scrolls the column beside the board just enough that all of `box` stands clear of the bar at its foot.
+ * If it cannot all fit, its top wins. It runs whenever `key` changes to something new.
+ */
+export function useKeepInPanel(box: RefObject<HTMLElement | null>, key: string | number | null): void {
+  const compact = useCompact();
+  const calm = useCalm();
+  useEffect(() => {
+    if (compact || key === null) return;
+    // The bar at the foot takes its place first.
+    const frame = requestAnimationFrame(() => {
+      const panel = box.current?.closest('.play-side');
+      if (!box.current || !panel) return;
+      const { top, bottom } = box.current.getBoundingClientRect();
+      const edge = panel.getBoundingClientRect();
+      const bar = panel.querySelector('.confirm-bar, .hand-bar')?.getBoundingClientRect();
+      const floor = Math.min(edge.bottom, bar?.top ?? edge.bottom) - 8;
+      const by = Math.min(Math.max(0, bottom - floor), top - edge.top - 8);
+      if (Math.abs(by) > 2) panel.scrollBy({ top: by, behavior: calm ? 'auto' : 'smooth' });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [compact, key, calm, box]);
 }

@@ -7,7 +7,9 @@ export interface WorksActionText {
   id: WorksActionId;
   name: string;
   cost: (rules: Rules) => string;
-  /** The cost in as few letters as possible, for phones. */
+  /** The cost, short enough to stand beside the name. */
+  price: (rules: Rules) => string;
+  /** What fits under the name on a phone. */
   tiny: (rules: Rules) => string;
   text: (rules: Rules) => string;
   /** One line for mats and House boards. */
@@ -21,6 +23,7 @@ export const ACTION_TEXT: Record<WorksActionId, WorksActionText> = {
     id: 'settle',
     name: 'Settle',
     cost: (r) => `${r.settleBaseCost} grain + the district's silt`,
+    price: (r) => `${r.settleBaseCost} grain + silt`,
     tiny: (r) => `${r.settleBaseCost} grain + silt`,
     text: () => 'Place a steading from your supply in a free slot where you have no piece.',
     short: () => 'Place a steading in a free slot',
@@ -30,6 +33,7 @@ export const ACTION_TEXT: Record<WorksActionId, WorksActionText> = {
     id: 'raise',
     name: 'Raise',
     cost: (r) => `${r.raiseCost} grain`,
+    price: (r) => `${r.raiseCost} grain`,
     tiny: (r) => `${r.raiseCost} grain`,
     text: () => 'Replace one of your steadings with a stilthouse. The steading returns to your supply.',
     short: () => 'Turn a steading into a stilthouse',
@@ -39,6 +43,7 @@ export const ACTION_TEXT: Record<WorksActionId, WorksActionText> = {
     id: 'embank',
     name: 'Embank',
     cost: (r) => `${r.embankCost} grain`,
+    price: (r) => `${r.embankCost} grain`,
     tiny: (r) => `${r.embankCost} grain`,
     text: () => 'Place a levee where you have a steading and there is no levee.',
     short: () => 'Place a levee where you have a steading',
@@ -48,6 +53,7 @@ export const ACTION_TEXT: Record<WorksActionId, WorksActionText> = {
     id: 'commission',
     name: 'Commission',
     cost: () => 'The cost on the card',
+    price: () => 'on the card',
     tiny: () => 'A guild card',
     text: (r) => `Take a face-up guild card and refill the row. You may hold ${r.guildLimit} at most.`,
     short: () => 'Take a guild card from the row',
@@ -57,6 +63,7 @@ export const ACTION_TEXT: Record<WorksActionId, WorksActionText> = {
     id: 'tithe',
     name: 'Tithe',
     cost: (r) => `${r.titheCost} grain`,
+    price: (r) => `${r.titheCost} grain`,
     tiny: (r) => `${r.titheCost} grain, score ${r.tithePoints}`,
     text: (r) => `Score ${r.tithePoints}. Once per flood.`,
     short: (r) => `Score ${r.tithePoints}, once per flood`,
@@ -66,6 +73,7 @@ export const ACTION_TEXT: Record<WorksActionId, WorksActionText> = {
     id: 'gather',
     name: 'Gather',
     cost: () => 'Free',
+    price: () => 'free',
     tiny: (r) => `${r.gatherGrain} grain or ${r.gatherCards} cards`,
     text: (r) => `Take ${r.gatherGrain} grain, or draw ${r.gatherCards} Current cards.`,
     short: (r) => `Take ${r.gatherGrain} grain or draw ${r.gatherCards} cards`,

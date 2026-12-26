@@ -1,6 +1,6 @@
-import { count, HOUSES, OMENS, SIDE_NAMES, tierName } from '@game/data';
+import { count, HOUSES, type OmenId, OMENS, type Rules, SIDE_NAMES, tierName } from '@game/data';
 import { describeEvent, type GameEvent, type Phase, type Telling } from '@game/engine';
-import type { Shown } from '../game/session.ts';
+import { betweenFloods, type Shown } from '../game/session.ts';
 
 /** The six steps of a flood, as the band along the top shows them. */
 export const STEPS = ['Omen', 'Works', 'Parley', 'Commit', 'River', 'Harvest'] as const;
@@ -20,11 +20,24 @@ const STEP_OF: Partial<Record<Phase, number>> = {
   discard: 5,
 };
 
+/** The omen being turned over right now, which the headline announces. */
+export function omenTurned({ moment }: Shown): Extract<GameEvent, { type: 'floodBegan' }> | undefined {
+  return moment?.events.find((event): event is Extract<GameEvent, { type: 'floodBegan' }> => event.type === 'floodBegan');
+}
+
+/** What an omen does. Every omen settles ties, whatever else it brings. */
+export function omenWords(id: OmenId, rules: Rules): string {
+  const omen = OMENS[id];
+  const effect = omen.text(rules);
+  return omen.kind === 'wind' ? effect : `${effect} Ties go ${SIDE_NAMES[omen.wind]}.`;
+}
+
 export function stepOf(shown: Shown): number | null {
-  if (shown.resting) return 5;
   const { phase, flood } = shown.view;
-  if (flood === 0 || phase === 'scoring' || phase === 'finished') return null;
-  return STEP_OF[phase] ?? null;
+  if (flood === 0 || phase === 'finished') return null;
+  if (betweenFloods(shown.view)) return STEPS.indexOf('Harvest');
+  // The rules turn an omen in no time. On screen it stands for a moment.
+  return omenTurned(shown) ? STEPS.indexOf('Omen') : (STEP_OF[phase] ?? null);
 }
 
 /** The part of the rulebook that covers what is on screen. */
@@ -46,9 +59,9 @@ const RULE_OF: Record<Phase, string> = {
   finished: 'end',
 };
 
-export function ruleFor({ view, moment, resting }: Shown): string {
-  if (resting) return 'harvest';
-  return moment?.events.some((event) => event.type === 'floodBegan') ? 'omen' : RULE_OF[view.phase];
+export function ruleFor(shown: Shown): string {
+  if (betweenFloods(shown.view)) return 'harvest';
+  return omenTurned(shown) ? 'omen' : RULE_OF[shown.view.phase];
 }
 
 const ORDINALS = ['First', 'Second', 'Third', 'Fourth'];
@@ -66,7 +79,7 @@ export function headline(shown: Shown, telling: Telling): Headline {
   const yours = seat !== null;
   const turnTitle = (s: number) => (s === you ? 'Your turn' : `${name(s)}'s turn`);
 
-  if (shown.resting) {
+  if (betweenFloods(view)) {
     return view.phase === 'scoring'
       ? { title: 'The last flood is over', detail: 'See what the river brought, then count the final scores.' }
       : { title: `Flood ${view.flood} is over`, detail: 'See what the river brought. Its course is now the old bed.' };
@@ -80,16 +93,13 @@ export function headline(shown: Shown, telling: Telling): Headline {
       return { title: view.turn === null ? 'Ready to begin' : `${name(view.turn)} is choosing a place`, detail: `${which}.` };
     }
     case 'omen':
-      return {
-        title: view.flood === 0 ? 'The first flood is coming' : `Flood ${view.flood} is over`,
-        detail: 'The next omen is about to be turned.',
-      };
+      return { title: 'The first flood is coming', detail: 'The omen is about to be turned.' };
     case 'works': {
-      const omen = moment?.events.find((e): e is Extract<GameEvent, { type: 'floodBegan' }> => e.type === 'floodBegan');
+      const omen = omenTurned(shown);
       if (omen)
         return {
           title: `Flood ${omen.flood}${omen.lastFlood ? ', the last' : ''}: ${OMENS[omen.omen].name}`,
-          detail: OMENS[omen.omen].text(view.rules),
+          detail: omenWords(omen.omen, view.rules),
         };
       const rounds = view.config.worksRounds;
       const round = Math.floor(view.turnCount / view.players.length);
@@ -163,7 +173,6 @@ export function headline(shown: Shown, telling: Telling): Headline {
       }
       return { title: 'Too many cards', detail: `Players with more than ${view.rules.handLimit} Current cards discard down.` };
     case 'scoring':
-      return { title: 'The last flood is over', detail: 'Count the final scores.' };
     case 'finished': {
       const over = view.result;
       const text = over ? describeEvent({ type: 'gameOver', result: over }, telling) : null;

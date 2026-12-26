@@ -46,6 +46,13 @@ export interface Shown {
   sending: boolean;
 }
 
+/**
+ * The Harvest is in, and neither the next flood nor the final count has begun. The view says so a moment before the
+ * screen has finished showing the silt.
+ */
+export const betweenFloods = ({ phase, flood }: Pick<PlayerView, 'phase' | 'flood'>): boolean =>
+  (phase === 'omen' && flood > 0) || phase === 'scoring';
+
 export abstract class GameSession {
   protected clock = new Clock();
   /** Runs only in games that are written down. */

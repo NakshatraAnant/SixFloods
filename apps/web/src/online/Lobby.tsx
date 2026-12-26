@@ -7,7 +7,16 @@ import { Dialog } from '../parts/Dialog.tsx';
 import { Choices, Tick } from '../parts/fields.tsx';
 import { useMedia } from '../parts/hooks.ts';
 import { SeatChip } from '../play/SeatChip.tsx';
-import { CountChoice, DifficultyChoice, GameChoice, HouseSelect, PowersTick, RulesChoice, ShortWorksTick } from '../play/setupFields.tsx';
+import {
+  CountChoice,
+  DifficultyChoice,
+  GameChoice,
+  HousePower,
+  HouseSelect,
+  PowersTick,
+  RulesChoice,
+  ShortWorksTick,
+} from '../play/setupFields.tsx';
 import { navigate } from '../router.tsx';
 import { Term } from '../rules/Term.tsx';
 import { SiteHeader } from '../site/SiteHeader.tsx';
@@ -115,7 +124,8 @@ async function copyText(text: string, field: HTMLInputElement | null): Promise<b
 
 function People({ client, room, you }: { client: RoomClient; room: RoomInfo; you: number }) {
   const [removing, setRemoving] = useState<Member | null>(null);
-  const empty = room.settings.players - room.members.length;
+  const { settings } = room;
+  const empty = settings.players - room.members.length;
   const hosting = room.host === you;
   return (
     <section>
@@ -154,12 +164,20 @@ function People({ client, room, you }: { client: RoomClient; room: RoomInfo; you
                 Remove
               </Button>
             )}
+            {member.id === you && (
+              <HousePower
+                house={member.house ?? ''}
+                powers={settings.mode === 'full' || settings.housePowers}
+                players={settings.players}
+                preset={settings.players >= RULES.largeTableFrom ? settings.preset : '1.0'}
+              />
+            )}
           </li>
         ))}
       </ul>
       {empty > 0 && (
         <p>
-          {room.settings.fill
+          {settings.fill
             ? `The computer plays the other ${empty === 1 ? 'seat' : `${number(empty)} seats`}.`
             : `${capital(count(empty, 'seat'))} still free.`}
         </p>

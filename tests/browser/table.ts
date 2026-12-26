@@ -37,7 +37,7 @@ export async function startGame(page: Page, options: NewGameOptions = {}): Promi
   if (full) await page.getByRole('radio', { name: 'Full game' }).check();
   const count = page.getByRole('group', { name: 'players', exact: true });
   for (let now = 5; now < players; now++) await count.getByRole('button', { name: 'More players' }).click();
-  for (let now = 5; now > players; now--) await count.getByRole('button', { name: 'Less players' }).click();
+  for (let now = 5; now > players; now--) await count.getByRole('button', { name: 'Fewer players' }).click();
   for (const [i, name] of names.entries()) {
     await page.getByLabel(people > 1 ? `Name of player ${i + 1}` : 'Your name').fill(name);
   }

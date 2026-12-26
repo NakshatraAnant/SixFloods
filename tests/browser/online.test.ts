@@ -80,7 +80,7 @@ test('four people finish an online game with a trade, a pledge kept, a pledge br
   for (const person of everyone) await expect(person.page.locator('.member')).toHaveCount(4);
 
   await asha.page.getByRole('radio', { name: 'Full game' }).check();
-  await asha.page.getByRole('button', { name: 'Less players' }).click();
+  await asha.page.getByRole('button', { name: 'Fewer players' }).click();
   await expect(ben.page.getByText('Full game, six floods')).toBeVisible();
   for (const person of everyone) await expectNoSidewaysScroll(person.page);
   await asha.page.getByRole('button', { name: 'Begin the game' }).click();

@@ -23,3 +23,8 @@ export function listOf(items: string[]): string {
 export function capital(text: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
+
+/** For a sentence that follows a colon: "Place a levee" becomes "place a levee". */
+export function uncapital(text: string): string {
+  return text.charAt(0).toLowerCase() + text.slice(1);
+}

@@ -59,6 +59,7 @@ export function Tick({
 /** A number set with two large buttons. Easier than typing on a phone. */
 export function Stepper({
   label,
+  less = 'Less',
   value,
   min = 0,
   max,
@@ -66,6 +67,8 @@ export function Stepper({
   unit = '',
 }: {
   label: string;
+  /** "Fewer", for things that are counted. */
+  less?: 'Less' | 'Fewer';
   value: number;
   min?: number;
   max: number;
@@ -75,7 +78,7 @@ export function Stepper({
   return (
     // biome-ignore lint/a11y/useSemanticElements: a fieldset cannot sit inside a line of text
     <span className="stepper" role="group" aria-label={label}>
-      <button type="button" aria-label={`Less ${label}`} disabled={value <= min} onClick={() => onChange(value - 1)}>
+      <button type="button" aria-label={`${less} ${label}`} disabled={value <= min} onClick={() => onChange(value - 1)}>
         −
       </button>
       <output aria-live="polite">

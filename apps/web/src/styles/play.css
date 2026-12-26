@@ -318,6 +318,16 @@
 .action strong {
   font-size: 1.08rem;
 }
+.action-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 0.4rem;
+}
+.action .does {
+  font-size: 0.93rem;
+}
 .action .cost,
 .action .why {
   font-size: 0.86rem;
@@ -537,6 +547,10 @@ button.guild-card:hover {
   font-size: 0.88rem;
   line-height: 1.25;
 }
+/* Stands in for the words on the cards where there is no height for them. */
+.prophecy-note {
+  display: none;
+}
 .prophecy-card.fulfilled {
   background: var(--gold-wash);
 }
@@ -717,6 +731,7 @@ button.guild-card:hover {
 }
 .hand-bar {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.5rem;
 }
 .hand-row {
@@ -735,6 +750,13 @@ button.guild-card:hover {
 }
 .hand-row .button {
   flex: none;
+}
+/* Five strengths and the button share the width of a phone. */
+@media (max-width: 480px) {
+  .hand-row .button {
+    max-width: 6rem;
+    padding-inline: 0.6rem;
+  }
 }
 .slot-card .sluice-mark {
   position: absolute;
@@ -1327,6 +1349,9 @@ button.guild-card:hover {
 .seat-row .tick-field {
   width: 6.6rem;
 }
+.seat-row .house-power {
+  grid-column: 1 / -1;
+}
 .more {
   border-top: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
@@ -1420,18 +1445,29 @@ button.guild-card:hover {
     min-height: 0;
   }
   .play-side {
+    /* What is hidden for screen readers must scroll with the rest, not lengthen the page. */
+    position: relative;
     grid-area: side;
     display: flex;
     flex-direction: column;
     min-height: 0;
     overflow-y: auto;
+    /* Nothing shifts when the bar comes and goes. */
+    scrollbar-gutter: stable;
+    scrollbar-width: thin;
+    scrollbar-color: #8d8670 transparent;
     border-left: 2px solid var(--ink);
   }
+  /* The board keeps the height it needs to be read. If a window is too low for both, what you hold can be scrolled to. */
   .board-side {
+    position: relative;
     grid-area: board;
     display: grid;
-    grid-template-rows: minmax(0, 1fr) auto;
+    grid-template-rows: minmax(23.75rem, 1fr) auto;
     min-height: 0;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: #8d8670 transparent;
   }
   .play-side > .players,
   .board-side > .stage,
@@ -1483,8 +1519,9 @@ button.guild-card:hover {
     gap: 0.5rem;
   }
   .action {
-    min-height: 3.6rem;
-    padding: 0.45rem 0.7rem;
+    align-content: start;
+    gap: 0.15rem;
+    padding: 0.45rem 0.7rem 0.55rem;
   }
   .action .cost,
   .action .why {
@@ -1541,5 +1578,73 @@ button.guild-card:hover {
   .looking .holdings {
     grid-template-columns: minmax(0, 1fr);
     gap: 0.9rem;
+  }
+}
+
+/* A laptop: the whole board, the five tiers and the hand should fit without scrolling. */
+@media (min-width: 1100px) and (max-height: 820px) {
+  .holdings {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.4rem;
+    padding-block: 0.5rem 0.6rem;
+  }
+  .holding-stack {
+    gap: 0.6rem;
+  }
+  .prophecies {
+    flex-wrap: nowrap;
+  }
+  .prophecy-card {
+    flex: 0 1 10.4rem;
+    min-width: 0;
+    padding: 0.35rem 0.5rem;
+  }
+  .prophecy-card .card-title {
+    font-size: 0.95rem;
+  }
+  .holdings .prophecy-card .card-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .prophecy-note {
+    display: block;
+    color: #c6d2da;
+    font-size: 0.93rem;
+  }
+  .status {
+    gap: 0.2rem;
+    padding-block: 0.5rem;
+  }
+  .status h1 {
+    font-size: 1.3rem;
+  }
+  .panel {
+    gap: 0.7rem;
+    padding-block: 0.7rem;
+  }
+  .commit {
+    gap: 0.55rem;
+  }
+  .commit-head {
+    margin-bottom: -0.25rem;
+  }
+  .commit-rows {
+    gap: 0.25rem;
+  }
+  .commit-row,
+  .commit-head {
+    grid-template-columns: 1.25rem 1fr 3.85rem 1fr 5.4rem;
+  }
+  .push {
+    min-height: 2.75rem;
+    padding-block: 0;
+  }
+  .hand-bar {
+    gap: 0.3rem;
+    padding-block: 0.5rem;
   }
 }

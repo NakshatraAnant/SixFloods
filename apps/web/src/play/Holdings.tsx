@@ -55,6 +55,7 @@ export function Holdings() {
             <h3>
               <Term rule="prophecies">Prophecies</Term>
             </h3>
+            <p className="prophecy-note">Each scores if the river ends the final flood there.</p>
             <div className="prophecies">
               {view.own.prophecies.map((id, i) => (
                 <ProphecyCard key={`${id}-${i + 1}`} id={id} rules={view.rules} />

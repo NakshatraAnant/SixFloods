@@ -1,16 +1,20 @@
 import { capital, count, districtName, tierName, tierOf, type DistrictId } from '@game/data';
 import { pieceIn, previewDistrict, type Action } from '@game/engine';
 import { CloseIcon } from '@game/ui';
+import { useRef } from 'react';
 import { Button } from '../parts/Button.tsx';
 import { Term } from '../rules/Term.tsx';
 import { SeatChip } from './SeatChip.tsx';
 import { useNaming, usePlay } from './context.tsx';
+import { useKeepInPanel } from './sight.ts';
 
 /** Everything worth knowing about a district before choosing it. */
 export function DistrictSheet({ district, actions = false }: { district: DistrictId; actions?: boolean }) {
   const { session, shown, choice, you } = usePlay();
   const { view, seat } = shown;
   const { whose } = useNaming();
+  const sheet = useRef<HTMLElement>(null);
+  useKeepInPanel(sheet, district);
   const looker = seat ?? you ?? 0;
   const p = previewDistrict(view, looker, district);
   const mine = pieceIn(view.board[district]!, looker);
@@ -37,7 +41,7 @@ export function DistrictSheet({ district, actions = false }: { district: Distric
   };
 
   return (
-    <section className="district-sheet" aria-label={districtName(district)}>
+    <section className="district-sheet" ref={sheet} aria-label={districtName(district)}>
       <header>
         <h3>
           {districtName(district)} <span className="of-tier">{tierName(tierOf(district))}</span>

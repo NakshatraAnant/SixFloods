@@ -9,7 +9,16 @@ import { lessonLeftAt } from '../learn/lessonGame.ts';
 import { LESSON_MINUTES } from '../learn/lessons.ts';
 import { Link } from '../router.tsx';
 import { readSaved, save } from '../store.ts';
-import { CountChoice, DifficultyChoice, GameChoice, HouseSelect, PowersTick, RulesChoice, ShortWorksTick } from './setupFields.tsx';
+import {
+  CountChoice,
+  DifficultyChoice,
+  GameChoice,
+  HousePower,
+  HouseSelect,
+  PowersTick,
+  RulesChoice,
+  ShortWorksTick,
+} from './setupFields.tsx';
 
 interface SeatForm {
   name: string;
@@ -89,6 +98,8 @@ export function NewGame({ onStart }: { onStart: (setup: LocalSetup) => void }) {
     change({ seats: form.seats.map((seat, i) => (i === at ? { ...seat, ...patch } : seat)) });
   const large = form.count >= RULES.largeTableFrom;
   const shortWorks = form.shortWorks ?? large;
+  const powers = form.full || form.powers;
+  const preset = large ? form.preset : '1.0';
   const problem = problemWith(form);
   const shownSeats = form.together ? form.count : 1;
   const seats = seatsOf(form);
@@ -98,10 +109,10 @@ export function NewGame({ onStart }: { onStart: (setup: LocalSetup) => void }) {
     onStart({
       seats,
       mode: form.full ? 'full' : 'first-flood',
-      housePowers: form.full || form.powers,
+      housePowers: powers,
       shortWorks,
       difficulty: form.difficulty,
-      preset: large ? form.preset : '1.0',
+      preset,
     });
   };
 
@@ -155,6 +166,7 @@ export function NewGame({ onStart }: { onStart: (setup: LocalSetup) => void }) {
                 onChange={(house) => changeSeat(i, { house })}
               />
               {form.together && i > 0 && <Tick label="Computer" checked={seat.bot} onChange={(bot) => changeSeat(i, { bot })} />}
+              <HousePower house={seat.house} powers={powers} players={form.count} preset={preset} />
             </div>
           ))}
         </fieldset>

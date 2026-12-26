@@ -70,6 +70,12 @@ Results are in `BUILD_STATUS.md` under C, with the explanation in `output/balanc
 
 **D24. Gathering cards is allowed even with an empty deck.** The rules say to stop drawing when both piles are empty, so it draws what there is.
 
+**D69. Choosing a House shows what it can do.** When you set up a game, and in an online room, the power and starting grain appear under the House you picked. If powers are off, it says so.
+
+**D70. In a low laptop window the prophecies lose their sentence.** The board, five tiers and your hand must fit together, so there each prophecy shows its name, points and places, with one sentence above them all. Screen readers still get every word.
+
+**D71. The river often repeats itself. Review.** When I played a whole game against four normal computer players, floods 3 to 6 all took the same course. Everyone builds stilthouses along the old bed and then pushes the river back to them. Between normal computer players the whole course repeats in about a quarter to a half of the later floods at four players, a seventh to two fifths at six, and a tenth at eight. I changed nothing: people may play differently. Watch for it in your first playtests.
+
 ## Print kit
 
 **D28. Open design issue: Spring Tide has no card of its own in the blueprint. Review.**
