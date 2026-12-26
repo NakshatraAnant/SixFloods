@@ -224,27 +224,56 @@ export const RULES_1_0: Rules = {
   grainPerPoint: 4,
 };
 
-/** An experiment for the large table. It never replaces version 1.0. */
-export const RULES_1_1_CANDIDATE: Rules = {
-  ...RULES_1_0,
-  version: '1.1-candidate',
-  varrunLeveePointsLargeTable: 1,
-  tiskaSlidesLargeTable: 2,
-};
-
+/**
+ * Every version of the rules that a game can be played with. Version 1.0 never changes, so that old results keep their meaning.
+ *
+ * To try a change, copy the whole block of 1.1-candidate and put the copy below it. Give the copy its own name
+ * in all three places, say in the note what is different, and write the numbers that differ.
+ * It can then be chosen under "More options" when a game is set up, and with --preset in the simulator.
+ */
 export const PRESETS = {
-  '1.0': { rules: RULES_1_0, label: 'Version 1.0', note: 'The rules as printed.' },
+  '1.0': {
+    label: 'Version 1.0',
+    note: 'The first version, before any testing.',
+    rules: RULES_1_0,
+  },
   '1.1-candidate': {
-    rules: RULES_1_1_CANDIDATE,
     label: 'Version 1.1 candidate',
     note: 'An experiment for 7 or 8 players: Varrun scores 1, not 2, when its levee takes a flood, and Tiska may slide two steadings.',
+    rules: {
+      ...RULES_1_0,
+      version: '1.1-candidate',
+      varrunLeveePointsLargeTable: 1,
+      tiskaSlidesLargeTable: 2,
+    },
   },
-} as const;
+} satisfies Record<string, { label: string; note: string; rules: Rules }>;
 
 export type PresetId = keyof typeof PRESETS;
 
-/** The rules used unless something else is chosen. */
-export const RULES: Rules = RULES_1_0;
+/**
+ * The usual version. Games follow it unless another one is chosen, and so do the rulebook, the lessons,
+ * the pages and everything that is printed. When an experiment has proved itself, put its name here.
+ */
+export const USUAL_VERSION: PresetId = '1.0';
+export const RULES: Rules = PRESETS[USUAL_VERSION].rules;
+
+/** What a version comes down to at a table of this size. Numbers for the other size of table make no difference there. */
+function inUse(rules: Rules, playerCount: number): string {
+  const elsewhere = { slotsLargeTable: 0, varrunLeveePointsLargeTable: 0, tiskaSlidesLargeTable: 0 };
+  return JSON.stringify({ ...rules, ...forTable(rules, playerCount), ...elsewhere, version: '' });
+}
+
+/** The versions to choose between at a table of this size: the usual one, and any that plays differently there. */
+export function versionsFor(playerCount: number, usual: PresetId = USUAL_VERSION): PresetId[] {
+  const usually = inUse(PRESETS[usual].rules, playerCount);
+  return (Object.keys(PRESETS) as PresetId[]).filter((id) => id === usual || inUse(PRESETS[id].rules, playerCount) !== usually);
+}
+
+/** The version that is played. A choice that changes nothing at this size, or no longer exists, gives way to the usual one. */
+export function versionAt(chosen: PresetId, playerCount: number, usual: PresetId = USUAL_VERSION): PresetId {
+  return versionsFor(playerCount, usual).includes(chosen) ? chosen : usual;
+}
 
 /** The three values that depend on how many people are playing. */
 export function forTable(rules: Rules, playerCount: number) {

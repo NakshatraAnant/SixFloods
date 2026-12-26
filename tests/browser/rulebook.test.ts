@@ -1,3 +1,4 @@
+import { PRESETS, RULES } from '@game/data';
 import { expect, test } from '@playwright/test';
 import { expectSound } from './check.ts';
 import { chooseSpeed, Hand, startGame, watchForErrors } from './table.ts';
@@ -26,6 +27,23 @@ test('a rule can be found by searching, and by its address', async ({ page }) =>
   await page.goto('/rules#prophecies');
   await expect(page.getByRole('heading', { name: 'Prophecies', exact: true })).toBeInViewport();
   expect(errors).toEqual([]);
+});
+
+test('a game with a version that is being tried links to the rulebook of that version', async ({ page }) => {
+  const { label, note } = PRESETS['1.1-candidate'];
+  await chooseSpeed(page, 'instant');
+  await page.goto('/play');
+  await page.getByRole('radio', { name: 'Full game' }).check();
+  for (let players = 5; players < 8; players++) await page.getByRole('button', { name: 'More players' }).click();
+  await page.getByText('More options').click();
+  await page.getByRole('radio', { name: label }).check();
+  await page.getByRole('button', { name: 'Start the game' }).click();
+  await page.getByRole('button', { name: 'Menu' }).click();
+  const address = await page.getByRole('link', { name: 'Open the rulebook in a new tab' }).getAttribute('href');
+  await page.goto(address!);
+  await expect(page.locator('.rules-head')).toContainText(note);
+  await page.goto('/rules?version=thrown-away');
+  await expect(page.locator('.rules-head')).toContainText(`Rules version ${RULES.version}. The printed rulebook has the same words.`);
 });
 
 test('words in the game open their rule, and the game waits meanwhile', async ({ page }) => {

@@ -1,13 +1,13 @@
-import { count, PRODUCT_NAME, RULES, rulebook, type RuleSection } from '@game/data';
+import { count, PRESETS, PRODUCT_NAME, RULES, rulebook, type Rules, type RuleSection } from '@game/data';
 import { RuleBlocks, type RuleLink } from '@game/ui';
 import { type MouseEvent, useEffect, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { Button } from '../parts/Button.tsx';
 import { useMedia, useTitle } from '../parts/hooks.ts';
 import { SiteHeader } from '../site/SiteHeader.tsx';
+import { versionAsked } from './address.ts';
 import { type Found, searchRules } from './search.ts';
 
-const BOOK = rulebook(RULES);
 /** One letter would find half the book. */
 const SHORTEST = 2;
 
@@ -15,11 +15,13 @@ const SHORTEST = 2;
 export function RulesPage() {
   useTitle(`Rulebook | ${PRODUCT_NAME}`);
   const wide = useMedia('(min-width: 1000px)');
+  const [{ rules, note }] = useState(() => PRESETS[versionAsked(window.location.search)]);
+  const book = useMemo(() => rulebook(rules), [rules]);
   const [query, setQuery] = useState('');
   /** The results give way to the book once one is chosen, and come back when the search is used again. */
   const [searching, setSearching] = useState(false);
   const [contents, setContents] = useState(false);
-  const found = useMemo(() => searchRules(BOOK, RULES, query), [query]);
+  const found = useMemo(() => searchRules(book, rules, query), [book, rules, query]);
   const results = searching && query.trim().length >= SHORTEST;
 
   useEffect(() => {
@@ -47,7 +49,12 @@ export function RulesPage() {
       <main className="rules-page">
         <header className="rules-head">
           <h1>Rulebook</h1>
-          <p>Rules version {RULES.version}. The printed rulebook has the same words.</p>
+          <p>
+            Rules version {rules.version}.{' '}
+            {rules === RULES
+              ? 'The printed rulebook has the same words.'
+              : `This is not the usual version, which is ${RULES.version}. ${note}`}
+          </p>
         </header>
         <div className="rules-tools">
           <search>
@@ -81,14 +88,14 @@ export function RulesPage() {
           </search>
           {(wide || contents) && (
             <nav className="rules-contents" aria-label="Contents">
-              <Contents sections={BOOK} onPick={pick} />
+              <Contents sections={book} onPick={pick} />
             </nav>
           )}
         </div>
         {results && <Results found={found} query={query.trim()} onPick={pick} />}
         <article className="rules" hidden={results}>
-          {BOOK.map((section) => (
-            <Passage key={section.id} section={section} />
+          {book.map((section) => (
+            <Passage key={section.id} section={section} rules={rules} />
           ))}
         </article>
       </main>
@@ -150,14 +157,14 @@ function Results({ found, query, onPick }: { found: Found; query: string; onPick
 const link: RuleLink = (id, words) => <a href={`#${id}`}>{words}</a>;
 const HEADINGS = ['h2', 'h3', 'h4'] as const;
 
-function Passage({ section, depth = 0 }: { section: RuleSection; depth?: number }) {
+function Passage({ section, rules, depth = 0 }: { section: RuleSection; rules: Rules; depth?: number }) {
   const Heading = HEADINGS[Math.min(depth, HEADINGS.length - 1)]!;
   return (
     <section id={section.id} className={`passage depth-${depth}`} aria-labelledby={`${section.id}-title`}>
       <Heading id={`${section.id}-title`}>{section.title}</Heading>
-      <RuleBlocks blocks={section.blocks} rules={RULES} link={link} />
+      <RuleBlocks blocks={section.blocks} rules={rules} link={link} />
       {section.parts.map((part) => (
-        <Passage key={part.id} section={part} depth={depth + 1} />
+        <Passage key={part.id} section={part} rules={rules} depth={depth + 1} />
       ))}
     </section>
   );

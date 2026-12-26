@@ -1,4 +1,14 @@
-import { DISTRICT_COUNT, findDistrict, TIER_COUNT, type GuildId, type HouseId, type OmenId, type Rules, type Side } from '@game/data';
+import {
+  DISTRICT_COUNT,
+  findDistrict,
+  type GuildId,
+  type HouseId,
+  type OmenId,
+  type Rules,
+  RULES_1_0,
+  type Side,
+  TIER_COUNT,
+} from '@game/data';
 import {
   applyAction,
   createGame,
@@ -28,7 +38,10 @@ interface TableOptions {
   firstPlayer?: Seat;
 }
 
-/** A dealt game with an empty delta, ready to be arranged by a test. */
+/**
+ * A dealt game with an empty delta, ready to be arranged by a test.
+ * It follows version 1.0, which these tests describe, whatever the usual version is by now.
+ */
 export function table(options: TableOptions = {}): GameState {
   const houses = options.houses ?? QUIET.slice(0, options.count ?? 4);
   return createGame(
@@ -37,7 +50,7 @@ export function table(options: TableOptions = {}): GameState {
       mode: options.mode,
       housePowers: options.powers,
       shortWorks: options.shortWorks,
-      rules: options.rules,
+      rules: options.rules ?? RULES_1_0,
       firstPlayer: options.firstPlayer ?? 0,
     },
     options.seed ?? 'test',

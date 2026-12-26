@@ -1,3 +1,4 @@
+import { RULES } from '@game/data';
 import { expect, type Page, test } from '@playwright/test';
 import { expectSound } from './check.ts';
 import { chooseSpeed, watchForErrors } from './table.ts';
@@ -17,7 +18,7 @@ async function takeTheLessons(page: Page, at: (step: string) => Promise<void> = 
   await tap(page, 'Upper Weir');
   await expect(teacher(page)).toContainText('The river runs right through Upper Weir');
   await tap(page, 'Hollow Kiln');
-  await expect(teacher(page)).toContainText('Hollow Kiln took 1 grain');
+  await expect(teacher(page)).toContainText(`Hollow Kiln took ${RULES.besideGrain} grain`);
   await press(page, 'Next');
   await expect(teacher(page)).toContainText('Tap your steading that is under it.');
   await tap(page, 'Upper Weir');
@@ -57,9 +58,9 @@ async function takeTheLessons(page: Page, at: (step: string) => Promise<void> = 
   await page.locator('.push.west').first().click();
   await press(page, 'Lock 1 card');
   await press(page, 'Turn over tier I');
-  await expect(teacher(page)).toContainText("Your 3 beats the old bed's 2");
+  await expect(teacher(page)).toContainText(`Your 3 beats the old bed's ${RULES.oldBedStrength}`);
   await press(page, 'Let it run to the sea');
-  await expect(teacher(page)).toContainText('Your stilthouse scored 3 points');
+  await expect(teacher(page)).toContainText(`Your stilthouse scored ${RULES.stilthousePoints} points`);
   await press(page, 'Begin the third flood');
 
   await press(page, 'Next');

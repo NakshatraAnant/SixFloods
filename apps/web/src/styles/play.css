@@ -1356,6 +1356,12 @@ button.guild-card:hover {
   border-top: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
 }
+.more[open] {
+  padding-bottom: 0.9rem;
+}
+.more .field {
+  margin-top: 0.7rem;
+}
 
 /* ------------------------------------------------------------ Wider screens */
 

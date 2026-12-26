@@ -7,6 +7,7 @@ import {
   OMEN_CARDS,
   PRESETS,
   RULES,
+  RULES_1_0,
   type RuleBlock,
   type Rules,
   rulebook,
@@ -61,7 +62,7 @@ describe('the rulebook', () => {
   });
 
   it('says what the brief says about the numbers people ask for most', () => {
-    const section = (id: string) => sectionText(sections(RULES).find((s) => s.id === id)!, RULES);
+    const section = (id: string) => sectionText(sections(RULES_1_0).find((s) => s.id === id)!, RULES_1_0);
     expect(section('silt')).toContain('Add 1 to the flooded district in tiers I to III and 2 in tiers IV and V.');
     expect(section('relief')).toContain('4 2 or more 5 3 or more 6 3 or more 7 4 or more 8 4 or more');
     expect(section('under')).toContain('Each is worth 3 points, plus 1 for each silt in the district.');
@@ -82,13 +83,13 @@ it('the host script fills exactly twelve minutes, without a gap', () => {
 });
 
 it('a full set of cards is the size the brief asks for', () => {
-  expect(cardCounts(RULES)).toEqual({ current: 112, springTide: 4, guild: 32, omen: 18, prophecy: 27, reference: 8 });
+  expect(cardCounts(RULES_1_0)).toEqual({ current: 112, springTide: 4, guild: 32, omen: 18, prophecy: 27, reference: 8 });
   expect(OMEN_CARDS).toHaveLength(18);
 });
 
 it('First Flood scores only silt and grain at the end', () => {
   expect(
-    finalScoring(RULES)
+    finalScoring(RULES_1_0)
       .filter((row) => !row.full)
       .map((row) => row.what),
   ).toEqual(['Each steading', 'Each stilthouse', 'Every 4 grain']);

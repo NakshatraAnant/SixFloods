@@ -3,6 +3,7 @@ import { RuleBlocks, type RuleLink } from '@game/ui';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Button } from '../parts/Button.tsx';
 import { Dialog } from '../parts/Dialog.tsx';
+import { rulebookAddress } from './address.ts';
 import { closeRule, useOpenedRule } from './opened.ts';
 
 /** One rule from the rulebook, read without leaving the game. */
@@ -45,7 +46,7 @@ function RuleSheet({ first, rules }: { first: string; rules: Rules }) {
             Back
           </Button>
         )}
-        <a className="button" href={`/rules#${id}`} target="_blank" rel="noreferrer">
+        <a className="button" href={rulebookAddress(rules, id)} target="_blank" rel="noreferrer">
           Open the rulebook in a new tab
         </a>
       </div>

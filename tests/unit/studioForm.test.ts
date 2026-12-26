@@ -1,3 +1,4 @@
+import { RULES } from '@game/data';
 import { emptyPlaytest, noTimes, type Playtest } from '@game/records';
 import { describe, expect, it } from 'vitest';
 import { withWinner } from '../../apps/web/src/studio/drafts.ts';
@@ -23,7 +24,7 @@ const blank = (changes: Partial<Playtest> = {}): Timed => ({
 describe('The clock on the table', () => {
   it('goes through every part of every flood', () => {
     const steps = tableSteps('first-flood');
-    expect(steps).toHaveLength(1 + 4 * 5 + 1);
+    expect(steps).toHaveLength(1 + RULES.firstFloodFloods * 5 + 1);
     expect(steps.map((step) => step.name).slice(0, 7)).toEqual([
       'Placing the first steadings',
       'Flood 1, Works',
@@ -33,7 +34,7 @@ describe('The clock on the table', () => {
       'Flood 1, Harvest',
       'Flood 2, Works',
     ]);
-    expect(tableSteps('full')).toHaveLength(1 + 6 * 5 + 1);
+    expect(tableSteps('full')).toHaveLength(1 + RULES.floods * 5 + 1);
   });
 
   it('writes down each part, and the whole game when it is over', () => {
@@ -46,7 +47,7 @@ describe('The clock on the table', () => {
     }
     expect(timed.clock).toBeNull();
     const { times, minutes } = timed.playtest;
-    expect(times).toHaveLength(4);
+    expect(times).toHaveLength(RULES.firstFloodFloods);
     expect(times[0]).toEqual({ works: 20, parley: 30, commit: 40, river: 50, harvest: 60 });
     expect(times[3]).toEqual({ works: 170, parley: 180, commit: 190, river: 200, harvest: 210 });
     expect(minutes).toBe(Math.round(now / MINUTE));

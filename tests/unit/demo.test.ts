@@ -1,4 +1,4 @@
-import { districtAt, findDistrict, TIER_COUNT } from '@game/data';
+import { districtAt, findDistrict, RULES, TIER_COUNT } from '@game/data';
 import { projectCourse } from '@game/engine';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DemoGame, YOU } from '../../apps/web/src/site/demoGame.ts';
@@ -59,10 +59,11 @@ describe('Pushing the river on the front page', () => {
     expect(cards(game)).toEqual(before);
   });
 
-  it.each(['delta-6069', 'one', 'two', 'three', 'four', 'five'])('plays four floods to the end from the start "%s"', (seed) => {
+  it.each(['delta-6069', 'one', 'two', 'three', 'four', 'five'])('plays every flood to the end from the start "%s"', (seed) => {
     const game = new DemoGame(seed);
     const views = watch(game);
-    for (let flood = 1; flood <= 4; flood++) {
+    const last = RULES.firstFloodFloods;
+    for (let flood = 1; flood <= last; flood++) {
       expect(game.getShown()).toMatchObject({ seat: YOU, resting: false, view: { flood, phase: 'commit' } });
       for (let tier = 1; tier <= TIER_COUNT; tier++) game.push(tier, (tier + flood) % 2 ? 'E' : 'W');
       game.run();
@@ -72,7 +73,7 @@ describe('Pushing the river on the front page', () => {
       expect(resting).toBe(true);
       expect(view.courses).toHaveLength(flood);
       expect(view.reveals.filter((reveal) => reveal.flood === flood)).toHaveLength(TIER_COUNT);
-      if (flood < 4) game.goOn();
+      if (flood < last) game.goOn();
     }
     expect(game.getShown().view.phase).toBe('finished');
     // Everything it ever showed was the visitor's own view of the game.

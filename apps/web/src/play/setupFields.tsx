@@ -1,5 +1,17 @@
 import { DIFFICULTIES, DIFFICULTY_TEXT, type Difficulty } from '@game/bots';
-import { capital, HOUSE_LIST, HOUSES, type HouseId, number, PRESETS, type PresetId, RULES } from '@game/data';
+import {
+  capital,
+  HOUSE_LIST,
+  HOUSES,
+  type HouseId,
+  number,
+  PRESETS,
+  type PresetId,
+  RULES,
+  USUAL_VERSION,
+  versionAt,
+  versionsFor,
+} from '@game/data';
 import { Choices, Stepper, Tick } from '../parts/fields.tsx';
 
 /** The choices that begin every new game, on one screen or online. */
@@ -86,14 +98,19 @@ export function ShortWorksTick({
   );
 }
 
-/** Only large tables have an experiment to try. */
+/** Shown only when another version of the rules would make a difference at this table. */
 export function RulesChoice({ value, players, onChange }: { value: PresetId; players: number; onChange: (preset: PresetId) => void }) {
-  if (players < RULES.largeTableFrom) return null;
+  const versions = versionsFor(players);
+  if (versions.length < 2) return null;
   return (
     <Choices<PresetId>
       label="Rules"
-      value={value}
-      options={(Object.keys(PRESETS) as PresetId[]).map((id) => ({ value: id, name: PRESETS[id].label, note: PRESETS[id].note }))}
+      value={versionAt(value, players)}
+      options={versions.map((id) => ({
+        value: id,
+        name: PRESETS[id].label,
+        note: id === USUAL_VERSION ? 'The usual rules, as in the rulebook.' : PRESETS[id].note,
+      }))}
       onChange={onChange}
     />
   );

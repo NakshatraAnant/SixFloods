@@ -256,7 +256,13 @@ describe('Results', () => {
   });
 
   it('keeps rules versions and kinds of game apart', () => {
-    const games = [game('a', 4), game('b', 4), game('c', 4, { mode: 'full' }), game('d', 4, { mode: 'full', version: '1.1-candidate' })];
+    const version = '1.0';
+    const games = [
+      game('a', 4, { version }),
+      game('b', 4, { version }),
+      game('c', 4, { version, mode: 'full' }),
+      game('d', 4, { version: '1.1-candidate', mode: 'full' }),
+    ];
     expect(editions(games)).toEqual([
       { version: '1.0', mode: 'first-flood', games: 2 },
       { version: '1.0', mode: 'full', games: 1 },

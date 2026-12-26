@@ -2,6 +2,7 @@ import { ACTION_LIST } from '@game/data';
 import { useState } from 'react';
 import { Button } from '../parts/Button.tsx';
 import { Dialog } from '../parts/Dialog.tsx';
+import { rulebookAddress } from '../rules/address.ts';
 import { Term } from '../rules/Term.tsx';
 import { usePlay } from './context.tsx';
 import { SpeedPicker } from './TopBand.tsx';
@@ -34,7 +35,7 @@ export function GameMenu({ onClose, onLeave }: { onClose: () => void; onLeave: (
         players runs clockwise. “First” marks <Term rule="first-voice">First Voice</Term>, the player who acts first.
       </p>
       <p>
-        <a href="/rules" target="_blank" rel="noreferrer">
+        <a href={rulebookAddress(rules)} target="_blank" rel="noreferrer">
           Open the rulebook in a new tab
         </a>
       </p>

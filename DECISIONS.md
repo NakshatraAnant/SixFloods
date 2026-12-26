@@ -50,6 +50,8 @@ Results are in `BUILD_STATUS.md` under C, with the explanation in `output/balanc
 
 **D15. A default report uses 10,000 games.** At six players that takes about half a minute and gives win rates to within about one point.
 
+**D72. A change to the rules gets a version of its own.** Version 1.0 stays exactly as you wrote it, and a test guards it, so that old results keep their meaning. A new version can be chosen when a game is set up, wherever it plays differently from the usual one, and every record says which version was played. One line in `packages/data/src/rules.ts`, `USUAL_VERSION`, decides which version the rulebook, the lessons and the printed kit follow. I tried this with a version in which Raise costs 4: every page followed. The lessons and the opening scene of the front page were written for the numbers of 1.0. After a larger change they may no longer fit, and then `npm run verify` says so.
+
 ## Web game
 
 **D16. The game rests after every flood.** It waits for "Begin flood 2" so there is time to read what the river brought. Everything else moves by itself.

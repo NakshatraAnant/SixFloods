@@ -1,5 +1,5 @@
 import { DIFFICULTY_TEXT } from '@game/bots';
-import { capital, count, HOUSES, listOf, number, PRESETS, RULES } from '@game/data';
+import { capital, count, HOUSES, listOf, number, PRESETS, RULES, USUAL_VERSION, versionAt } from '@game/data';
 import { type Member, PARLEY_TIMES, type RoomInfo, type RoomSettings, TURN_TIMES } from '@game/online';
 import { useRef, useState } from 'react';
 import { Button } from '../parts/Button.tsx';
@@ -169,7 +169,7 @@ function People({ client, room, you }: { client: RoomClient; room: RoomInfo; you
                 house={member.house ?? ''}
                 powers={settings.mode === 'full' || settings.housePowers}
                 players={settings.players}
-                preset={settings.players >= RULES.largeTableFrom ? settings.preset : '1.0'}
+                preset={versionAt(settings.preset, settings.players)}
               />
             )}
           </li>
@@ -272,11 +272,11 @@ function SettingsForm({ client, room }: { client: RoomClient; room: RoomInfo }) 
 /** What the host has chosen, for everyone else to read. */
 function SettingsList({ settings }: { settings: RoomSettings }) {
   const full = settings.mode === 'full';
-  const large = settings.players >= RULES.largeTableFrom;
+  const preset = versionAt(settings.preset, settings.players);
   const extras = [
     ...(settings.housePowers && !full ? ['House powers'] : []),
-    ...((settings.shortWorks ?? large) ? ['Short Works'] : []),
-    ...(large && settings.preset !== '1.0' ? [PRESETS[settings.preset].label] : []),
+    ...((settings.shortWorks ?? settings.players >= RULES.largeTableFrom) ? ['Short Works'] : []),
+    ...(preset === USUAL_VERSION ? [] : [PRESETS[preset].label]),
   ];
   return (
     <dl className="facts">

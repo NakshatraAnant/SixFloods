@@ -1,3 +1,4 @@
+import { RULES } from '@game/data';
 import { expect, test, type Page } from '@playwright/test';
 import { chooseSpeed, startGame } from './table.ts';
 
@@ -44,7 +45,7 @@ test('a turn can be played with the keyboard alone', async ({ page }) => {
   await page.keyboard.press('Enter');
   await tabTo(page, /grain$/);
   await page.keyboard.press('Enter');
-  await expect(page.locator('.log-lines')).toContainText('You take 2 grain by gathering');
+  await expect(page.locator('.log-lines')).toContainText(`You take ${RULES.gatherGrain} grain by gathering`);
 });
 
 test('an action that cannot be used says why, in numbers', async ({ page }) => {
@@ -56,10 +57,12 @@ test('an action that cannot be used says why, in numbers', async ({ page }) => {
   }
   const raise = page.locator('.action', { hasText: 'Raise' });
   await expect(raise).toBeVisible();
-  // Ishel starts with 3 grain and takes 1 or 2: a first Raise leaves too little for another.
-  await raise.click();
-  await page.locator('[data-legal]').first().click();
-  await page.locator('.confirm-bar').getByRole('button', { name: 'Raise' }).click();
+  // Ishel starts with so little grain that a first Raise leaves too little for another.
+  if ((await raise.getAttribute('aria-disabled')) === null) {
+    await raise.click();
+    await page.locator('[data-legal]').first().click();
+    await page.locator('.confirm-bar').getByRole('button', { name: 'Raise' }).click();
+  }
   await expect(raise).toHaveAttribute('aria-disabled', 'true');
-  await expect(raise).toContainText(/You need 3 grain, you have [12]/);
+  await expect(raise).toContainText(new RegExp(`You need ${RULES.raiseCost} grain, you have [0-${RULES.raiseCost - 1}]`));
 });

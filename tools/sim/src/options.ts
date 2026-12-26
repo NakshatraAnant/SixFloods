@@ -1,4 +1,4 @@
-import { PRESETS, RULES, type PresetId, type Rules } from '@game/data';
+import { PRESETS, type PresetId, RULES, type Rules, USUAL_VERSION, versionsFor } from '@game/data';
 import { DIFFICULTIES, STYLES, type Difficulty, type Style } from '@game/bots';
 
 export interface Options {
@@ -9,7 +9,7 @@ export interface Options {
   rules: Rules;
   /** What it is compared with, when something was changed. */
   baseline: Rules | null;
-  /** Plain descriptions of each change from version 1.0. */
+  /** Plain descriptions of each change from the usual rules. */
   changes: string[];
   twoActions: boolean;
   shortWorks: boolean | undefined;
@@ -27,7 +27,7 @@ export const HELP = `Plays thousands of games between computer players and write
   npm run sim -- --players 6 --games 20000
   npm run sim -- --players 4,6,8                     several table sizes in one report
   npm run sim -- --two-actions                       the blueprint's setup, compared with its table
-  npm run sim -- --preset 1.1-candidate              a ready-made experiment, side by side with 1.0
+  npm run sim -- --preset 1.1-candidate              a ready-made experiment, side by side with the usual rules
   npm run sim -- --set raiseCost=4                   change any rule and see what happens
   npm run sim -- --set startingGrain.tiska=5 --set sealPoints=4
 
@@ -135,9 +135,9 @@ export function readOptions(args: string[]): Request {
   };
 
   const twoActions = values.has('two-actions');
-  const presetId = oneOf('preset', Object.keys(PRESETS) as PresetId[], '1.0');
+  const presetId = oneOf('preset', Object.keys(PRESETS) as PresetId[], USUAL_VERSION);
   let rules: Rules = PRESETS[presetId].rules;
-  const changes: string[] = presetId === '1.0' ? [] : [PRESETS[presetId].note];
+  const changes: string[] = presetId === USUAL_VERSION ? [] : [PRESETS[presetId].note];
   for (const text of values.get('set') ?? []) {
     const changed = changeRule(rules, text);
     rules = changed.rules;
@@ -150,7 +150,8 @@ export function readOptions(args: string[]): Request {
     if (baseline) baseline = { ...baseline, guildRefill: 'random' };
   }
 
-  const usualPlayers = twoActions ? '4,6,8' : presetId === '1.1-candidate' ? '7,8' : '6';
+  // An experiment that is only for large tables is tried at large tables.
+  const usualPlayers = twoActions ? '4,6,8' : versionsFor(6).includes(presetId) ? '6' : '7,8';
   const players = (last('players') ?? usualPlayers).split(',').map((text) => Number(text));
   if (players.some((n) => !Number.isInteger(n) || n < RULES.minPlayers || n > RULES.maxPlayers)) {
     throw new TypedWrong(`--players must be ${RULES.minPlayers} to ${RULES.maxPlayers}, or several separated by commas.`);

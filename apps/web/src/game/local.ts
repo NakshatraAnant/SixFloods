@@ -1,4 +1,4 @@
-import { PRESETS, type HouseId, type PresetId } from '@game/data';
+import { PRESETS, type HouseId, type PresetId, versionAt } from '@game/data';
 import { chooseStyles, createBot, type Bot, type Difficulty } from '@game/bots';
 import {
   applyAction,
@@ -93,7 +93,7 @@ export class LocalGame extends GameSession {
           mode: setup.mode,
           housePowers: setup.housePowers,
           shortWorks: setup.shortWorks,
-          rules: PRESETS[setup.preset].rules,
+          rules: PRESETS[versionAt(setup.preset, setup.seats.length)].rules,
           ...(setup.firstPlayer === undefined ? {} : { firstPlayer: setup.firstPlayer }),
         },
         seed,

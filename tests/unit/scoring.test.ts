@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { PROPHECY_LIST, prophecyCards, RULES, SCORE_SOURCES } from '@game/data';
+import { PROPHECY_LIST, prophecyCards, RULES_1_0, SCORE_SOURCES } from '@game/data';
 import { score, type GameState } from '@game/engine';
 import { advance, build, giveGuild, setSilt, table } from '../helpers.ts';
 
@@ -36,7 +36,7 @@ describe('scoring at the end', () => {
   });
 
   it('pays 6 for the exact mouth and 4 for the coast', () => {
-    expect(prophecyCards(RULES)).toHaveLength(27);
+    expect(prophecyCards(RULES_1_0)).toHaveLength(27);
     for (let mouth = 0; mouth < 6; mouth++) {
       for (const card of PROPHECY_LIST) {
         const s = finish(

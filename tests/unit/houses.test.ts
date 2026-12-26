@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { findDistrict, HOUSE_IDS, RULES_1_0, RULES_1_1_CANDIDATE, type HouseId } from '@game/data';
+import { findDistrict, HOUSE_IDS, PRESETS, RULES_1_0, type HouseId } from '@game/data';
 import { settleCost, viewFor } from '@game/engine';
 import { act, advance, build, refused, river, setLevee, setSilt, settleDown, table, works } from '../helpers.ts';
 
@@ -201,19 +201,19 @@ describe('Yalde', () => {
 
 describe('the 1.1 candidate', () => {
   it('changes nothing below 7 players', () => {
-    const s = river(table({ houses: withFirst('varrun', 6), rules: RULES_1_1_CANDIDATE }), {});
+    const s = river(table({ houses: withFirst('varrun', 6), rules: PRESETS['1.1-candidate'].rules }), {});
     setLevee(s, 'Upper Weir', 0);
     setLevee(s, 'Bellwether', 0);
     expect(advance(s, 7).state.players[0]!.points).toBe(2);
   });
 
   it('at 7 or 8 players scores Varrun 1 and lets Tiska slide two different steadings', () => {
-    const s = river(table({ houses: withFirst('varrun', 7), rules: RULES_1_1_CANDIDATE }), {});
+    const s = river(table({ houses: withFirst('varrun', 7), rules: PRESETS['1.1-candidate'].rules }), {});
     setLevee(s, 'Upper Weir', 0);
     setLevee(s, 'Bellwether', 0);
     expect(advance(s, 7).state.players[0]!.points).toBe(1);
 
-    const start = works(table({ houses: withFirst('tiska', 7), rules: RULES_1_1_CANDIDATE }), 0);
+    const start = works(table({ houses: withFirst('tiska', 7), rules: PRESETS['1.1-candidate'].rules }), 0);
     build(start, 0, 'Tern Market');
     build(start, 0, 'Netmakers');
     let t = start;

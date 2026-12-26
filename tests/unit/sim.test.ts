@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { HOUSE_IDS, RULES, RULES_1_0 } from '@game/data';
+import { HOUSE_IDS, RULES, versionsFor } from '@game/data';
 import { BLUEPRINT } from '../../tools/sim/src/blueprint.ts';
 import { compareWithBlueprint, describeTally, judgeChange } from '../../tools/sim/src/findings.ts';
 import { changeRule, listConstants, readOptions, TypedWrong } from '../../tools/sim/src/options.ts';
@@ -144,34 +144,35 @@ describe('The command line', () => {
   it('reads the command in the brief', () => {
     const options = run('--players 6 --games 20000');
     expect(options).toMatchObject({ players: [6], games: 20_000, baseline: null, twoActions: false, shortWorks: undefined });
-    expect(options.rules).toBe(RULES_1_0);
+    expect(options.rules).toBe(RULES);
   });
 
   it('sets up the blueprint comparison', () => {
     const options = run('--two-actions');
     expect(options).toMatchObject({ players: [4, 6, 8], shortWorks: false });
     expect(options.rules.guildRefill).toBe('random');
-    expect(options.rules.version).toBe('1.0');
+    expect(options.rules.version).toBe(RULES.version);
   });
 
-  it('changes any number in the rules and keeps version 1.0 to compare with', () => {
-    const options = run('--set raiseCost=4 --set startingGrain.tiska=5 --set currentDeck=1,2,3');
-    expect(options.rules).toMatchObject({ raiseCost: 4, version: '1.0-changed', currentDeck: [1, 2, 3] });
+  it('changes any number in the rules and keeps the usual ones to compare with', () => {
+    const { raiseCost } = RULES;
+    const options = run('--set raiseCost=9 --set startingGrain.tiska=5 --set currentDeck=1,2,3');
+    expect(options.rules).toMatchObject({ raiseCost: 9, version: `${RULES.version}-changed`, currentDeck: [1, 2, 3] });
     expect(options.rules.startingGrain.tiska).toBe(5);
-    expect(options.baseline).toBe(RULES_1_0);
-    expect(RULES_1_0.raiseCost).toBe(3);
-    expect(options.changes).toContain('raiseCost is 4, not 3');
+    expect(options.baseline).toBe(RULES);
+    expect(RULES.raiseCost).toBe(raiseCost);
+    expect(options.changes).toContain(`raiseCost is 9, not ${raiseCost}`);
   });
 
   it('can change every constant it lists', () => {
     for (const [name, value] of listConstants(RULES)) expect(() => changeRule(RULES, `${name}=${value}`)).not.toThrow();
   });
 
-  it('runs the 1.1 candidate against 1.0 at the sizes it is meant for', () => {
+  it('runs the 1.1 candidate against the usual rules, at large tables if it changes nothing elsewhere', () => {
     const options = run('--preset 1.1-candidate');
-    expect(options.players).toEqual([7, 8]);
+    expect(options.players).toEqual(versionsFor(6).includes('1.1-candidate') ? [6] : [7, 8]);
     expect(options.rules).toMatchObject({ version: '1.1-candidate', varrunLeveePointsLargeTable: 1, tiskaSlidesLargeTable: 2 });
-    expect(options.baseline).toBe(RULES_1_0);
+    expect(options.baseline).toBe(RULES);
   });
 
   it('explains mistakes in plain words', () => {

@@ -1,6 +1,6 @@
 import { randomBytes } from 'node:crypto';
 import { spareNames } from '@game/bots';
-import { count, HOUSES, type HouseId, PRESETS, RULES } from '@game/data';
+import { count, HOUSES, type HouseId, PRESETS, RULES, USUAL_VERSION, versionAt } from '@game/data';
 import type { Seat, SeatAction } from '@game/engine';
 import {
   CHAT_LENGTH,
@@ -70,7 +70,7 @@ const USUAL: RoomSettings = {
   housePowers: false,
   shortWorks: null,
   difficulty: 'easy',
-  preset: '1.0',
+  preset: USUAL_VERSION,
   parleySeconds: RULES.parleySeconds as RoomSettings['parleySeconds'],
   turnSeconds: 0,
 };
@@ -258,14 +258,13 @@ export class Room {
       person.sent = person.seen = 0;
       person.replaced = false;
     });
-    const large = players >= RULES.largeTableFrom;
     this.table = new Table(
       {
         players: [...this.people.map(({ name, house }) => (house ? { name, house } : { name })), ...bots.map((name) => ({ name }))],
         mode,
         housePowers: mode === 'full' || housePowers,
         ...(shortWorks === null ? {} : { shortWorks }),
-        rules: PRESETS[large ? preset : '1.0'].rules,
+        rules: PRESETS[versionAt(preset, players)].rules,
       },
       difficulty,
       (seat) => this.isBot(seat),

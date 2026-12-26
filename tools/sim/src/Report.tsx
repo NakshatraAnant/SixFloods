@@ -1,4 +1,4 @@
-import { HOUSE_IDS, HOUSES, PRODUCT_NAME, SCORE_SOURCE_NAMES, SCORE_SOURCES, count, type HouseId } from '@game/data';
+import { HOUSE_IDS, HOUSES, PRODUCT_NAME, RULES, SCORE_SOURCE_NAMES, SCORE_SOURCES, count, type HouseId } from '@game/data';
 import { HouseMark } from '@game/ui';
 import type { ReactNode } from 'react';
 import { HOUSE_TOLERANCE, SCORE_TOLERANCE } from './blueprint.ts';
@@ -166,7 +166,7 @@ function Ties({ tally }: { tally: Tally }) {
 
 function SectionView({ section, report }: { section: Section; report: Report }) {
   const { now, before, players, worksRounds } = section;
-  const pair: Pair = { now, before, nowName: before ? 'Changed' : 'Now', beforeName: 'Version 1.0' };
+  const pair: Pair = { now, before, nowName: before ? 'Changed' : 'Now', beforeName: `Version ${RULES.version}` };
   const verdict = before ? judgeChange(before, now) : null;
   return (
     <section>

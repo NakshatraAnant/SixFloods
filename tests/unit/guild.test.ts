@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { findDistrict, guildCards, GUILD_IDS, RULES } from '@game/data';
+import { findDistrict, guildCards, GUILD_IDS, RULES_1_0 } from '@game/data';
 import { score, settleCost } from '@game/engine';
 import { act, advance, build, currentCards, giveGuild, river, setSilt, settleDown, table, works } from '../helpers.ts';
 
@@ -7,7 +7,7 @@ const quiet = () => table({ powers: false });
 
 describe('guild cards', () => {
   it('come in 32, four of each', () => {
-    const deck = guildCards(RULES);
+    const deck = guildCards(RULES_1_0);
     expect(deck).toHaveLength(32);
     for (const id of GUILD_IDS) expect(deck.filter((card) => card === id)).toHaveLength(4);
   });

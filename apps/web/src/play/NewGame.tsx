@@ -1,5 +1,5 @@
 import { type Difficulty, spareNames } from '@game/bots';
-import { type HouseId, type PresetId, RULES } from '@game/data';
+import { type HouseId, type PresetId, RULES, USUAL_VERSION, versionAt } from '@game/data';
 import { NAME_LENGTH } from '@game/online';
 import { useState } from 'react';
 import type { LocalSetup } from '../game/local.ts';
@@ -49,7 +49,7 @@ const FRESH: Form = {
   difficulty: 'easy',
   powers: false,
   shortWorks: null,
-  preset: '1.0',
+  preset: USUAL_VERSION,
 };
 
 /** Fills in what was left blank. Seat 1 is always a person. */
@@ -96,10 +96,9 @@ export function NewGame({ onStart }: { onStart: (setup: LocalSetup) => void }) {
   const change = (patch: Partial<Form>) => setForm((now) => ({ ...now, ...patch }));
   const changeSeat = (at: number, patch: Partial<SeatForm>) =>
     change({ seats: form.seats.map((seat, i) => (i === at ? { ...seat, ...patch } : seat)) });
-  const large = form.count >= RULES.largeTableFrom;
-  const shortWorks = form.shortWorks ?? large;
+  const shortWorks = form.shortWorks ?? form.count >= RULES.largeTableFrom;
   const powers = form.full || form.powers;
-  const preset = large ? form.preset : '1.0';
+  const preset = versionAt(form.preset, form.count);
   const problem = problemWith(form);
   const shownSeats = form.together ? form.count : 1;
   const seats = seatsOf(form);
