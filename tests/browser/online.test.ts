@@ -1,4 +1,4 @@
-import { type Browser, type BrowserContext, expect, type Page, test } from '@playwright/test';
+import { type Browser, type BrowserContext, expect, type Page, test, type WebSocket } from '@playwright/test';
 import { chooseSpeed, expectNoSidewaysScroll, Hand, picture, watchForErrors } from './table.ts';
 
 /** One person with a browser of their own. */
@@ -184,4 +184,31 @@ test('four people finish an online game with a trade, a pledge kept, a pledge br
   await asha.page.getByRole('button', { name: 'Play again with the same people' }).click();
   for (const guest of [ben, cleo, dev]) await guest.page.getByRole('button', { name: 'Join them' }).click();
   for (const person of everyone) await expect(person.page.getByRole('heading', { name: `Room ${code}` })).toBeVisible();
+});
+
+test('a page that is left ends its own connection, and takes its seat again when it comes back', async ({ browser }) => {
+  const asha = await Person.sitDown(browser, 'Asha', 1280, 800);
+  const ben = await Person.sitDown(browser, 'Ben', 390, 844);
+  const lines: WebSocket[] = [];
+  ben.page.on('websocket', (line) => lines.push(line));
+  await asha.page.goto('/online');
+  await asha.page.getByLabel('Your name').fill('Asha');
+  await asha.page.getByRole('button', { name: 'Open a new room' }).click();
+  await ben.page.goto(`/room/${await asha.page.locator('.room-code').innerText()}`);
+  await ben.page.getByLabel('Your name').fill('Ben');
+  await ben.page.getByRole('button', { name: 'Join the room' }).click();
+  await expect(asha.page.locator('.member')).toHaveCount(2);
+  expect(lines.length).toBe(1);
+
+  // A browser would end the connection too, but on a busy computer only seconds later, and the others would wait in the dark.
+  await ben.page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true })));
+  await expect.poll(() => lines[0]!.isClosed()).toBe(true);
+
+  // The Back button can bring a page back just as it was. It connects by itself, and hears what the host changes.
+  await expect.poll(() => lines.length).toBe(2);
+  await expect(asha.page.locator('.member.away')).toHaveCount(0);
+  await asha.page.getByRole('radio', { name: 'Full game' }).check();
+  await expect(ben.page.getByText('Full game, six floods')).toBeVisible();
+  await expect(asha.page.locator('.member')).toHaveCount(2);
+  expect([...asha.errors, ...ben.errors]).toEqual([]);
 });

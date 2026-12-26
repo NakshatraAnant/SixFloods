@@ -27,6 +27,7 @@ export class Connection {
     this.tries = 0;
     window.addEventListener('online', this.hurry);
     document.addEventListener('visibilitychange', this.hurry);
+    window.addEventListener('pagehide', this.goodbye);
     this.connect();
   }
 
@@ -42,6 +43,7 @@ export class Connection {
     clearTimeout(this.timer);
     window.removeEventListener('online', this.hurry);
     document.removeEventListener('visibilitychange', this.hurry);
+    window.removeEventListener('pagehide', this.goodbye);
     this.socket?.close();
   }
 
@@ -65,6 +67,13 @@ export class Connection {
       this.timer = setTimeout(() => this.connect(), Math.min(LONGEST_WAIT, 400 * 2 ** this.tries++));
     });
   }
+
+  /**
+   * The page is being closed or left. Without this the browser would end the connection when it gets round to it,
+   * which can take many seconds on a busy computer, and the others would not see that someone has gone.
+   * Should the page come back from the browser's memory, it connects again like after any lost connection.
+   */
+  private goodbye = (): void => this.socket?.close();
 
   /** The page is in front again, or the network is back: no need to wait any longer. */
   private hurry = (): void => {
