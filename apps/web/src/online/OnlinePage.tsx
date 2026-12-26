@@ -1,5 +1,5 @@
 import { PRODUCT_NAME } from '@game/data';
-import { CODE_LENGTH, NAME_LENGTH, readCode } from '@game/online';
+import { CODE_LENGTH, NAME_LENGTH, readCode, whyNoCode } from '@game/online';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { Button } from '../parts/Button.tsx';
 import { useTitle } from '../parts/hooks.ts';
@@ -210,7 +210,7 @@ function Entry({
           </Button>
           {missing === 'code' && (
             <p className="why" role="alert">
-              {typed.trim() ? 'That is not a whole code.' : 'Type the code first.'} A code has {CODE_LENGTH} letters and numbers.
+              {whyNoCode(typed)}
             </p>
           )}
         </form>

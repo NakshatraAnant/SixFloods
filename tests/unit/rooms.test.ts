@@ -1,6 +1,6 @@
 import type { Action, PlayerView, SeatAction } from '@game/engine';
 import { legalInView } from '@game/engine';
-import type { Member, RoomInfo, RoomSettings, ServerMessage } from '@game/online';
+import { type Member, type RoomInfo, type RoomSettings, readCode, type ServerMessage, whyNoCode } from '@game/online';
 import { noTimes, type Playtest, type ScreenReport } from '@game/records';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Room } from '../../apps/server/src/rooms/room.ts';
@@ -531,6 +531,14 @@ describe('many rooms', () => {
     expect(rooms.size).toBe(0);
     expect(guest.last('gone')!.reason).toMatch(/nobody had used it for 24 hours/);
     rooms.close();
+  });
+
+  it('says what is wrong with something that cannot be a code', () => {
+    expect(readCode('bcd-fgh')).toBe('BCDFGH');
+    expect(whyNoCode(' ')).toBe('Type the code first. A code has 6 letters and numbers.');
+    expect(whyNoCode('BCD')).toBe('That is not a whole code. A code has 6 letters and numbers.');
+    expect(readCode('abcdef')).toBeNull();
+    expect(whyNoCode('abcdef')).toBe('No room has that code. Codes leave out A, E, I, L, O, U, 0 and 1.');
   });
 
   it('says so when a code leads nowhere', () => {

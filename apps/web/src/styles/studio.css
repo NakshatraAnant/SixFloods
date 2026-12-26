@@ -179,6 +179,9 @@
   min-height: 2.2rem;
   padding-block: 0;
 }
+.studio tr:has(td .button) > * {
+  vertical-align: middle;
+}
 .in-short {
   font-weight: 600;
 }
